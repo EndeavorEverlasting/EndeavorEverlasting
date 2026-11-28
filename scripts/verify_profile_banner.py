@@ -25,9 +25,12 @@ for svg_id in ("hourglass-badge", "flow-diagram", "needle-hub", "upper-thread", 
     assert_true(root.find(f".//*[@id='{svg_id}']") is not None, f"Missing SVG element: {svg_id}")
 
 texts = ["".join(el.itertext()).strip() for el in root.findall(f".//{ns}text")]
-for label in ("THREADING COMPLEXITY", "INTO STABILITY", "Turning everyday friction into durable systems."):
+for label in ("THREADING STABILITY", "THROUGH COMPLEXITY", "Turning everyday friction into durable systems."):
     assert_true(texts.count(label) == 1, f"Headline/subhead missing or duplicated: {label}")
 assert_true("Make complexity repeatable" not in svg and "hold up" not in svg, "Stale brand wording")
+assert_true("Threading complexity into stability" not in svg and "THREADING COMPLEXITY" not in texts,
+            "Retired complexity-into-stability copy remains in active source")
+assert_true("# Threading complexity into stability" not in readme, "Retired README headline remains")
 
 # The existing banner and new panels share the same true quarter-circle geometry.
 spiral = root.find(".//*[@id='fibonacci-spiral']")
@@ -49,7 +52,7 @@ assert_true(endpoint is not None and int(endpoint.group(1)) == BANNER_EXIT_X and
             "The visible glow must reach the opening field from the bottom of the banner")
 
 # Profile copy reflows as text alongside the banner artwork.
-assert_true("# Threading complexity into stability" in readme, "Profile headline must be readable text")
+assert_true("# Threading stability through complexity" in readme, "Profile headline must be readable text")
 assert_true("Turning everyday friction into durable systems." in readme, "Profile subhead is missing")
 assert_true("AgentSwitchboard" not in readme, "Retired project is still promoted")
 
