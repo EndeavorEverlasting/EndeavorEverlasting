@@ -23,6 +23,14 @@ RELEASE_TOOLS = {
 }
 PROFILE_ART.add("assets/profile-releases.json")
 RELEASE_TOOLS.update({"scripts/profile_release.py", "scripts/test_profile_releases.py"})
+# Brand copy/specification and agent preflight are governance, not a visual
+# release. Their changes may be reviewed together with AGENTS guidance, but
+# never confer authority to rewrite already-published artwork.
+BRAND_GOVERNANCE = {
+    "assets/brand-direction.v1.json", "assets/brand-production-plan.md",
+    "scripts/brand_copy.py", "scripts/test_brand_copy.py",
+}
+RELEASE_TOOLS.update(BRAND_GOVERNANCE)
 PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
 MEDIA_FILENAME = r"(?:hero\.svg|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"
