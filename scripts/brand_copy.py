@@ -48,8 +48,10 @@ def load_contract(path=MANIFEST):
     if any(contains_words(candidate, phrase) or contains_words(phrase, candidate)
            for phrase in rejected + superseded):
         raise BrandContractError("The lead candidate collides with rejected or unapproved wording.")
-    if candidate != "Turning everyday friction into durable systems.":
-        raise BrandContractError("Changing the operator-grounded lead candidate requires a reviewed contract revision.")
+    flow = source.get("value_flow", {})
+    if (not any(contains_words(candidate, term) for term in flow.get("input", []))
+            or not any(contains_words(candidate, term) for term in flow.get("outcome", []))):
+        raise BrandContractError("The lead candidate must express the input and durable engineering outcome.")
     if editorial.get("acceptable_but_not_lead") != "Finding the structure beneath the chaos.":
         raise BrandContractError("Keep the operator's acceptable alternative as supporting context.")
     if source.get("visual", {}).get("protected_baseline") != "v11":

@@ -86,6 +86,7 @@ BRAND_SEMANTICS = {key: " / ".join(_BRAND_RECORD["value_flow"][key])
 BRAND_SEMANTICS["output"] = BRAND_SEMANTICS.pop("outcome")
 LEGACY_BRAND_HEADLINE = "Threading complexity into stability"  # immutable historical release
 PREFERRED_BRAND_HEADLINE = _BRAND_RECORD["editorial"]["lead_candidate"]
+BRAND_SUPPORTING_COPY = _BRAND_RECORD["editorial"]["existing_supporting_copy"]
 
 
 class ProfileScopeError(ValueError):
@@ -97,19 +98,23 @@ def readme_copy(markup):
 
 
 def is_exact_brand_migration(prior_readme, candidate_readme):
-    """Permit only the one explicit, synchronized banner-headline correction.
+    """Allow only the registered two-line migration with reviewed new art.
 
-    This is not general permission to edit editorial text with artwork. Both
-    headings must occur exactly once as top-level Markdown headings and every
-    other non-media line must match after whitespace filtering.
+    The existing support phrase is promoted into the headline, so the new
+    companion line must also be moved in this exact same guarded transaction.
+    No other editorial changes are permitted with artwork.
     """
     old = readme_copy(prior_readme)
     new = readme_copy(candidate_readme)
     before = "# " + LEGACY_BRAND_HEADLINE
     after = "# " + PREFERRED_BRAND_HEADLINE
-    if old.count(before) != 1 or new.count(after) != 1:
+    old_support = PREFERRED_BRAND_HEADLINE
+    new_support = BRAND_SUPPORTING_COPY
+    if (old.count(before) != 1 or old.count(old_support) != 1
+            or new.count(after) != 1 or new.count(new_support) != 1):
         return False
-    return [after if line == before else line for line in old] == new
+    return [after if line == before else
+            new_support if line == old_support else line for line in old] == new
 
 
 def verify_changes(paths, prior_readme=None, candidate_readme=None):

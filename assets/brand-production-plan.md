@@ -30,3 +30,7 @@ The existing approved image geometry, colors, proportions, LinkedIn avatar negat
 - Historic proposal PR #27 was closed unmerged; support checks in #28–#30 were merged as separate, test-backed governance changes.
 - Upstream research library is a private research source, not a replacement branding source; it is not reproduced here.
 - NEXT gate: operator-invoked generation with immutable contract digest, then native/display visual certification before any public release.
+
+### Required synchronized README copy migration
+
+The selected new headline is **already the existing GitHub subtitle**. A new release must therefore change exactly *both* text slots in the same scoped artwork change: (1) the existing legacy H1 is replaced by the contract's `editorial.lead_candidate`; (2) the previous subtitle is replaced by `editorial.existing_supporting_copy`. Both strings are read from **the one JSON owner**, not re-entered in this plan or guessed by the agent. The scope guard explicitly permits only that two-line migration when the SVG is changed, and the banner verifier rejects duplicate headline/subtitle text. Existing V11 remains untouched.
