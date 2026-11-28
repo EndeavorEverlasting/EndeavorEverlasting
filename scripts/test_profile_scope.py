@@ -33,8 +33,8 @@ class ProfileScopeTests(unittest.TestCase):
                "Stable work is the outcome.\n")
         new = old.replace("# " + LEGACY_BRAND_HEADLINE,
                           "# " + PREFERRED_BRAND_HEADLINE).replace(
-                              "\\n" + PREFERRED_BRAND_HEADLINE + "\\n",
-                              "\\n" + BRAND_SUPPORTING_COPY + "\\n")
+                              "\n" + PREFERRED_BRAND_HEADLINE + "\n",
+                              "\n" + BRAND_SUPPORTING_COPY + "\n")
         paths = {"README.md", "assets/hero.svg", "scripts/verify_profile_banner.py"}
         verify_changes(paths, old, new)
         failures = [
