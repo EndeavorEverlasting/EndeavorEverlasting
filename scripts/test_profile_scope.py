@@ -62,6 +62,13 @@ class ProfileScopeTests(unittest.TestCase):
         verify_changes(BRAND_GOVERNANCE | {"AGENTS.md"})
         with self.assertRaisesRegex(ProfileScopeError, "separate changes"):
             verify_changes(BRAND_GOVERNANCE | {"AGENTS.md", "assets/hero.svg"})
+        for visual in ("assets/hero.svg", "assets/social/linkedin-banner.svg"):
+            with self.subTest(visual=visual), self.assertRaisesRegex(
+                ProfileScopeError, "separately from visual artwork"
+            ):
+                verify_changes(BRAND_GOVERNANCE | {visual})
+        # New LinkedIn art is a supported but independently controlled output.
+        verify_changes({"assets/social/linkedin-banner.svg"})
 
     def test_rejects_unrelated_edits(self):
         for paths in ({"src/company_data.json"}, {"assets/stitch-pulse.gif", "assets/random.gif"}):

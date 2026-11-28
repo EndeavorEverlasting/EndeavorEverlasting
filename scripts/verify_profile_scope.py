@@ -17,6 +17,7 @@ PROFILE_ART = {
     "assets/stitch-pulse.gif", "assets/stitch-pulse.png",
     "scripts/render_profile_motion.py", "scripts/verify_profile_banner.py",
     "scripts/verify_profile_visuals.py", "scripts/test_profile_visuals.py",
+    "assets/social/linkedin-banner.svg",
 }
 RELEASE_TOOLS = {
     ".githooks/pre-commit", ".github/workflows/profile-banner.yml",
@@ -131,6 +132,8 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
         raise ProfileScopeError("Land quality evaluator changes separately from artwork and README changes.")
     if artwork and "AGENTS.md" in paths:
         raise ProfileScopeError("Put agent governance and artwork in separate changes.")
+    if artwork and paths & BRAND_GOVERNANCE:
+        raise ProfileScopeError("Land canonical brand decision/generator changes separately from visual artwork.")
     if "README.md" in paths and prior_readme is None:
         raise ProfileScopeError("The base README is required for scope comparison.")
     if "README.md" in paths and not candidate_readme:
