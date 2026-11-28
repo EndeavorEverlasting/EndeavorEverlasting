@@ -27,7 +27,7 @@ REF = re.compile(r"[0-9a-f]{40}")
 DIGEST = re.compile(r"[0-9a-f]{64}")
 MEDIA_ATTR = re.compile(r'\b(?:src|srcset)="([^"]+)"')
 SLOTS = ("top", "after_intro", "before_work", "bottom")
-VERIFICATION_SCRIPTS = ("scripts/profile_release.py", "scripts/verify_profile_scope.py",
+VERIFICATION_SCRIPTS = ("scripts/profile_release.py", "scripts/brand_copy.py", "scripts/verify_profile_scope.py",
                         "scripts/verify_profile_visuals.py")
 CLEAN_LIVE_CHECKOUT = "Live status needs a clean profile checkout. Run status for local state."
 
@@ -729,7 +729,8 @@ def verify_checkout(root, base):
         env["PROFILE_RELEASE_BASE"] = base
     else:
         env.pop("PROFILE_RELEASE_BASE", None)
-    for command in (["scripts/verify_profile_banner.py"], ["scripts/verify_profile_visuals.py"],
+    for command in (["scripts/brand_copy.py", "audit"], ["scripts/verify_profile_banner.py"],
+                    ["scripts/verify_profile_visuals.py"],
                     ["-m", "unittest", "discover", "-s", "scripts", "-v"]):
         subprocess.run([sys.executable, "-B", *command], cwd=root, env=env, check=True)
     require(git(root, "rev-parse", "HEAD").decode().strip() == head and

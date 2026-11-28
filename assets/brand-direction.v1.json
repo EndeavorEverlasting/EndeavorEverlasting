@@ -1,0 +1,97 @@
+{
+  "schema_version": 1,
+  "contract_id": "EndeavorEverlasting.personal-brand-copy.2026-11-28",
+  "owner": "EndeavorEverlasting/EndeavorEverlasting",
+  "authority": "Operator's explicit 2026-11-28 correction; previous exports, past chat, templates and branches are evidence only",
+  "editorial": {
+    "lead_candidate": "Turning everyday friction into durable systems.",
+    "lead_status": "selected_for_preflight_not_yet_visually_approved",
+    "existing_supporting_copy": "I connect people, processes, and technology.",
+    "acceptable_but_not_lead": "Finding the structure beneath the chaos.",
+    "explicitly_rejected": [
+      "Threading complexity into stability"
+    ],
+    "unapproved_superseded": [
+      "Threading stability through complexity",
+      "Make complexity repeatable"
+    ],
+    "source_priority": "This file is the only active copy decision input; historical released assets and external drafts do not override it"
+  },
+  "value_flow": {
+    "input": [
+      "everyday friction",
+      "fragmented handoffs",
+      "real-world complexity"
+    ],
+    "mechanism": [
+      "find structure beneath chaos",
+      "connect people, processes and technology",
+      "stitch disconnected workflows"
+    ],
+    "outcome": [
+      "durable systems",
+      "repeatable workflows",
+      "clear operational ownership"
+    ],
+    "invariants": [
+      "Complexity is the condition to navigate, not a virtue added to stable work",
+      "A needle, seam and linked strands depict integration; they are not a requirement to use 'threading' in copy",
+      "The promised outcome is durable, usable, repeatable engineering rather than vague stability"
+    ]
+  },
+  "visual": {
+    "protected_baseline": "v11",
+    "protected_reference": "assets/profile-releases/v11/assets/hero.svg",
+    "linked_in_working_reference": "assets/social/linkedin-banner.svg (historical design branch; never a competing copy source)",
+    "retain": [
+      "dark navy/charcoal field",
+      "blue/cyan and orange/ember accents",
+      "needle and seam",
+      "linked handoffs flowing to repeatable workflow",
+      "Fibonacci geometry and cosmic strands",
+      "left avatar negative space for LinkedIn",
+      "approved spatial placement and typography unless changed in visual review"
+    ],
+    "outputs": {
+      "github": {
+        "width": 1200,
+        "height": 390,
+        "format": "svg"
+      },
+      "linkedin": {
+        "width": 1584,
+        "height": 396,
+        "format": "svg"
+      }
+    },
+    "render_rules": [
+      "Use lead_candidate exactly as authored, split into lines only for layout",
+      "Preserve existing accepted illustration and avatar pairing",
+      "Confirm clipping, typography and avatar overlap at native size and display size",
+      "Do not alter other layers while revising headline",
+      "Export native assets separately with source digest receipts"
+    ]
+  },
+  "gates": {
+    "editorial_direction": "selected_for_preflight",
+    "art_generation_dispatch": "not_issued",
+    "visual_approval": "pending",
+    "release_promotion": "blocked_until_visual_approval",
+    "account_upload": "not_authorized",
+    "archive_policy": "Published v01-v11 bytes and source digests remain immutable",
+    "tests": [
+      "contract validation",
+      "rejected phrase fixtures",
+      "preflight SVG checks",
+      "profile release verification",
+      "rendered visual approval",
+      "separate platform publication proof"
+    ]
+  },
+  "provenance": {
+    "approved_support_line": "Existing profile README and visual support line prior to this revision",
+    "acceptable_context_line": "Operator 2026-11-28 stated this is acceptable but not especially compelling",
+    "explicit_rejection": "Operator 2026-11-28 strongly rejected legacy headline",
+    "retired_pr": "https://github.com/EndeavorEverlasting/EndeavorEverlasting/pull/27"
+  }
+}
