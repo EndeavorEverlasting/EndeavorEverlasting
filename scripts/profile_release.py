@@ -664,6 +664,251 @@ def verify_revision(packet_path, *, authority_path, review=False):
                         "Protected export is not derived from the validated native candidate.")
 
 
+# Headless deterministic composition engine. The browser studio remains preview-only.
+AVATAR_ENGINE_DEFAULTS = {
+    "seed": 421, "join_angle": 22.0, "arc_coverage": 0.97,
+    "spiral_radius": 0.19, "turns": 3.0, "density": 0.55,
+    "wave_density": 0.45, "stroke": 0.35, "glow": 0.30,
+    "brightness": 0.85, "detail": 0.6,
+    "warm": "#ff9a25", "cool": "#13e8ff", "background": "#050a12",
+}
+
+
+
+AVATAR_ENGINE_BOUNDS = {
+    "seed": (0, 2**32 - 1), "join_angle": (-180, 180),
+    "arc_coverage": (.75, .995), "spiral_radius": (.08, .30), "turns": (1, 5),
+}
+AVATAR_ENGINE_LABELS = {
+    "seed": "Reproducible network arrangement",
+    "join_angle": "Rim-to-spiral join angle in degrees",
+    "arc_coverage": "Fraction of a complete outer revolution",
+    "spiral_radius": "Initial spiral radius as fraction of canvas width",
+    "turns": "Inward spiral revolutions",
+    "density": "Network node density",
+    "wave_density": "Wave field line density",
+    "stroke": "Procedural path weight",
+    "glow": "Procedural halo radius",
+    "brightness": "Procedural color intensity",
+    "detail": "Curve tessellation samples",
+    "warm": "Warm end of the procedural color gradient",
+    "cool": "Cool end of the procedural color gradient",
+    "background": "Background color outside the protected source",
+}
+
+
+def avatar_parameter_schema():
+    """Machine-readable discovery; no private inputs or rendering required."""
+    return {"engine_version": 1, "parameters": {
+        name: {"default": default, "description": AVATAR_ENGINE_LABELS[name],
+               **({"format": "#RRGGBB"} if isinstance(default, str) else
+                  {"type": "integer" if name == "seed" else "number",
+                   "minimum": AVATAR_ENGINE_BOUNDS.get(name, (0, 1))[0],
+                   "maximum": AVATAR_ENGINE_BOUNDS.get(name, (0, 1))[1]})}
+        for name, default in AVATAR_ENGINE_DEFAULTS.items()}}
+
+
+def avatar_parameters(values):
+    """Strict, versioned physical controls; reject unknown or non-finite inputs."""
+    import math
+    require(isinstance(values, dict) and set(values) <= AVATAR_ENGINE_DEFAULTS.keys(),
+            "Unknown avatar engine parameter.")
+    cfg = AVATAR_ENGINE_DEFAULTS | values
+    for name, value in cfg.items():
+        if name in ("warm", "cool", "background"):
+            require(isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value),
+                    f"Invalid RGB color: {name}.")
+        elif name == "seed":
+            require(type(value) is int and 0 <= value < 2**32, "Invalid seed.")
+        else:
+            low, high = AVATAR_ENGINE_BOUNDS.get(name, (0, 1))
+            require(type(value) in (int, float) and math.isfinite(value)
+                    and low <= value <= high, f"Out-of-range parameter: {name}.")
+    return cfg
+
+
+def avatar_geometry(cfg):
+    """One open arc-to-spiral path, sampled in normalized native coordinates."""
+    import math
+    phi = (1 + math.sqrt(5)) / 2
+    k = 2 * math.log(phi) / math.pi
+    angle = math.radians(cfg["join_angle"])
+    extent = 2 * math.pi * cfg["arc_coverage"]
+    center = complex(.5, .5)
+    radius = .45
+    unit = complex(math.cos(angle), math.sin(angle))
+    end = center + radius * unit
+    tangent = 1j * unit
+    r0 = cfg["spiral_radius"]
+    radial = r0 * tangent / complex(-k, 1)
+    radial *= r0 / abs(radial)
+    spiral_center = end - radial
+
+    def point(t):
+        return spiral_center + radial * math.exp(-k * t) * complex(math.cos(t), math.sin(t))
+
+    count = 128 + round(384 * cfg["detail"])
+    arc = [center + radius * complex(math.cos(a), math.sin(a))
+           for i in range(count + 1)
+           for a in [angle - extent + extent * i / count]]
+    spiral = [point(2 * math.pi * cfg["turns"] * i / count) for i in range(count + 1)]
+    derivative = radial * complex(-k, 1)
+    derivative /= abs(derivative)
+    vec = lambda z: [z.real, z.imag]
+    require(all(abs(z - center) <= radius + 1e-9 for z in spiral),
+            "Spiral must remain inside the outer rim.")
+    receipt = {"join_parameterization": "arc_length",
+               "quarter_turn_radii": [abs(point(i * math.pi / 2) - spiral_center)
+                                      for i in range(5)],
+               "rim_end": vec(arc[-1]), "spiral_start": vec(spiral[0]),
+               "rim_end_tangent": vec(tangent), "spiral_start_tangent": vec(derivative)}
+    require(not validate_revision_geometry(receipt), "Invalid constructed geometry.")
+    return arc, spiral, receipt
+
+
+def render_avatar_layers(original, protected, cfg):
+    """Render procedural layers, then restore independently protected native pixels."""
+    import math
+    import random
+    from PIL import Image, ImageChops, ImageColor, ImageDraw, ImageFilter
+
+    size = original.width
+    require(original.size == protected.size and original.height == size and 64 <= size <= 4096,
+            "Expected matching square native source and mask (64–4096 pixels).")
+    require(protected.mode == "L" and protected.getbbox()
+            and not (set(protected.getdata()) - {0, 255}), "Invalid binary protection mask.")
+    original = original.convert("RGBA")
+    arc, spiral, receipt = avatar_geometry(cfg)
+    rng = random.Random(cfg["seed"])
+    warm, cool, bg = [ImageColor.getrgb(cfg[key]) for key in ("warm", "cool", "background")]
+
+    def rgb(z, alpha=255):
+        t = max(0., min(1., z.real))
+        return tuple(round((a * (1 - t) + b * t) * cfg["brightness"])
+                     for a, b in zip(warm, cool)) + (alpha,)
+
+    def xy(z):
+        return (round(z.real * (size - 1)), round(z.imag * (size - 1)))
+
+    def line(draw, points, width, alpha=255):
+        for a, b in zip(points, points[1:]):
+            draw.line([xy(a), xy(b)], fill=rgb((a + b) / 2, alpha), width=width)
+
+    background = Image.new("RGBA", original.size, bg + (255,))
+    detail = Image.new("RGBA", original.size)
+    draw = ImageDraw.Draw(detail)
+    n = round(64 * cfg["density"])
+    nodes = []
+    if n:
+        for i in range(n):
+            a = arc[round(i * (len(arc) - 1) / max(1, n - 1))]
+            nodes.append(.5 + .5j + (a - (.5 + .5j)) * (.62 + .34 * rng.random()))
+        nodes.extend(spiral[round(i * (len(spiral) - 1) / max(1, n // 3))]
+                     for i in range(n // 3 + 1))
+    edges = set()
+    for i, a in enumerate(nodes):
+        nearest = sorted((abs(a - b), j) for j, b in enumerate(nodes) if j != i)[:2]
+        for distance, j in nearest:
+            if .012 < distance < .22:
+                edges.add(tuple(sorted((i, j))))
+    for i, j in sorted(edges):
+        line(draw, [nodes[i], nodes[j]], max(1, round(size / 900)), 115)
+    for a in nodes:
+        x, y = xy(a)
+        r = max(1, round(size * .0025))
+        draw.ellipse((x-r, y-r, x+r, y+r), fill=rgb(a, 220))
+    for row in range(round(24 * cfg["wave_density"])):
+        points = []
+        for i, a in enumerate(arc[::4]):
+            factor = .43 + row * .021 + .035 * math.sin(i / 7 + row / 4)
+            points.append(.5 + .5j + (a - (.5 + .5j)) * factor)
+        line(draw, points, 1, 50)
+    background = Image.alpha_composite(background, detail)
+
+    width = max(1, round(size * (.001 + .010 * cfg["stroke"])))
+    paths = Image.new("RGBA", original.size)
+    draw = ImageDraw.Draw(paths)
+    line(draw, spiral, width)
+    line(draw, arc, width)
+    if cfg["glow"]:
+        halo = paths.filter(ImageFilter.GaussianBlur(size * .009 * cfg["glow"]))
+        background = Image.alpha_composite(background, halo)
+    background = Image.alpha_composite(background, paths)
+    candidate = Image.composite(original, background, protected)
+    diff = ImageChops.difference(candidate, original)
+    require(not any(ImageChops.multiply(c, protected).getbbox() for c in diff.split()),
+            "Protected pixel regression.")
+    return candidate, receipt, {"nodes": len(nodes), "edges": len(edges),
+                                "protected_pixels": protected.histogram()[255],
+                                "protected_changed_pixels": 0}
+
+
+def generate_avatar(packet_path, authority_path, output):
+    """Preflight independent authority, generate private lossless exports and receipt."""
+    from PIL import Image, __version__ as pillow_version
+    from io import BytesIO
+    import platform
+    packet_path, authority_path, output = (Path(p).resolve()
+                                           for p in (packet_path, authority_path, output))
+    require(all(not p.is_relative_to(ROOT.resolve()) for p in
+                (packet_path, authority_path, output)), "Private inputs and outputs stay outside Git.")
+    packet_bytes, authority_bytes = packet_path.read_bytes(), authority_path.read_bytes()
+    verify_revision(packet_path, authority_path=authority_path)
+    require(packet_path.read_bytes() == packet_bytes and authority_path.read_bytes() == authority_bytes,
+            "Private packet or authority changed during preflight.")
+    packet = json.loads(packet_bytes)
+    require(packet["preservation_mode"] == "pixel_lock" and packet["geometry_required"],
+            "The avatar engine requires independent pixel lock and geometry authority.")
+    cfg = avatar_parameters(packet["proposed"].get("avatar_parameters"))
+    source, mask = [(packet_path.parent / packet[key]["path"]).resolve(strict=True)
+                    for key in ("source", "approved_mask")]
+    require(all(not p.is_relative_to(ROOT.resolve()) for p in (source, mask)),
+            "Private source and mask stay outside Git.")
+    targets = packet["required_outputs"]
+    reserved = {"native-candidate", "receipt", "con", "prn", "aux", "nul"} | {
+        f"{prefix}{i}" for prefix in ("com", "lpt") for i in range(1, 10)}
+    require(1 <= len(targets) <= 8 and sum(w*h for w, h in targets.values()) <= 64_000_000
+            and all(re.fullmatch(r"[a-zA-Z0-9_-]{1,50}", name)
+                and name.lower() not in reserved
+                and dims[0] == dims[1] and 32 <= dims[0] <= 4096
+                for name, dims in targets.items())
+            and len({name.lower() for name in targets}) == len(targets),
+            "Use distinct safe square export names and sizes.")
+    require(not output.exists(), "Choose a new output directory; never overwrite a checkpoint.")
+    source_bytes, mask_bytes = source.read_bytes(), mask.read_bytes()
+    require(sha256(source_bytes).hexdigest() == packet["source"]["sha256"]
+            and sha256(mask_bytes).hexdigest() == packet["approved_mask"]["sha256"],
+            "Source or mask changed after independent preflight.")
+    with Image.open(BytesIO(source_bytes)) as original, Image.open(BytesIO(mask_bytes)) as protected:
+        candidate, geometry, metrics = render_avatar_layers(original, protected, cfg)
+    output.mkdir()
+    native = output / "native-candidate.png"
+    candidate.save(native, format="PNG", compress_level=9)
+    with Image.open(native) as exported:
+        require(exported.convert("RGBA").tobytes() == candidate.tobytes(),
+                "Native export readback differs from candidate.")
+    def record(path):
+        return {"path": path.name, "sha256": sha256(path.read_bytes()).hexdigest()}
+    exports = {}
+    for name, dims in sorted(targets.items()):
+        path = output / (name + ".png")
+        derived = candidate.resize(tuple(dims), Image.Resampling.LANCZOS)
+        derived.save(path, format="PNG", compress_level=9)
+        with Image.open(path) as exported:
+            require(exported.convert("RGBA").tobytes() == derived.tobytes(),
+                    f"Derived export readback differs: {name}.")
+        exports[name] = record(path) | {"dimensions": dims}
+    receipt = {"engine_version": 1, "python": platform.python_version(),
+               "pillow": pillow_version, "source_sha256": packet["source"]["sha256"],
+               "mask_sha256": packet["approved_mask"]["sha256"], "parameters": cfg,
+               "geometry_receipt": geometry, "metrics": metrics,
+               "native_candidate": record(native), "outputs": exports,
+               "visual_approval": "NOT_REVIEWED"}
+    (output / "receipt.json").write_text(json.dumps(receipt, sort_keys=True, indent=2) + "\n",
+                                         encoding="utf-8")
+    return receipt
+
+
 def write_avatar_studio(source, clip_path, output):
     """Create a self-contained private editing surface, never a public release."""
     import base64
@@ -757,6 +1002,11 @@ def main():
     revision.add_argument("packet", type=Path)
     revision.add_argument("--authority", type=Path, required=True)
     revision.add_argument("--review", action="store_true")
+    sub.add_parser("avatar-parameters", help="List deterministic engine parameters and bounds as JSON.")
+    engine = sub.add_parser("avatar-generate", help="Generate protected private deterministic avatar exports.")
+    engine.add_argument("packet", type=Path)
+    engine.add_argument("--authority", type=Path, required=True)
+    engine.add_argument("--output", type=Path, required=True)
     studio = sub.add_parser("avatar-studio", help="Build a private offline layered avatar editor.")
     studio.add_argument("source", type=Path)
     studio.add_argument("--clip-path", type=Path, required=True)
@@ -782,6 +1032,10 @@ def main():
         elif args.operation == "revision":
             verify_revision(args.packet, authority_path=args.authority, review=args.review)
             print("PASS: revision packet checks; visual approval remains independent.")
+        elif args.operation == "avatar-parameters":
+            print(json.dumps(avatar_parameter_schema(), indent=2))
+        elif args.operation == "avatar-generate":
+            print(json.dumps(generate_avatar(args.packet, args.authority, args.output), indent=2))
         elif args.operation == "avatar-studio":
             print(write_avatar_studio(args.source, args.clip_path, args.output))
         elif args.operation == "restore":
