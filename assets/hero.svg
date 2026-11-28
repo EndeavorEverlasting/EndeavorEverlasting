@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1200" height="390" viewBox="0 0 1200 390" preserveAspectRatio="xMidYMid meet" role="img" aria-labelledby="title desc">
-  <title id="title">EndeavorEverlasting — Threading complexity into stability</title>
-  <desc id="desc">Endeavor Everlasting: Threading Complexity Into Stability. I connect people, processes, and tools. Teal and coral branches approach a seam from the left. A needle stitches the edges together and the joined workflow reaches several endpoints. A faint Fibonacci spiral runs from the fragmented handoffs to the repeatable workflow. Its outputs trail into the profile’s cosmic web.</desc>
+  <title id="title">EndeavorEverlasting — Threading stability through complexity</title>
+  <desc id="desc">Endeavor Everlasting: Threading Stability Through Complexity. I connect people, processes, and tools. Teal and coral branches approach a seam from the left. A needle stitches the edges together and the joined workflow reaches several endpoints. A faint Fibonacci spiral runs from the fragmented handoffs to the repeatable workflow. Its outputs trail into the profile’s cosmic web.</desc>
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#111a24"/><stop offset="1" stop-color="#070d14"/></linearGradient>
     <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fd8065"/><stop offset="1" stop-color="#ffbd7c"/></linearGradient>
@@ -64,8 +64,8 @@
       <path d="M 65 47 H 75 M 65 65 H 75 M 66 47 C 66 53 74 53 74 56 C 74 59 66 59 66 65 M 74 47 C 74 53 66 53 66 56 C 66 59 74 59 74 65" fill="none" stroke="#101b25" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"/>
       <text x="101" y="62" fill="#edf3f2" font-size="17" font-weight="700" letter-spacing="2.6">ENDEAVOR / EVERLASTING</text>
       <text x="56" y="127" fill="#9cabbc" font-size="13" font-weight="700" letter-spacing="4">IT OPERATIONS  /  AGENTIC WORKFLOWS  /  AUTOMATION</text>
-      <text x="52" y="208" fill="#f7faf7" font-size="56" font-weight="800" letter-spacing="-2.6">THREADING COMPLEXITY</text>
-      <text x="52" y="279" fill="url(#accent)" font-size="76" font-weight="800" letter-spacing="-2.9">INTO STABILITY</text>
+      <text x="52" y="208" fill="#f7faf7" font-size="56" font-weight="800" letter-spacing="-2.6">THREADING STABILITY</text>
+      <text x="52" y="279" fill="url(#accent)" font-size="62" font-weight="800" letter-spacing="-2.9">THROUGH COMPLEXITY</text>
       <path d="M 56 312 H 697" stroke="#465467" stroke-width="1"/>
       <text x="56" y="345" fill="#edf3f2" font-size="19" font-weight="700" letter-spacing=".15">Turning everyday friction into durable systems.</text>
       <text x="56" y="370" fill="#9fb3c4" font-size="15" font-weight="500" letter-spacing=".16">I connect people, processes, and tools.</text>
