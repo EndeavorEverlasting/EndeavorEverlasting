@@ -465,3 +465,96 @@ for (const angle of [-20,0,22,38]) for (const radius of [160,240,280]) {
 }
 """
         subprocess.run(["node", "--eval", js], check=True)
+
+
+class AvatarEngineTests(unittest.TestCase):
+    def test_parameters_and_geometry(self):
+        from profile_release import avatar_parameters, avatar_geometry, validate_revision_geometry
+        for angle in (-180, -20, 22, 180):
+            for radius in (.08, .19, .30):
+                cfg = avatar_parameters({"join_angle": angle, "spiral_radius": radius})
+                arc, spiral, receipt = avatar_geometry(cfg)
+                self.assertFalse(validate_revision_geometry(receipt))
+                self.assertAlmostEqual(abs(arc[-1] - spiral[0]), 0)
+                self.assertGreater(abs(arc[0] - arc[-1]), .001)
+        for values in ({"seed": True}, {"glow": float("nan")}, {"density": 1.1},
+                       {"warm": "red"}, {"unknown": 0}, {"arc_coverage": 1}):
+            with self.assertRaises(ValueError):
+                avatar_parameters(values)
+
+    def test_cli_repeatability_protection_and_parameter_scaling(self):
+        from PIL import Image, ImageChops, ImageDraw
+        from profile_release import generate_avatar, verify_revision
+        with TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "source.png"
+            mask = root / "mask.png"
+            original = Image.new("RGBA", (160, 160), (35, 66, 90, 177))
+            original.save(source)
+            protected = Image.new("L", original.size)
+            ImageDraw.Draw(protected).ellipse((45, 35, 112, 135), fill=255)
+            protected.save(mask)
+
+            def record(path):
+                return {"path": str(path), "sha256": sha256(path.read_bytes()).hexdigest()}
+
+            def inputs(values):
+                baseline = {"avatar_parameters": {"seed": 421}}
+                delta = {"avatar_parameters": values}
+                packet = {"schema_version": 1, "source": record(source),
+                          "source_inspected": True, "baseline": baseline,
+                          "requested_delta": delta, "proposed": baseline | delta,
+                          "rejected_variants": [], "required_outputs": {"profile": [500, 500]},
+                          "preservation_mode": "pixel_lock", "geometry_required": True,
+                          "native_output": "profile", "approved_mask": record(mask),
+                          "mask_approved": True}
+                authority = {k: packet[k] for k in ("schema_version", "baseline",
+                             "requested_delta", "rejected_variants", "required_outputs",
+                             "preservation_mode", "geometry_required", "native_output")}
+                authority.update(source_sha256=record(source)["sha256"],
+                                 mask_sha256=record(mask)["sha256"])
+                pp, ap = root / "packet.json", root / "authority.json"
+                pp.write_text(json.dumps(packet), encoding="utf-8")
+                ap.write_text(json.dumps(authority), encoding="utf-8")
+                return pp, ap, packet
+
+            pp, ap, packet = inputs({"seed": 421, "density": .5})
+            cmd = [sys.executable, str(ROOT / "scripts/profile_release.py"),
+                   "avatar-generate", str(pp), "--authority", str(ap)]
+            for name in ("first", "repeat"):
+                result = subprocess.run(cmd + ["--output", str(root / name)],
+                                        capture_output=True, text=True)
+                self.assertEqual(result.returncode, 0, result.stderr)
+            first, repeat = root / "first", root / "repeat"
+            for filename in ("native-candidate.png", "profile.png", "receipt.json"):
+                self.assertEqual((first / filename).read_bytes(), (repeat / filename).read_bytes())
+            receipt = json.loads((first / "receipt.json").read_text())
+            self.assertEqual(receipt["metrics"]["protected_changed_pixels"], 0)
+            self.assertEqual(receipt["visual_approval"], "NOT_REVIEWED")
+            with Image.open(first / "native-candidate.png") as native:
+                diff = ImageChops.difference(native.convert("RGBA"), original)
+                self.assertFalse(any(ImageChops.multiply(c, protected).getbbox() for c in diff.split()))
+                with Image.open(first / "profile.png") as exported:
+                    self.assertEqual(exported.size, (500, 500))
+                    self.assertEqual(exported.convert("RGBA").tobytes(),
+                                     native.resize((500, 500), Image.Resampling.LANCZOS).tobytes())
+
+            packet.update(geometry_receipt=receipt["geometry_receipt"],
+                          native_candidate=record(first / "native-candidate.png"),
+                          outputs={"profile": record(first / "profile.png")},
+                          attribute_review={"avatar_parameters": {"status": "PASS",
+                                              "evidence": "synthetic fixture only"}})
+            pp.write_text(json.dumps(packet), encoding="utf-8")
+            verify_revision(pp, authority_path=ap, review=True)
+            with self.assertRaisesRegex(ValueError, "never overwrite"):
+                generate_avatar(pp, ap, first)
+            pp, ap, packet = inputs({"seed": 421, "density": .9, "glow": .8})
+            changed = generate_avatar(pp, ap, root / "changed")
+            self.assertGreater(changed["metrics"]["nodes"], receipt["metrics"]["nodes"])
+            self.assertNotEqual(changed["native_candidate"]["sha256"],
+                                receipt["native_candidate"]["sha256"])
+            packet["mask_approved"] = False
+            pp.write_text(json.dumps(packet), encoding="utf-8")
+            with self.assertRaisesRegex(ValueError, "independently approved mask"):
+                generate_avatar(pp, ap, root / "denied")
+            self.assertFalse((root / "denied").exists())
