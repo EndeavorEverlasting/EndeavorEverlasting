@@ -4,7 +4,8 @@
   "owner": "EndeavorEverlasting/EndeavorEverlasting",
   "authority": "Operator's explicit 2026-11-28 correction; previous exports, past chat, templates and branches are evidence only",
   "editorial": {
-    "lead_candidate": "Turning everyday friction into durable systems.",
+    "lead_candidate": "Turning everyday friction into robust systems.",
+    "previous_supporting_copy": "Turning everyday friction into durable systems.",
     "lead_status": "selected_for_preflight_not_yet_visually_approved",
     "existing_supporting_copy": "I connect people, processes, and technology.",
     "acceptable_but_not_lead": "Finding the structure beneath the chaos.",
@@ -29,14 +30,14 @@
       "stitch disconnected workflows"
     ],
     "outcome": [
-      "durable systems",
+      "robust systems",
       "repeatable workflows",
       "clear operational ownership"
     ],
     "invariants": [
       "Complexity is the condition to navigate, not a virtue added to stable work",
       "A needle, seam and linked strands depict integration; they are not a requirement to use 'threading' in copy",
-      "The promised outcome is durable, usable, repeatable engineering rather than vague stability"
+      "The promised outcome is robust, usable, repeatable engineering rather than vague stability"
     ]
   },
   "visual": {
@@ -89,6 +90,7 @@
     ]
   },
   "provenance": {
+    "latest_editorial_correction": "Operator 2026-11-28 prefers 'robust' over 'durable' in the headline; this supersedes the earlier lead candidate without changing archived public artifacts.",
     "approved_support_line": "Existing profile README and visual support line prior to this revision",
     "acceptable_context_line": "Operator 2026-11-28 stated this is acceptable but not especially compelling",
     "explicit_rejection": "Operator 2026-11-28 strongly rejected legacy headline",

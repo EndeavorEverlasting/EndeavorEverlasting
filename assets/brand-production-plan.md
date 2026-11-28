@@ -6,7 +6,7 @@ This is a **production plan and executable preflight**, not approval for new art
 
 ## Boundary and responsibilities
 
-The operator's new decision rejects the existing headline. The contract records the most compelling of the operator-accepted alternatives as the lead **editorial candidate** and preserves the other as non-leading context. One normalized value flow applies across GitHub and LinkedIn: friction/fragmented handoffs are inputs; finding structure and connecting people/process/tools is the mechanism; durable, repeatable systems are the results. The needle and seam illustrate the mechanism rather than dictating the headline's verbs.
+The operator's new decision rejects the existing headline. The contract records the most compelling of the operator-accepted alternatives as the lead **editorial candidate** and preserves the other as non-leading context. One normalized value flow applies across GitHub and LinkedIn: friction/fragmented handoffs are inputs; finding structure and connecting people/process/tools is the mechanism; robust, repeatable systems are the results. The needle and seam illustrate the mechanism rather than dictating the headline's verbs.
 
 The existing approved image geometry, colors, proportions, LinkedIn avatar negative space and Fibonacci design are retained. V11 and previous release bytes remain immutable. The repository owns brand-copy choice and personal image tooling; Automation owns only a reusable generic rendering capability, and LinkedIn account publication is a separate permission boundary.
 
@@ -33,8 +33,12 @@ The existing approved image geometry, colors, proportions, LinkedIn avatar negat
 
 ### Required synchronized README copy migration
 
-The selected new headline is **already the existing GitHub subtitle**. A new release must therefore change exactly *both* text slots in the same scoped artwork change: (1) the existing legacy H1 is replaced by the contract's `editorial.lead_candidate`; (2) the previous subtitle is replaced by `editorial.existing_supporting_copy`. Both strings are read from **the one JSON owner**, not re-entered in this plan or guessed by the agent. The scope guard explicitly permits only that two-line migration when the SVG is changed, and the banner verifier rejects duplicate headline/subtitle text. Existing V11 remains untouched.
+The new headline supersedes the existing GitHub subtitle, but **is not identical to it**. A future visual release must update *both* text slots together: (1) the existing legacy H1 becomes `editorial.lead_candidate`; (2) the historical subtitle `editorial.previous_supporting_copy` becomes `editorial.existing_supporting_copy`. All three copy values are read exclusively from the one JSON owner. The scope guard must reject one-line-only edits, the retired subtitle in the new README, and any unregistered editorial changes. Existing V11 remains untouched.
 
 ### LinkedIn candidate admission rule
 
 The original LinkedIn design SVG on the historical design branch is a **visual reference, not approved canonical copy**. Once explicitly dispatched, the authorized art agent must produce a new editable `assets/social/linkedin-banner.svg` on its candidate branch, from the pinned packet and the approved existing illustration. The repository scope guard recognizes that target only as *artwork*; the profile verification stage automatically runs `brand_copy.inspect_candidate_svg(..., "linkedin")` when the candidate exists. It refuses the rejected and assistant-only headlines, missing accessible/live text, old packet digest and wrong 1584×396 native dimensions. Never merge brand contract or generator changes in the same art revision. Passing text preflight does not certify visual appeal or authorize LinkedIn account upload.
+
+### Editorial revision receipt — 2026-11-28: robust outcome
+
+The operator explicitly prefers **robust** to **durable** in the headline. The selected lead, value-flow outcome, preflight validation, negative tests, and future production packet derive from the JSON decision record, not this explanatory paragraph. The former subtitle remains in `editorial.previous_supporting_copy` only to recognize the published baseline and implement the precise two-line migration; it is **not an approved future output**. No imagery has been generated and the archived releases plus public profile remain unchanged. Reissue both platform packets after this revision: earlier packet SHA-256 digests are stale and must fail candidate validation.

@@ -12,7 +12,11 @@ class BrandCopyTests(unittest.TestCase):
         data, digest = load_contract()
         self.assertEqual(len(digest), 64)
         self.assertEqual(data["editorial"]["lead_candidate"],
+                         "Turning everyday friction into robust systems.")
+        self.assertEqual(data["editorial"]["previous_supporting_copy"],
                          "Turning everyday friction into durable systems.")
+        self.assertIn("robust systems", data["value_flow"]["outcome"])
+        self.assertNotIn("durable systems", data["value_flow"]["outcome"])
         self.assertEqual(data["editorial"]["acceptable_but_not_lead"],
                          "Finding the structure beneath the chaos.")
         self.assertIn("Threading complexity into stability", data["editorial"]["explicitly_rejected"])
@@ -39,6 +43,9 @@ class BrandCopyTests(unittest.TestCase):
             {"editorial": {**base["editorial"], "lead_candidate": "Threading complexity into stability"}},
             {"editorial": {**base["editorial"], "lead_candidate": "Threading stability through complexity"}},
             {"editorial": {**base["editorial"], "explicitly_rejected": []}},
+            {"editorial": {**base["editorial"], "previous_supporting_copy": base["editorial"]["lead_candidate"]}},
+            {"editorial": {**base["editorial"], "previous_supporting_copy": ""}},
+            {"editorial": {**base["editorial"], "lead_candidate": base["editorial"]["previous_supporting_copy"]}},
             {"visual": {**base["visual"], "protected_baseline": "v10"}},
             {"gates": {**base["gates"], "art_generation_dispatch": "issued"}},
         ):
@@ -57,7 +64,8 @@ class BrandCopyTests(unittest.TestCase):
         support = p["supporting_copy"]
         w, h = p["target"]["width"], p["target"]["height"]
         # Line splitting is allowed, not a semantic rewrite.
-        first, second = "Turning everyday friction", "into durable systems."
+        first, second = headline.split(" into ", 1)
+        second = "into " + second
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}">'
                 f'<title>Endeavor Everlasting — {escape(headline)}</title>'
                 f'<desc>Brand: {escape(headline)}. Needle connects fragmented handoffs.</desc>'
@@ -73,7 +81,10 @@ class BrandCopyTests(unittest.TestCase):
                 self.assertFalse(receipt["publish_authorized"])
                 self.assertRaises(BrandContractError, inspect_candidate_svg, good, platform, "0"*64)
                 for invalid in (
-                    good.replace("into durable systems.", "into stability."),
+                    good.replace("<text>into robust systems.</text>", "<text>into stability.</text>"),
+                    good.replace("<text>into robust systems.</text>", "<text>into durable systems.</text>"),
+                    good.replace("<desc>Brand:",
+                                 "<desc>Turning everyday friction into durable systems. Brand:"),
                     good.replace("Turning everyday friction", "Threading complexity"),
                     good.replace("<title>Endeavor", "<title>Threading complexity into stability. Endeavor"),
                     good.replace("<desc>Brand:", "<desc>Threading stability through complexity. Brand:"),

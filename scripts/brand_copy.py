@@ -45,13 +45,17 @@ def load_contract(path=MANIFEST):
         raise BrandContractError("The explicitly rejected inversion cannot be forgotten.")
     if "Threading stability through complexity" not in superseded:
         raise BrandContractError("The assistant's unapproved reversal cannot become canonical.")
+    prior_support = editorial.get("previous_supporting_copy")
+    if (not isinstance(prior_support, str) or not prior_support.strip()
+            or words(prior_support) == words(candidate)):
+        raise BrandContractError("The historical subtitle and new lead must be distinct, explicit contract fields.")
     if any(contains_words(candidate, phrase) or contains_words(phrase, candidate)
            for phrase in rejected + superseded):
         raise BrandContractError("The lead candidate collides with rejected or unapproved wording.")
     flow = source.get("value_flow", {})
     if (not any(contains_words(candidate, term) for term in flow.get("input", []))
             or not any(contains_words(candidate, term) for term in flow.get("outcome", []))):
-        raise BrandContractError("The lead candidate must express the input and durable engineering outcome.")
+        raise BrandContractError("The lead candidate must express the input and robust engineering outcome.")
     if editorial.get("acceptable_but_not_lead") != "Finding the structure beneath the chaos.":
         raise BrandContractError("Keep the operator's acceptable alternative as supporting context.")
     if source.get("visual", {}).get("protected_baseline") != "v11":
@@ -128,9 +132,12 @@ def inspect_candidate_svg(source, platform, expected_digest=None, path=MANIFEST)
     if not contains_words(visible, data["editorial"]["existing_supporting_copy"]):
         raise BrandContractError("Preserve the existing operator-approved support line.")
     all_copy = " ".join((header, description, visible))
-    for phrase in data["editorial"]["explicitly_rejected"] + data["editorial"]["unapproved_superseded"]:
+    retired = (data["editorial"]["explicitly_rejected"]
+               + data["editorial"]["unapproved_superseded"]
+               + [data["editorial"]["previous_supporting_copy"]])
+    for phrase in retired:
         if contains_words(all_copy, phrase):
-            raise BrandContractError("Rejected or superseded wording was introduced into new visual copy.")
+            raise BrandContractError("Rejected or retired wording was introduced into new visual copy.")
     return {"platform": platform, "contract_sha256": digest, "copy_preflight": "pass",
             "visual_review": "still_required", "publish_authorized": False}
 
