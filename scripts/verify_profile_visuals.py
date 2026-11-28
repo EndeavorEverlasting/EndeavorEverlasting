@@ -15,7 +15,8 @@ import time
 from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
-from verify_profile_scope import FOOTER_INVITATION, NEXUS_ALT, NEXUS_MEDIA, REPOSITORIES_URL
+from verify_profile_scope import (FOOTER_INVITATION, NEXUS_ALT, NEXUS_MEDIA, REPOSITORIES_URL,
+                                  LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE)
 
 PROFILE = "https://github.com/EndeavorEverlasting"
 REPO = "EndeavorEverlasting/EndeavorEverlasting"
@@ -26,7 +27,7 @@ PULSE = "assets/stitch-pulse.gif"
 MOTION = {OPENING: 0.39, CONTINUATION: 0.30, PULSE: 0.27}
 ASSETS = (BANNER, *(path for gif in MOTION for path in (gif, gif.removesuffix(".gif") + ".png")))
 MILESTONES = (
-    "Threading complexity into stability",
+    LEGACY_BRAND_HEADLINE,
     "I'm the builder behind",
     "I care about what happens",
     "Selected work",
@@ -58,10 +59,24 @@ def require(condition, message):
         raise ProfileCheckError(message)
 
 
+def headline_in(source, live):
+    """Use a registered headline while preserving immutable historic snapshots.
+
+    The old archived text is only a compatibility path, not an endorsement
+    of its inverted cause/effect framing for new branded artwork.
+    """
+    choices = (LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE)
+    matches = [word for word in choices if (word in source if live else
+               re.search(r"(?m)^# " + re.escape(word) + r"$", source))]
+    require(len(matches) == 1, "Profile needs exactly one registered value-flow headline.")
+    return matches[0]
+
+
 class ProfileImages(HTMLParser):
-    def __init__(self, source, live):
+    def __init__(self, source, live, milestones=MILESTONES):
         super().__init__()
         self.live = live
+        self.milestones = milestones
         self.articles = []
         self.hidden_elements = []
         self.images = []
@@ -73,7 +88,7 @@ class ProfileImages(HTMLParser):
         self.link_text = None
         self.link_url = None
         self.picture = None
-        self.positions = {text: [] for text in MILESTONES}
+        self.positions = {text: [] for text in milestones}
         self.feed(source)
 
     def handle_starttag(self, tag, attributes):
@@ -118,7 +133,7 @@ class ProfileImages(HTMLParser):
             self.body_text.append((self.getpos(), visible))
             if self.link_text is not None:
                 self.link_text.append(visible)
-        for text in MILESTONES:
+        for text in self.milestones:
             if visible.startswith(text):
                 self.positions[text].append(self.getpos())
 
@@ -174,11 +189,12 @@ def checked_images(source, *, live=False, invitation=None, nexus=False):
         source = re.sub(r"(?s)<!--.*?-->", "", source)
         source = re.sub(r"(?ms)^ {0,3}(\x60{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$", "", source)
         source = re.sub(r"(?<!\x60)(\x60+)(?!\x60).*?(?<!\x60)\1(?!\x60)", "", source)
-    page = ProfileImages(source, live)
+    milestones = (headline_in(source, live), *MILESTONES[1:])
+    page = ProfileImages(source, live, milestones)
     if not live:
-        markers = (f"# {MILESTONES[0]}", MILESTONES[1], MILESTONES[2],
-                   f"### {MILESTONES[3]}", f"<sub>{MILESTONES[4]}")
-        for text, marker in zip(MILESTONES, markers):
+        markers = (f"# {milestones[0]}", milestones[1], milestones[2],
+                   f"### {milestones[3]}", f"<sub>{milestones[4]}")
+        for text, marker in zip(milestones, markers):
             page.positions[text] = [(i, 0) for i, line in enumerate(source.splitlines(), 1)
                                     if line.startswith(marker)]
 
@@ -208,9 +224,9 @@ def checked_images(source, *, live=False, invitation=None, nexus=False):
         images[still] = (asset_url(fallback.get("srcset") or "", still, live), None)
         positions[path] = position
 
-    require(all(len(page.positions[text]) == 1 for text in MILESTONES),
+    require(all(len(page.positions[text]) == 1 for text in milestones),
             "Profile headline, introduction, Selected work and closing copy must remain visible.")
-    headline, first, second, work, closing = (page.positions[text][0] for text in MILESTONES)
+    headline, first, second, work, closing = (page.positions[text][0] for text in milestones)
     require(banner_position < positions[OPENING] < headline < first <
             positions[CONTINUATION] < second < work < closing < positions[PULSE],
             "Place the banner, opener, intro, continuation, body and pulse in reading order.")
@@ -579,7 +595,11 @@ def check_review(review, release_bytes):
 
 
 def verify_public(expected_images, asset_bytes, invitation=None):
-    actual = checked_images(read_url(PROFILE).decode("utf-8"), live=True, invitation=invitation,
+    live_source = read_url(PROFILE).decode("utf-8")
+    expected_headline = headline_in((Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8"), False)
+    require(headline_in(live_source, True) == expected_headline,
+            "Public profile brand headline differs from the reviewed README.")
+    actual = checked_images(live_source, live=True, invitation=invitation,
                             nexus=expected_images[PULSE][1] == NEXUS_ALT)
     for path, (src, alt) in actual.items():
         require(alt == expected_images[path][1], f"Public {path} alternative text is stale.")
@@ -590,7 +610,11 @@ def verify_public(expected_images, asset_bytes, invitation=None):
 def verify_archived_public(blocks, name, archive_files, invitation=None):
     from profile_release import archive_prefix
 
-    actual = ProfileImages(read_url(PROFILE).decode("utf-8"), True)
+    live_source = read_url(PROFILE).decode("utf-8")
+    expected_headline = headline_in((Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8"), False)
+    require(headline_in(live_source, True) == expected_headline,
+            "Public archived profile brand headline differs from the reviewed README.")
+    actual = ProfileImages(live_source, True, (expected_headline, *MILESTONES[1:]))
     expected = [(slot, ProfileImages(block, False).images[0])
                 for slot, group in blocks.items() for block in group]
     require(len(actual.images) == len(expected), "Public profile has the wrong archived layout.")
