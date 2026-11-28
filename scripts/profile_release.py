@@ -674,14 +674,46 @@ AVATAR_ENGINE_DEFAULTS = {
 }
 
 
+
+AVATAR_ENGINE_BOUNDS = {
+    "seed": (0, 2**32 - 1), "join_angle": (-180, 180),
+    "arc_coverage": (.75, .995), "spiral_radius": (.08, .30), "turns": (1, 5),
+}
+AVATAR_ENGINE_LABELS = {
+    "seed": "Reproducible network arrangement",
+    "join_angle": "Rim-to-spiral join angle in degrees",
+    "arc_coverage": "Fraction of a complete outer revolution",
+    "spiral_radius": "Initial spiral radius as fraction of canvas width",
+    "turns": "Inward spiral revolutions",
+    "density": "Network node density",
+    "wave_density": "Wave field line density",
+    "stroke": "Procedural path weight",
+    "glow": "Procedural halo radius",
+    "brightness": "Procedural color intensity",
+    "detail": "Curve tessellation samples",
+    "warm": "Warm end of the procedural color gradient",
+    "cool": "Cool end of the procedural color gradient",
+    "background": "Background color outside the protected source",
+}
+
+
+def avatar_parameter_schema():
+    """Machine-readable discovery; no private inputs or rendering required."""
+    return {"engine_version": 1, "parameters": {
+        name: {"default": default, "description": AVATAR_ENGINE_LABELS[name],
+               **({"format": "#RRGGBB"} if isinstance(default, str) else
+                  {"type": "integer" if name == "seed" else "number",
+                   "minimum": AVATAR_ENGINE_BOUNDS.get(name, (0, 1))[0],
+                   "maximum": AVATAR_ENGINE_BOUNDS.get(name, (0, 1))[1]})}
+        for name, default in AVATAR_ENGINE_DEFAULTS.items()}}
+
+
 def avatar_parameters(values):
     """Strict, versioned physical controls; reject unknown or non-finite inputs."""
     import math
     require(isinstance(values, dict) and set(values) <= AVATAR_ENGINE_DEFAULTS.keys(),
             "Unknown avatar engine parameter.")
     cfg = AVATAR_ENGINE_DEFAULTS | values
-    bounds = {"join_angle": (-180, 180), "arc_coverage": (0.75, 0.995),
-              "spiral_radius": (0.08, 0.30), "turns": (1, 5)}
     for name, value in cfg.items():
         if name in ("warm", "cool", "background"):
             require(isinstance(value, str) and re.fullmatch(r"#[0-9a-fA-F]{6}", value),
@@ -689,7 +721,7 @@ def avatar_parameters(values):
         elif name == "seed":
             require(type(value) is int and 0 <= value < 2**32, "Invalid seed.")
         else:
-            low, high = bounds.get(name, (0, 1))
+            low, high = AVATAR_ENGINE_BOUNDS.get(name, (0, 1))
             require(type(value) in (int, float) and math.isfinite(value)
                     and low <= value <= high, f"Out-of-range parameter: {name}.")
     return cfg
@@ -723,7 +755,10 @@ def avatar_geometry(cfg):
     derivative = radial * complex(-k, 1)
     derivative /= abs(derivative)
     vec = lambda z: [z.real, z.imag]
-    receipt = {"quarter_turn_radii": [abs(point(i * math.pi / 2) - spiral_center)
+    require(all(abs(z - center) <= radius + 1e-9 for z in spiral),
+            "Spiral must remain inside the outer rim.")
+    receipt = {"join_parameterization": "arc_length",
+               "quarter_turn_radii": [abs(point(i * math.pi / 2) - spiral_center)
                                       for i in range(5)],
                "rim_end": vec(arc[-1]), "spiral_start": vec(spiral[0]),
                "rim_end_tangent": vec(tangent), "spiral_start_tangent": vec(derivative)}
@@ -811,13 +846,17 @@ def render_avatar_layers(original, protected, cfg):
 def generate_avatar(packet_path, authority_path, output):
     """Preflight independent authority, generate private lossless exports and receipt."""
     from PIL import Image, __version__ as pillow_version
+    from io import BytesIO
     import platform
     packet_path, authority_path, output = (Path(p).resolve()
                                            for p in (packet_path, authority_path, output))
     require(all(not p.is_relative_to(ROOT.resolve()) for p in
                 (packet_path, authority_path, output)), "Private inputs and outputs stay outside Git.")
+    packet_bytes, authority_bytes = packet_path.read_bytes(), authority_path.read_bytes()
     verify_revision(packet_path, authority_path=authority_path)
-    packet = json.loads(packet_path.read_text(encoding="utf-8"))
+    require(packet_path.read_bytes() == packet_bytes and authority_path.read_bytes() == authority_bytes,
+            "Private packet or authority changed during preflight.")
+    packet = json.loads(packet_bytes)
     require(packet["preservation_mode"] == "pixel_lock" and packet["geometry_required"],
             "The avatar engine requires independent pixel lock and geometry authority.")
     cfg = avatar_parameters(packet["proposed"].get("avatar_parameters"))
@@ -826,25 +865,38 @@ def generate_avatar(packet_path, authority_path, output):
     require(all(not p.is_relative_to(ROOT.resolve()) for p in (source, mask)),
             "Private source and mask stay outside Git.")
     targets = packet["required_outputs"]
-    require(all(re.fullmatch(r"[a-zA-Z0-9_-]{1,50}", name)
-                and name.lower() not in {"native-candidate", "receipt"}
+    reserved = {"native-candidate", "receipt", "con", "prn", "aux", "nul"} | {
+        f"{prefix}{i}" for prefix in ("com", "lpt") for i in range(1, 10)}
+    require(1 <= len(targets) <= 8 and sum(w*h for w, h in targets.values()) <= 64_000_000
+            and all(re.fullmatch(r"[a-zA-Z0-9_-]{1,50}", name)
+                and name.lower() not in reserved
                 and dims[0] == dims[1] and 32 <= dims[0] <= 4096
                 for name, dims in targets.items())
             and len({name.lower() for name in targets}) == len(targets),
             "Use distinct safe square export names and sizes.")
     require(not output.exists(), "Choose a new output directory; never overwrite a checkpoint.")
-    with Image.open(source) as original, Image.open(mask) as protected:
+    source_bytes, mask_bytes = source.read_bytes(), mask.read_bytes()
+    require(sha256(source_bytes).hexdigest() == packet["source"]["sha256"]
+            and sha256(mask_bytes).hexdigest() == packet["approved_mask"]["sha256"],
+            "Source or mask changed after independent preflight.")
+    with Image.open(BytesIO(source_bytes)) as original, Image.open(BytesIO(mask_bytes)) as protected:
         candidate, geometry, metrics = render_avatar_layers(original, protected, cfg)
     output.mkdir()
     native = output / "native-candidate.png"
     candidate.save(native, format="PNG", compress_level=9)
+    with Image.open(native) as exported:
+        require(exported.convert("RGBA").tobytes() == candidate.tobytes(),
+                "Native export readback differs from candidate.")
     def record(path):
         return {"path": path.name, "sha256": sha256(path.read_bytes()).hexdigest()}
     exports = {}
     for name, dims in sorted(targets.items()):
         path = output / (name + ".png")
-        candidate.resize(tuple(dims), Image.Resampling.LANCZOS).save(
-            path, format="PNG", compress_level=9)
+        derived = candidate.resize(tuple(dims), Image.Resampling.LANCZOS)
+        derived.save(path, format="PNG", compress_level=9)
+        with Image.open(path) as exported:
+            require(exported.convert("RGBA").tobytes() == derived.tobytes(),
+                    f"Derived export readback differs: {name}.")
         exports[name] = record(path) | {"dimensions": dims}
     receipt = {"engine_version": 1, "python": platform.python_version(),
                "pillow": pillow_version, "source_sha256": packet["source"]["sha256"],
@@ -950,6 +1002,7 @@ def main():
     revision.add_argument("packet", type=Path)
     revision.add_argument("--authority", type=Path, required=True)
     revision.add_argument("--review", action="store_true")
+    sub.add_parser("avatar-parameters", help="List deterministic engine parameters and bounds as JSON.")
     engine = sub.add_parser("avatar-generate", help="Generate protected private deterministic avatar exports.")
     engine.add_argument("packet", type=Path)
     engine.add_argument("--authority", type=Path, required=True)
@@ -979,6 +1032,8 @@ def main():
         elif args.operation == "revision":
             verify_revision(args.packet, authority_path=args.authority, review=args.review)
             print("PASS: revision packet checks; visual approval remains independent.")
+        elif args.operation == "avatar-parameters":
+            print(json.dumps(avatar_parameter_schema(), indent=2))
         elif args.operation == "avatar-generate":
             print(json.dumps(generate_avatar(args.packet, args.authority, args.output), indent=2))
         elif args.operation == "avatar-studio":
