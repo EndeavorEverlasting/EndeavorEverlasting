@@ -469,7 +469,16 @@ for (const angle of [-20,0,22,38]) for (const radius of [160,240,280]) {
 
 class AvatarEngineTests(unittest.TestCase):
     def test_parameters_and_geometry(self):
-        from profile_release import avatar_parameters, avatar_geometry, validate_revision_geometry
+        from profile_release import (avatar_parameters, avatar_geometry,
+                                     avatar_parameter_schema, validate_revision_geometry)
+        schema = avatar_parameter_schema()
+        self.assertEqual(schema["engine_version"], 1)
+        self.assertEqual({k: v["default"] for k, v in schema["parameters"].items()},
+                         avatar_parameters({}))
+        result = subprocess.run([sys.executable, str(ROOT / "scripts/profile_release.py"),
+                                 "avatar-parameters"], capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(json.loads(result.stdout), schema)
         for angle in (-180, -20, 22, 180):
             for radius in (.08, .19, .30):
                 cfg = avatar_parameters({"join_angle": angle, "spiral_radius": radius})
@@ -477,6 +486,8 @@ class AvatarEngineTests(unittest.TestCase):
                 self.assertFalse(validate_revision_geometry(receipt))
                 self.assertAlmostEqual(abs(arc[-1] - spiral[0]), 0)
                 self.assertGreater(abs(arc[0] - arc[-1]), .001)
+                self.assertLessEqual(max(abs(z - (.5 + .5j)) for z in spiral), .45 + 1e-9)
+                self.assertEqual(receipt["join_parameterization"], "arc_length")
         for values in ({"seed": True}, {"glow": float("nan")}, {"density": 1.1},
                        {"warm": "red"}, {"unknown": 0}, {"arc_coverage": 1}):
             with self.assertRaises(ValueError):
