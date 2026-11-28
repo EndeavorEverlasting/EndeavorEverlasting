@@ -3,7 +3,9 @@ import json
 import unittest
 
 from verify_profile_scope import LEGACY_NEXUS, NEXUS_ALT, REPOSITORIES_URL
-from verify_profile_scope import ProfileScopeError, verify_changes, verify_quality_floor
+from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE,
+                                  BRAND_SEMANTICS, ProfileScopeError, verify_changes,
+                                  verify_quality_floor)
 
 
 class ProfileScopeTests(unittest.TestCase):
@@ -21,6 +23,28 @@ class ProfileScopeTests(unittest.TestCase):
 ''')
         verify_changes({"README.md", "assets/stitch-pulse.gif"}, base, changed)
         verify_changes({"README.md"}, base, base.replace("paragraph", "introduction"))
+
+    def test_semantic_roles_and_exact_brand_headline_migration(self):
+        self.assertEqual(set(BRAND_SEMANTICS), {"input", "mechanism", "output"})
+        self.assertIn("complexity", BRAND_SEMANTICS["input"])
+        self.assertIn("threading", BRAND_SEMANTICS["mechanism"])
+        self.assertIn("stability", BRAND_SEMANTICS["output"])
+        old = f"# {LEGACY_BRAND_HEADLINE}\n\nStable work is the outcome.\n"
+        new = old.replace(LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE)
+        paths = {"README.md", "assets/hero.svg", "scripts/verify_profile_banner.py"}
+        verify_changes(paths, old, new)
+        failures = [
+            (paths - {"assets/hero.svg"}, new),
+            (paths, new.replace("Stable work", "Complex work")),
+            (paths, old.replace("Threading complexity", "Threading MORE complexity")),
+            (paths, new + f"\n# {PROPOSED_BRAND_HEADLINE}\n"),
+            (paths, new.replace(PROPOSED_BRAND_HEADLINE, "Making stability complex")),
+        ]
+        for changed_paths, candidate in failures:
+            with self.subTest(candidate=candidate, paths=changed_paths), self.assertRaisesRegex(
+                ProfileScopeError, "approved media|brand-headline migration"
+            ):
+                verify_changes(changed_paths, old, candidate)
 
     def test_rejects_unrelated_edits(self):
         for paths in ({"src/company_data.json"}, {"assets/stitch-pulse.gif", "assets/random.gif"}):
