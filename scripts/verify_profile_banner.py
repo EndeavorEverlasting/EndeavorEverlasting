@@ -39,9 +39,14 @@ else:
                 "New banner requires exactly one visible canonical headline.")
     assert_true(readme.count(PREFERRED_BRAND_HEADLINE) == 1,
                 "Promoting the old support line as a headline requires rewriting the duplicate subtitle.")
-    new_support = load_contract()[0]["editorial"]["existing_supporting_copy"]
+    editorial = load_contract()[0]["editorial"]
+    new_support = editorial["existing_supporting_copy"]
     assert_true(readme.splitlines().count(new_support) == 1,
-                "The registered supporting copy must accompany the newly promoted headline.")
+                "The registered supporting copy must accompany the new headline.")
+    retired_subtitle = editorial.get("previous_supporting_copy")
+    if retired_subtitle and retired_subtitle != PREFERRED_BRAND_HEADLINE:
+        assert_true(retired_subtitle.casefold() not in readme.casefold(),
+                    "The historic subtitle must not reappear in newly generated README copy.")
     for line in load_contract()[0]["editorial"]["explicitly_rejected"]:
         assert_true(line.casefold() not in readme.casefold(),
                     "New README cannot reintroduce explicitly rejected branding.")

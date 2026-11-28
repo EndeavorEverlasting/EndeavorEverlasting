@@ -88,6 +88,13 @@ BRAND_SEMANTICS["output"] = BRAND_SEMANTICS.pop("outcome")
 LEGACY_BRAND_HEADLINE = "Threading complexity into stability"  # immutable historical release
 PREFERRED_BRAND_HEADLINE = _BRAND_RECORD["editorial"]["lead_candidate"]
 BRAND_SUPPORTING_COPY = _BRAND_RECORD["editorial"]["existing_supporting_copy"]
+# The historical GitHub subtitle must be migrated along with the H1. Before
+# the next contract revision this field is absent, and the old selected lead
+# equals the existing subtitle; after revision the exact old text is pinned
+# in the same canonical JSON rather than inferred from the new lead.
+BRAND_PREVIOUS_SUPPORTING_COPY = _BRAND_RECORD["editorial"].get(
+    "previous_supporting_copy", PREFERRED_BRAND_HEADLINE
+)
 
 
 class ProfileScopeError(ValueError):
@@ -109,7 +116,7 @@ def is_exact_brand_migration(prior_readme, candidate_readme):
     new = readme_copy(candidate_readme)
     before = "# " + LEGACY_BRAND_HEADLINE
     after = "# " + PREFERRED_BRAND_HEADLINE
-    old_support = PREFERRED_BRAND_HEADLINE
+    old_support = BRAND_PREVIOUS_SUPPORTING_COPY
     new_support = BRAND_SUPPORTING_COPY
     if (old.count(before) != 1 or old.count(old_support) != 1
             or new.count(after) != 1 or new.count(new_support) != 1):
