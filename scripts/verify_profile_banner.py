@@ -77,4 +77,10 @@ for name in ("upper-thread", "lower-thread"):
     move = re.search(r"^M\s*([0-9.]+)\s+([0-9.]+)", path.attrib.get("d", "")) if path is not None else None
     assert_true(move is not None and float(move.group(1)) >= 800, f"{name} crosses protected copy zone")
 
-print("PASS: profile banner geometry, legacy-release isolation, brand-copy preflight and branch-zone guards")
+# A new LinkedIn illustration must consume the same exact contract. Absence
+# means no LinkedIn art has been admitted to this default branch yet.
+linkedin_source = root_dir / "assets/social/linkedin-banner.svg"
+if linkedin_source.is_file():
+    inspect_candidate_svg(linkedin_source.read_bytes(), "linkedin")
+
+print("PASS: profile banner geometry, legacy-release isolation, cross-platform copy preflight and branch-zone guards")
