@@ -56,12 +56,41 @@ LEGACY_NEXUS = ('<p><strong>Explore the project nexus.</strong> Your next tool m
                 f'<a href="{REPOSITORIES_URL}">Browse all repositories →</a></p>')
 
 
+# Contract: complexity/fragmented handoffs are the INPUT, threading is the
+# mechanism, and stability/repeatable workflows are the OUTPUT. Never describe
+# stability as the problem to complicate. Historic release snapshots are
+# immutable; this candidate copy is not approval for a new visual release.
+BRAND_SEMANTICS = {
+    "input": "complexity / fragmented handoffs",
+    "mechanism": "threading people, processes and tools together",
+    "output": "stability / durable, repeatable workflows",
+}
+LEGACY_BRAND_HEADLINE = "Threading complexity into stability"
+PROPOSED_BRAND_HEADLINE = "Threading stability through complexity"
+
+
 class ProfileScopeError(ValueError):
     pass
 
 
 def readme_copy(markup):
     return [line for line in PROFILE_MEDIA.sub("", markup).splitlines() if line.strip()]
+
+
+def is_exact_brand_migration(prior_readme, candidate_readme):
+    """Permit only the one explicit, synchronized banner-headline correction.
+
+    This is not general permission to edit editorial text with artwork. Both
+    headings must occur exactly once as top-level Markdown headings and every
+    other non-media line must match after whitespace filtering.
+    """
+    old = readme_copy(prior_readme)
+    new = readme_copy(candidate_readme)
+    before = "# " + LEGACY_BRAND_HEADLINE
+    after = "# " + PROPOSED_BRAND_HEADLINE
+    if old.count(before) != 1 or new.count(after) != 1:
+        return False
+    return [after if line == before else line for line in old] == new
 
 
 def verify_changes(paths, prior_readme=None, candidate_readme=None):
@@ -89,7 +118,10 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
                 and prior_readme.rstrip().endswith(LEGACY_NEXUS)):
             prior_readme = prior_readme.rstrip().removesuffix(LEGACY_NEXUS)
         if readme_copy(prior_readme) != readme_copy(candidate_readme):
-            raise ProfileScopeError("An artwork change may only edit the README's approved media markup.")
+            permitted = "assets/hero.svg" in paths and is_exact_brand_migration(prior_readme, candidate_readme)
+            if not permitted:
+                raise ProfileScopeError("An artwork change may only edit the README's approved media markup "
+                                        "or the exact registered brand-headline migration.")
 
 
 def verify_quality_floor(prior, candidate):
