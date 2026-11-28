@@ -46,6 +46,16 @@ class ProfileScopeTests(unittest.TestCase):
             ):
                 verify_changes(changed_paths, old, candidate)
 
+    def test_allows_brand_governance_without_granting_visual_authority(self):
+        from verify_profile_scope import BRAND_GOVERNANCE
+        self.assertEqual(BRAND_GOVERNANCE, {
+            "assets/brand-direction.v1.json", "assets/brand-production-plan.md",
+            "scripts/brand_copy.py", "scripts/test_brand_copy.py",
+        })
+        verify_changes(BRAND_GOVERNANCE | {"AGENTS.md"})
+        with self.assertRaisesRegex(ProfileScopeError, "separate changes"):
+            verify_changes(BRAND_GOVERNANCE | {"AGENTS.md", "assets/hero.svg"})
+
     def test_rejects_unrelated_edits(self):
         for paths in ({"src/company_data.json"}, {"assets/stitch-pulse.gif", "assets/random.gif"}):
             with self.subTest(paths=paths), self.assertRaisesRegex(ProfileScopeError, "Unrelated paths"):
