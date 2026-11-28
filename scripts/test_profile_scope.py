@@ -29,7 +29,7 @@ class ProfileScopeTests(unittest.TestCase):
         self.assertIn("complexity", BRAND_SEMANTICS["input"])
         self.assertIn("threading", BRAND_SEMANTICS["mechanism"])
         self.assertIn("stability", BRAND_SEMANTICS["output"])
-        old = f"# {LEGACY_BRAND_HEADLINE}\\n\\nStable work is the outcome.\\n"
+        old = f"# {LEGACY_BRAND_HEADLINE}\n\nStable work is the outcome.\n"
         new = old.replace(LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE)
         paths = {"README.md", "assets/hero.svg", "scripts/verify_profile_banner.py"}
         verify_changes(paths, old, new)
@@ -37,7 +37,7 @@ class ProfileScopeTests(unittest.TestCase):
             (paths - {"assets/hero.svg"}, new),
             (paths, new.replace("Stable work", "Complex work")),
             (paths, old.replace("Threading complexity", "Threading MORE complexity")),
-            (paths, new + f"\\n# {PROPOSED_BRAND_HEADLINE}\\n"),
+            (paths, new + f"\n# {PROPOSED_BRAND_HEADLINE}\n"),
             (paths, new.replace(PROPOSED_BRAND_HEADLINE, "Making stability complex")),
         ]
         for changed_paths, candidate in failures:
