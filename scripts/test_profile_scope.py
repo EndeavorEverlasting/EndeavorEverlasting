@@ -3,7 +3,8 @@ import json
 import unittest
 
 from verify_profile_scope import LEGACY_NEXUS, NEXUS_ALT, REPOSITORIES_URL
-from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE, BRAND_SUPPORTING_COPY,
+from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE,
+                                  BRAND_PREVIOUS_SUPPORTING_COPY, BRAND_SUPPORTING_COPY,
                                   BRAND_SEMANTICS, ProfileScopeError, verify_changes,
                                   verify_quality_floor)
 
@@ -29,11 +30,11 @@ class ProfileScopeTests(unittest.TestCase):
         self.assertIn("complexity", BRAND_SEMANTICS["input"])
         self.assertIn("stitch", BRAND_SEMANTICS["mechanism"])
         self.assertIn("durable systems", BRAND_SEMANTICS["output"])
-        old = (f"# {LEGACY_BRAND_HEADLINE}\n\n{PREFERRED_BRAND_HEADLINE}\n\n"
+        old = (f"# {LEGACY_BRAND_HEADLINE}\n\n{BRAND_PREVIOUS_SUPPORTING_COPY}\n\n"
                "Stable work is the outcome.\n")
         new = old.replace("# " + LEGACY_BRAND_HEADLINE,
                           "# " + PREFERRED_BRAND_HEADLINE).replace(
-                              "\n" + PREFERRED_BRAND_HEADLINE + "\n",
+                              "\n" + BRAND_PREVIOUS_SUPPORTING_COPY + "\n",
                               "\n" + BRAND_SUPPORTING_COPY + "\n")
         paths = {"README.md", "assets/hero.svg", "scripts/verify_profile_banner.py"}
         verify_changes(paths, old, new)
@@ -41,7 +42,10 @@ class ProfileScopeTests(unittest.TestCase):
             (paths - {"assets/hero.svg"}, new),
             (paths, new.replace("Stable work", "Complex work")),
             (paths, new.replace(BRAND_SUPPORTING_COPY, "Unapproved replacement")),
+            # Changing the headline alone or the supporting copy alone must fail.
             (paths, old.replace("# " + LEGACY_BRAND_HEADLINE, "# " + PREFERRED_BRAND_HEADLINE)),
+            (paths, old.replace("\n" + BRAND_PREVIOUS_SUPPORTING_COPY + "\n",
+                                "\n" + BRAND_SUPPORTING_COPY + "\n")),
             (paths, old.replace("Threading complexity", "Threading MORE complexity")),
             (paths, new + f"\n# {PREFERRED_BRAND_HEADLINE}\n"),
             (paths, new.replace(PREFERRED_BRAND_HEADLINE, "Making stability complex")),
