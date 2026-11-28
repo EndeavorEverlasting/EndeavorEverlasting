@@ -67,6 +67,16 @@ class ProfileVisualTests(unittest.TestCase):
         checked_images(candidate)
         live_candidate = self.live.replace(LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE)
         checked_images(live_candidate, live=True)
+        # An immutable historic image description must not masquerade as a
+        # second visible headline when the rendered profile has newer copy.
+        mixed = ('<img alt="' + LEGACY_BRAND_HEADLINE + '">'
+                 '<h1><span>' + PROPOSED_BRAND_HEADLINE + '</span></h1>')
+        self.assertEqual(headline_in(mixed, True), PROPOSED_BRAND_HEADLINE)
+        for bad in ('<img alt="' + PROPOSED_BRAND_HEADLINE + '"><h1>Unregistered</h1>',
+                    '<p>' + PROPOSED_BRAND_HEADLINE + '</p><h1>Wrong</h1>',
+                    '<h1>' + PROPOSED_BRAND_HEADLINE + '</h1><h1>' + PROPOSED_BRAND_HEADLINE + '</h1>'):
+            with self.subTest(bad=bad), self.assertRaises(ProfileCheckError):
+                headline_in(bad, True)
         for invalid in (candidate.replace(PROPOSED_BRAND_HEADLINE, "Making stability complex"),
                         candidate + "\n# " + LEGACY_BRAND_HEADLINE + "\n"):
             with self.subTest(invalid=invalid), self.assertRaises(ProfileCheckError):
