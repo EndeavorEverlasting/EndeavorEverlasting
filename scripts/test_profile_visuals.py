@@ -16,6 +16,7 @@ from profile_release import archive_prefix, catalog
 from verify_profile_scope import NEXUS_ALT, NEXUS_MEDIA, REPOSITORIES_URL
 from verify_profile_visuals import (
     ARTWORK_REVIEW, ASSETS, BANNER, CONTINUATION, MILESTONES, OPENING, PROFILE, PULSE,
+    headline_in,
     REDUCED_MOTION, RENDERER, REPO,
     ProfileCheckError, check_artwork, check_bicolor_density, check_cosmic_density, check_motion_pixels,
     check_nexus_pixels, check_quality_floor, check_quality_measurements, check_review,
@@ -56,6 +57,20 @@ class ProfileVisualTests(unittest.TestCase):
     def test_current_checkout(self):
         check_artwork(self.assets, nexus=self.nexus)
         check_motion_pixels(self.assets, nexus=self.nexus)
+
+    def test_brand_headline_legacy_archive_and_proposed_candidate(self):
+        from verify_profile_scope import LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE
+        self.assertEqual(headline_in(self.readme, False), LEGACY_BRAND_HEADLINE)
+        candidate = self.readme.replace("# " + LEGACY_BRAND_HEADLINE,
+                                        "# " + PROPOSED_BRAND_HEADLINE)
+        self.assertEqual(headline_in(candidate, False), PROPOSED_BRAND_HEADLINE)
+        checked_images(candidate)
+        live_candidate = self.live.replace(LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE)
+        checked_images(live_candidate, live=True)
+        for invalid in (candidate.replace(PROPOSED_BRAND_HEADLINE, "Making stability complex"),
+                        candidate + "\n# " + LEGACY_BRAND_HEADLINE + "\n"):
+            with self.subTest(invalid=invalid), self.assertRaises(ProfileCheckError):
+                headline_in(invalid, False)
 
     def test_nexus_artwork_links_both_invitations_to_public_work(self):
         footer = self.pulse.replace(self.expected[PULSE][1], NEXUS_ALT)
