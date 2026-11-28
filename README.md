@@ -8,7 +8,7 @@
   <img src="assets/profile-releases/v11/assets/stitch-descent.gif" width="100%" alt="Light travels downward through blue and orange filaments, gathering into bright clusters along the way." />
 </picture>
 
-# Threading complexity into stability
+# Threading stability through complexity
 
 Turning everyday friction into durable systems.
 
