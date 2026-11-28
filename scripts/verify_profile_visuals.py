@@ -16,7 +16,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 from verify_profile_scope import (FOOTER_INVITATION, NEXUS_ALT, NEXUS_MEDIA, REPOSITORIES_URL,
-                                  LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE)
+                                  LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE)
 
 PROFILE = "https://github.com/EndeavorEverlasting"
 REPO = "EndeavorEverlasting/EndeavorEverlasting"
@@ -65,7 +65,7 @@ def headline_in(source, live):
     The old archived text is only a compatibility path, not an endorsement
     of its inverted cause/effect framing for new branded artwork.
     """
-    choices = (LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE)
+    choices = (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE)
     if live:
         class HeadingReader(HTMLParser):
             def __init__(self):

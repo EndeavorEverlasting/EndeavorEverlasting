@@ -185,3 +185,7 @@ python scripts/profile_release.py check
 CI verifies the selected expression, the bytes of every archived file and
 immutability against the PR base. Keep archived releases intact and capture
 a new release for subsequent changes.
+
+## Editorial single-source and production dispatch boundary
+
+For all **new** GitHub or LinkedIn brand art, the one active wording authority is [`brand-direction.v1.json`](brand-direction.v1.json), not this historical guide, V11 archived titles, exported pictures or old pull requests. The [production plan](brand-production-plan.md) and `scripts/brand_copy.py packet --platform github|linkedin` derive copy and output dimensions from that contract. New editable SVG candidates must pass `brand_copy.py validate-svg` with the packet digest, then independent visual review at native/display dimensions. Existing V11 archived art and published README are protected as historical expressions only; their words are not an acceptable generation input. The operator's visual approval, immutable capture, live GitHub and separate LinkedIn publication remain independent gates.

@@ -5,6 +5,8 @@ import re
 import xml.etree.ElementTree as ET
 
 from render_profile_motion import BANNER_EXIT_X
+from brand_copy import inspect_candidate_svg, load_contract
+from verify_profile_scope import LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE
 
 root_dir = Path(__file__).resolve().parents[1]
 svg_path = root_dir / "assets" / "hero.svg"
@@ -24,10 +26,22 @@ assert_true(root.attrib.get("width") == "1200" and root.attrib.get("height") == 
 for svg_id in ("hourglass-badge", "flow-diagram", "needle-hub", "upper-thread", "lower-thread"):
     assert_true(root.find(f".//*[@id='{svg_id}']") is not None, f"Missing SVG element: {svg_id}")
 
-texts = ["".join(el.itertext()).strip() for el in root.findall(f".//{ns}text")]
-for label in ("THREADING COMPLEXITY", "INTO STABILITY", "Turning everyday friction into durable systems."):
-    assert_true(texts.count(label) == 1, f"Headline/subhead missing or duplicated: {label}")
-assert_true("Make complexity repeatable" not in svg and "hold up" not in svg, "Stale brand wording")
+# Existing live v11 is immutable compatibility, not the editorial authority
+# for any NEW banner. All new artwork must obey the central copy contract.
+reference = (root_dir / "assets/profile-releases/v11/assets/hero.svg").read_text(encoding="utf-8")
+legacy_live_art = svg == reference
+if legacy_live_art:
+    assert_true("# " + LEGACY_BRAND_HEADLINE in readme.splitlines(),
+                "Legacy v11 text must match its published historical expression.")
+else:
+    inspect_candidate_svg(svg, "github")
+    assert_true(readme.splitlines().count("# " + PREFERRED_BRAND_HEADLINE) == 1,
+                "New banner requires exactly one visible canonical headline.")
+    assert_true(readme.count(PREFERRED_BRAND_HEADLINE) == 1,
+                "Promoting the old support line as a headline requires rewriting the duplicate subtitle.")
+    for line in load_contract()[0]["editorial"]["explicitly_rejected"]:
+        assert_true(line.casefold() not in readme.casefold(),
+                    "New README cannot reintroduce explicitly rejected branding.")
 
 # The existing banner and new panels share the same true quarter-circle geometry.
 spiral = root.find(".//*[@id='fibonacci-spiral']")
@@ -49,8 +63,8 @@ assert_true(endpoint is not None and int(endpoint.group(1)) == BANNER_EXIT_X and
             "The visible glow must reach the opening field from the bottom of the banner")
 
 # Profile copy reflows as text alongside the banner artwork.
-assert_true("# Threading complexity into stability" in readme, "Profile headline must be readable text")
-assert_true("Turning everyday friction into durable systems." in readme, "Profile subhead is missing")
+# Legacy README text is tolerated only with immutable V11 artwork; the
+# candidate branch must use the copy manifest and no duplicate subtitle.
 assert_true("AgentSwitchboard" not in readme, "Retired project is still promoted")
 
 # Opaque teal and coral branch strokes start in the right-hand diagram zone.
@@ -60,4 +74,4 @@ for name in ("upper-thread", "lower-thread"):
     move = re.search(r"^M\s*([0-9.]+)\s+([0-9.]+)", path.attrib.get("d", "")) if path is not None else None
     assert_true(move is not None and float(move.group(1)) >= 800, f"{name} crosses protected copy zone")
 
-print("PASS: profile banner viewBox, icons, profile wording, and branch-zone guards")
+print("PASS: profile banner geometry, legacy-release isolation, brand-copy preflight and branch-zone guards")

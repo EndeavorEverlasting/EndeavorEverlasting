@@ -2,6 +2,7 @@
 """Reject out-of-scope files and mixed artwork/editorial changes."""
 import argparse
 import json
+from pathlib import Path
 import re
 import subprocess
 
@@ -64,17 +65,27 @@ LEGACY_NEXUS = ('<p><strong>Explore the project nexus.</strong> Your next tool m
                 f'<a href="{REPOSITORIES_URL}">Browse all repositories →</a></p>')
 
 
-# Contract: complexity/fragmented handoffs are the INPUT, threading is the
-# mechanism, and stability/repeatable workflows are the OUTPUT. Never describe
-# stability as the problem to complicate. Historic release snapshots are
-# immutable; this candidate copy is not approval for a new visual release.
-BRAND_SEMANTICS = {
-    "input": "complexity / fragmented handoffs",
-    "mechanism": "threading people, processes and tools together",
-    "output": "stability / durable, repeatable workflows",
-}
-LEGACY_BRAND_HEADLINE = "Threading complexity into stability"
-PROPOSED_BRAND_HEADLINE = "Threading stability through complexity"
+# Brand direction is owned once, in the consumer repository's JSON contract.
+# The historic phrase remains an archival locator only; never issue it to a
+# generator. The candidate has NOT received operator visual certification.
+def brand_contract():
+    path = Path("assets/brand-direction.v1.json")
+    try:
+        record = json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, OSError) as error:
+        raise ValueError("Canonical brand contract is missing or unreadable.") from error
+    if (record.get("owner") != "EndeavorEverlasting/EndeavorEverlasting"
+            or record.get("schema_version") != 1):
+        raise ValueError("Unknown brand-contract authority.")
+    return record
+
+
+_BRAND_RECORD = brand_contract()
+BRAND_SEMANTICS = {key: " / ".join(_BRAND_RECORD["value_flow"][key])
+                   for key in ("input", "mechanism", "outcome")}
+BRAND_SEMANTICS["output"] = BRAND_SEMANTICS.pop("outcome")
+LEGACY_BRAND_HEADLINE = "Threading complexity into stability"  # immutable historical release
+PREFERRED_BRAND_HEADLINE = _BRAND_RECORD["editorial"]["lead_candidate"]
 
 
 class ProfileScopeError(ValueError):
@@ -95,7 +106,7 @@ def is_exact_brand_migration(prior_readme, candidate_readme):
     old = readme_copy(prior_readme)
     new = readme_copy(candidate_readme)
     before = "# " + LEGACY_BRAND_HEADLINE
-    after = "# " + PROPOSED_BRAND_HEADLINE
+    after = "# " + PREFERRED_BRAND_HEADLINE
     if old.count(before) != 1 or new.count(after) != 1:
         return False
     return [after if line == before else line for line in old] == new

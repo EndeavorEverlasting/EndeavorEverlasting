@@ -3,7 +3,7 @@ import json
 import unittest
 
 from verify_profile_scope import LEGACY_NEXUS, NEXUS_ALT, REPOSITORIES_URL
-from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE,
+from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE,
                                   BRAND_SEMANTICS, ProfileScopeError, verify_changes,
                                   verify_quality_floor)
 
@@ -27,18 +27,19 @@ class ProfileScopeTests(unittest.TestCase):
     def test_semantic_roles_and_exact_brand_headline_migration(self):
         self.assertEqual(set(BRAND_SEMANTICS), {"input", "mechanism", "output"})
         self.assertIn("complexity", BRAND_SEMANTICS["input"])
-        self.assertIn("threading", BRAND_SEMANTICS["mechanism"])
-        self.assertIn("stability", BRAND_SEMANTICS["output"])
+        self.assertIn("stitch", BRAND_SEMANTICS["mechanism"])
+        self.assertIn("durable systems", BRAND_SEMANTICS["output"])
         old = f"# {LEGACY_BRAND_HEADLINE}\n\nStable work is the outcome.\n"
-        new = old.replace(LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE)
+        new = old.replace(LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE)
         paths = {"README.md", "assets/hero.svg", "scripts/verify_profile_banner.py"}
         verify_changes(paths, old, new)
         failures = [
             (paths - {"assets/hero.svg"}, new),
             (paths, new.replace("Stable work", "Complex work")),
             (paths, old.replace("Threading complexity", "Threading MORE complexity")),
-            (paths, new + f"\n# {PROPOSED_BRAND_HEADLINE}\n"),
-            (paths, new.replace(PROPOSED_BRAND_HEADLINE, "Making stability complex")),
+            (paths, new + f"\n# {PREFERRED_BRAND_HEADLINE}\n"),
+            (paths, new.replace(PREFERRED_BRAND_HEADLINE, "Making stability complex")),
+            (paths, new.replace(PREFERRED_BRAND_HEADLINE, "Threading stability through complexity")),
         ]
         for changed_paths, candidate in failures:
             with self.subTest(candidate=candidate, paths=changed_paths), self.assertRaisesRegex(
