@@ -91,7 +91,7 @@ def headline_in(source, live):
         found = [heading for heading in reader.seen if heading in choices]
     else:
         # Read actual Markdown H1 text, never body paragraphs or image alt text.
-        found = [match.group(1) for match in re.finditer(r"(?m)^# ([^\\n]+)$", source)
+        found = [match.group(1) for match in re.finditer(r"(?m)^# (.+)$", source)
                  if match.group(1) in choices]
     require(len(found) == 1, "Profile needs exactly one registered visible value-flow headline.")
     return found[0]
