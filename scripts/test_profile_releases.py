@@ -13,7 +13,7 @@ from profile_release import ARCHIVES, CATALOG, REPO, catalog, current_version, e
 from profile_release import git, read_archive, archive_layout, next_release_id, verify_live_checkout, ReleaseError
 from verify_profile_scope import FOOTER_INVITATION, NEXUS_MEDIA, REPOSITORIES_URL, readme_copy
 from verify_profile_visuals import ARTWORK_CRITERIA, ARTWORK_REVIEW, ASSETS, BANNER, PROFILE
-from verify_profile_visuals import ProfileCheckError, verify_archived_public
+from verify_profile_visuals import ProfileCheckError, verify_archived_public, headline_in
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -290,7 +290,8 @@ class ProfileReleaseTests(unittest.TestCase):
         bridge, = blocks["before_work"]
         repo_path = REPO.removeprefix("https://github.com")
         prefix = f"{repo_path}/raw/main/"
-        profile = (f'<article class="markdown-body">{header}<p>Intro</p><p>Explore:</p>'
+        headline = headline_in((ROOT / "README.md").read_text(encoding="utf-8"), False)
+        profile = (f'<article class="markdown-body">{header}<h1>{headline}</h1><p>Intro</p><p>Explore:</p>'
                    f'{bridge}<h3>Selected work</h3><p>End</p></article>').replace(
                        'src="assets/', f'src="{prefix}assets/')
         urls = {PROFILE: profile.encode(), **{

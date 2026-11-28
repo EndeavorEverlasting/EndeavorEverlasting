@@ -66,10 +66,35 @@ def headline_in(source, live):
     of its inverted cause/effect framing for new branded artwork.
     """
     choices = (LEGACY_BRAND_HEADLINE, PROPOSED_BRAND_HEADLINE)
-    matches = [word for word in choices if (word in source if live else
-               re.search(r"(?m)^# " + re.escape(word) + r"$", source))]
-    require(len(matches) == 1, "Profile needs exactly one registered value-flow headline.")
-    return matches[0]
+    if live:
+        class HeadingReader(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.heading = None
+                self.seen = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == "h1" and self.heading is None:
+                    self.heading = []
+
+            def handle_data(self, data):
+                if self.heading is not None:
+                    self.heading.append(data)
+
+            def handle_endtag(self, tag):
+                if tag == "h1" and self.heading is not None:
+                    self.seen.append(" ".join("".join(self.heading).split()))
+                    self.heading = None
+
+        reader = HeadingReader()
+        reader.feed(source)
+        found = [heading for heading in reader.seen if heading in choices]
+    else:
+        # Read actual Markdown H1 text, never body paragraphs or image alt text.
+        found = [match.group(1) for match in re.finditer(r"(?m)^# (.+)$", source)
+                 if match.group(1) in choices]
+    require(len(found) == 1, "Profile needs exactly one registered visible value-flow headline.")
+    return found[0]
 
 
 class ProfileImages(HTMLParser):
