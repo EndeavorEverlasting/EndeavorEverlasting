@@ -40,7 +40,7 @@ class ProfileVisualTests(unittest.TestCase):
         self.continuation = self.picture(CONTINUATION)
         self.pulse = self.picture(PULSE)
         self.banner = f'<img src="{self.urls[BANNER]}" width="100%" alt="{self.expected[BANNER][1]}">'
-        headline, first, second, work, ending = MILESTONES
+        headline, first, second, work, ending = (headline_in((ROOT / "README.md").read_text(encoding="utf-8"), False), *MILESTONES[1:])
         self.live = (
             f'<article class="markdown-body">{self.banner}{self.opening}<h1>{headline}</h1>'
             f'<p>{first}</p>{self.continuation}<p>{second}</p><h3>{work}</h3>'
@@ -269,12 +269,18 @@ class ProfileVisualTests(unittest.TestCase):
 
     def test_review_protects_assets_and_renderer(self):
         review = json.loads((ROOT / ARTWORK_REVIEW).read_text(encoding="utf-8"))
-        release = {**self.assets, RENDERER: (ROOT / RENDERER).read_bytes()}
+        # The approved v11 receipt is for immutable v11 bytes, not a new
+        # working SVG that is still awaiting operator visual certification.
+        approved = {path: (ROOT / archive_prefix("v11") / path).read_bytes() for path in ASSETS}
+        release = {**approved, RENDERER: (ROOT / RENDERER).read_bytes()}
         check_review(review, release)
+        if self.assets[BANNER] != approved[BANNER]:
+            with self.assertRaisesRegex(ProfileCheckError, "reviewed version"):
+                check_review(review, {**self.assets, RENDERER: release[RENDERER]})
         # This alteration leaves GIF layout and block timing valid.
         gif = bytearray(release[OPENING])
         gif[13] ^= 1
-        check_artwork({**self.assets, OPENING: bytes(gif)}, nexus=self.nexus)
+        check_artwork({**approved, OPENING: bytes(gif)}, nexus=self.nexus)
         for path, changed in ((OPENING, bytes(gif)), (RENDERER, b"flat line renderer")):
             with self.subTest(path=path), self.assertRaisesRegex(ProfileCheckError, "reviewed version"):
                 check_review(review, {**release, path: changed})
