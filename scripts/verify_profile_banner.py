@@ -5,6 +5,8 @@ import re
 import xml.etree.ElementTree as ET
 
 from render_profile_motion import BANNER_EXIT_X
+from verify_profile_scope import (BRAND_SEMANTICS, LEGACY_BRAND_HEADLINE,
+                                  PROPOSED_BRAND_HEADLINE)
 
 root_dir = Path(__file__).resolve().parents[1]
 svg_path = root_dir / "assets" / "hero.svg"
@@ -27,10 +29,22 @@ for svg_id in ("hourglass-badge", "flow-diagram", "needle-hub", "upper-thread", 
 texts = ["".join(el.itertext()).strip() for el in root.findall(f".//{ns}text")]
 for label in ("THREADING STABILITY", "THROUGH COMPLEXITY", "Turning everyday friction into durable systems."):
     assert_true(texts.count(label) == 1, f"Headline/subhead missing or duplicated: {label}")
+# Verify the semantic INPUT → MECHANISM → OUTPUT, not just a string snapshot.
+assert_true("complexity" in BRAND_SEMANTICS["input"] and
+            "threading" in BRAND_SEMANTICS["mechanism"] and
+            "stability" in BRAND_SEMANTICS["output"], "Brand value flow is inverted.")
 assert_true("Make complexity repeatable" not in svg and "hold up" not in svg, "Stale brand wording")
-assert_true("Threading complexity into stability" not in svg and "THREADING COMPLEXITY" not in texts,
-            "Retired complexity-into-stability copy remains in active source")
-assert_true("# Threading complexity into stability" not in readme, "Retired README headline remains")
+assert_true(LEGACY_BRAND_HEADLINE.lower() not in svg.lower() and
+            LEGACY_BRAND_HEADLINE.lower() not in readme.lower(),
+            "Deprecated inversion returned in active copy.")
+assert_true(root.find(f".//{ns}title").text == "EndeavorEverlasting — " + PROPOSED_BRAND_HEADLINE,
+            "SVG title must match registered candidate meaning.")
+summary = root.find(f".//{ns}desc").text or ""
+assert_true(summary.lower().startswith("endeavor everlasting: " + PROPOSED_BRAND_HEADLINE.lower() + ".")
+            and "fragmented handoffs" in summary.lower() and "repeatable workflow" in summary.lower(),
+            "Accessible banner description must preserve input and stable outcome.")
+assert_true(texts.count("FRAGMENTED HANDOFFS") == 1 and texts.count("REPEATABLE WORKFLOW") == 1,
+            "Visual flow needs an identifiable input and durable output.")
 
 # The existing banner and new panels share the same true quarter-circle geometry.
 spiral = root.find(".//*[@id='fibonacci-spiral']")
@@ -52,7 +66,8 @@ assert_true(endpoint is not None and int(endpoint.group(1)) == BANNER_EXIT_X and
             "The visible glow must reach the opening field from the bottom of the banner")
 
 # Profile copy reflows as text alongside the banner artwork.
-assert_true("# Threading stability through complexity" in readme, "Profile headline must be readable text")
+assert_true(readme.splitlines().count("# " + PROPOSED_BRAND_HEADLINE) == 1,
+            "Profile needs the exact registered candidate headline once.")
 assert_true("Turning everyday friction into durable systems." in readme, "Profile subhead is missing")
 assert_true("AgentSwitchboard" not in readme, "Retired project is still promoted")
 
