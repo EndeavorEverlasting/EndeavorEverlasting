@@ -29,7 +29,7 @@ class ProfileScopeTests(unittest.TestCase):
         self.assertEqual(set(BRAND_SEMANTICS), {"input", "mechanism", "output"})
         self.assertIn("complexity", BRAND_SEMANTICS["input"])
         self.assertIn("stitch", BRAND_SEMANTICS["mechanism"])
-        self.assertIn("durable systems", BRAND_SEMANTICS["output"])
+        self.assertIn("robust systems", BRAND_SEMANTICS["output"])
         old = (f"# {LEGACY_BRAND_HEADLINE}\n\n{BRAND_PREVIOUS_SUPPORTING_COPY}\n\n"
                "Stable work is the outcome.\n")
         new = old.replace("# " + LEGACY_BRAND_HEADLINE,
@@ -42,6 +42,7 @@ class ProfileScopeTests(unittest.TestCase):
             (paths - {"assets/hero.svg"}, new),
             (paths, new.replace("Stable work", "Complex work")),
             (paths, new.replace(BRAND_SUPPORTING_COPY, "Unapproved replacement")),
+            (paths, new.replace(PREFERRED_BRAND_HEADLINE, BRAND_PREVIOUS_SUPPORTING_COPY)),
             # Changing the headline alone or the supporting copy alone must fail.
             (paths, old.replace("# " + LEGACY_BRAND_HEADLINE, "# " + PREFERRED_BRAND_HEADLINE)),
             (paths, old.replace("\n" + BRAND_PREVIOUS_SUPPORTING_COPY + "\n",
