@@ -14,6 +14,7 @@ from profile_release import git, read_archive, archive_layout, next_release_id, 
 from verify_profile_scope import FOOTER_INVITATION, NEXUS_MEDIA, REPOSITORIES_URL, readme_copy
 from verify_profile_visuals import ARTWORK_CRITERIA, ARTWORK_REVIEW, ASSETS, BANNER, PROFILE
 from verify_profile_visuals import ProfileCheckError, verify_archived_public, headline_in
+from verify_profile_visuals import working_assets, working_banner
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -158,13 +159,22 @@ class ProfileReleaseTests(unittest.TestCase):
         shutil.copyfile(source, self.root / "README.md")
         data["active"] = {"id": current, "archive": False}
         (self.root / CATALOG).write_bytes(encode(data))
-        self.assertIn("V11 restore", self.command("capture", next_version, "--title", "Repeat").stderr)
-        banner = self.root / BANNER
+        # Catalog edits must be committed before capture; unchanged working art is rejected.
+        self.commit("Select working URLs for capture drill")
+        blocked = self.command("capture", next_version, "--title", "Repeat")
+        self.assertNotEqual(blocked.returncode, 0, blocked.stdout + blocked.stderr)
+        banner = self.root / working_banner(self.root)
         banner.write_bytes(banner.read_bytes() + b"\n<!-- Candidate test fixture -->\n")
         review_path = self.root / ARTWORK_REVIEW
         review = json.loads(review_path.read_text())
-        digests = {path: sha256((self.root / path).read_bytes()).hexdigest() for path in ASSETS}
-        review["sha256"].update(digests)
+        digests = {path: sha256((self.root / path).read_bytes()).hexdigest()
+                   for path in working_assets(self.root)}
+        review["sha256"] = {
+            **digests,
+            "scripts/render_profile_motion.py": sha256(
+                (self.root / "scripts/render_profile_motion.py").read_bytes()
+            ).hexdigest(),
+        }
         evidence = {"baseline": "v11", "sha256": digests, "criteria": {
             name: {"score": 2 if name == "handoff_ontology" else 1, "evidence": "Capture test fixture"}
             for name in ARTWORK_CRITERIA

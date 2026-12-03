@@ -16,7 +16,7 @@ from profile_release import archive_prefix, catalog
 from verify_profile_scope import NEXUS_ALT, NEXUS_MEDIA, REPOSITORIES_URL
 from verify_profile_visuals import (
     ARTWORK_REVIEW, ASSETS, BANNER, CONTINUATION, MILESTONES, OPENING, PROFILE, PULSE,
-    headline_in,
+    headline_in, working_assets, working_banner,
     REDUCED_MOTION, RENDERER, REPO,
     ProfileCheckError, check_artwork, check_bicolor_density, check_cosmic_density, check_motion_pixels,
     check_nexus_pixels, check_quality_floor, check_quality_measurements, check_review,
@@ -40,7 +40,9 @@ class ProfileVisualTests(unittest.TestCase):
         self.continuation = self.picture(CONTINUATION)
         self.pulse = self.picture(PULSE)
         self.banner = f'<img src="{self.urls[BANNER]}" width="100%" alt="{self.expected[BANNER][1]}">'
-        headline, first, second, work, ending = MILESTONES
+        _, first, second, work, ending = MILESTONES
+        # Keep the mocked public page on the same registered headline as the live README.
+        headline = headline_in((ROOT / "README.md").read_text(encoding="utf-8"), False)
         self.live = (
             f'<article class="markdown-body">{self.banner}{self.opening}<h1>{headline}</h1>'
             f'<p>{first}</p>{self.continuation}<p>{second}</p><h3>{work}</h3>'
@@ -279,12 +281,13 @@ class ProfileVisualTests(unittest.TestCase):
 
     def test_review_protects_assets_and_renderer(self):
         review = json.loads((ROOT / ARTWORK_REVIEW).read_text(encoding="utf-8"))
-        release = {**self.assets, RENDERER: (ROOT / RENDERER).read_bytes()}
+        assets = {path: (ROOT / path).read_bytes() for path in working_assets(ROOT)}
+        release = {**assets, RENDERER: (ROOT / RENDERER).read_bytes()}
         check_review(review, release)
         # This alteration leaves GIF layout and block timing valid.
         gif = bytearray(release[OPENING])
         gif[13] ^= 1
-        check_artwork({**self.assets, OPENING: bytes(gif)}, nexus=self.nexus)
+        check_artwork({**assets, OPENING: bytes(gif)}, nexus=self.nexus)
         for path, changed in ((OPENING, bytes(gif)), (RENDERER, b"flat line renderer")):
             with self.subTest(path=path), self.assertRaisesRegex(ProfileCheckError, "reviewed version"):
                 check_review(review, {**release, path: changed})
