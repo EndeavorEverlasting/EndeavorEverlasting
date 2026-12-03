@@ -1,19 +1,19 @@
 {
   "version": 1,
   "observations": {
-    "cosmic_density": "Both upper panels use short overlapping samples of the v10 Nexus poster’s fine filaments, with quieter violet-blue haze behind the foreground.",
-    "dark_voids": "Thin texture leaves dark gaps between branching blue and ember paths. Both slices feather into the README's dark background.",
-    "luminous_clusters": "Cyan and ember pulses have a compact core, a soft halo, and a short afterglow tied to successive filaments. Both upper loops retain observable motion at 255 px.",
-    "vertical_continuity": "One vertical field supplies the opener and continuation. The cyan and ember paths cross the intro break at corresponding positions.",
-    "phone_legibility": "The upper panels fill a 255 px column with heights of 112 and 93 px. The approved v10 footer still reads Explore the projects. Build with me.",
-    "fibonacci_structure": "The two new upper panels preserve the 21-frame, 130 ms cadence. The unchanged footer retains 34 frames at 80 ms.",
-    "handoff_ontology": "Opening light moves from the banner output through two stitched transitions. The closing panel opens the public projects with the approved invitation.",
-    "continuous_motion": "Both cold and warm pulses descend with a brief afterglow in 2.73-second loops. The paired quiet PNGs provide the reduced-motion view.",
-    "palette": "V10’s blue and ember materials form the foreground of both scenes. Warmer palette entries preserve orange detail at phone width.",
-    "pinned_handoff": "Both upper threads open out before the approved v10 closing invitation. Both footer files are byte-identical to the reviewed release."
+    "cosmic_density": "The approved UNIVERSAL banner keeps dense cyan/orange filaments and galactic depth; V11 motion panels remain byte-identical.",
+    "dark_voids": "V11 motion panels retain dark voids between filaments; the UNIVERSAL banner keeps type-safe negative space on the left field.",
+    "luminous_clusters": "V11 motion pulses are unchanged. The UNIVERSAL banner adds a luminous convergence nexus and spiral-galaxy core.",
+    "vertical_continuity": "Unchanged V11 descent/resume panels preserve vertical continuity beneath the new banner.",
+    "phone_legibility": "Banner is an approved 2200x715 PNG intended for full-width README display; V11 footer invitation remains legible.",
+    "fibonacci_structure": "Motion cadence unchanged from V11. Banner replaces SVG geometry with the approved cosmic composition.",
+    "handoff_ontology": "Banner headline states the approved value-flow outcome; Nexus footer invitation remains the project handoff.",
+    "continuous_motion": "V11 GIF loops and reduced-motion PNGs are preserved unchanged.",
+    "palette": "UNIVERSAL banner retains cyan/blue and orange/ember accents that harmonize with the existing avatar.",
+    "pinned_handoff": "Footer Nexus invitation files remain byte-identical to V11."
   },
   "sha256": {
-    "assets/hero.svg": "d0a1af17ab2fd408cd5d6cb9c63a403ad0329474870f82aed64f32892220a49e",
+    "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
     "assets/stitch-descent.gif": "9cb51c00bc27ea7690fbd7b50d3e142ac3e5affc0e818288905b10181422f056",
     "assets/stitch-descent.png": "27be8906e8bf884728956f1d4b58ef049ddd81989efca57a41a773018a7138d8",
     "assets/stitch-resume.gif": "cea5c7b9c6897943e4cca732e306602e7efe3bc8f06e869b3a2a8ec6ad217356",
@@ -391,6 +391,60 @@
             "tolerance": 0
           }
         }
+      }
+    }
+  },
+  "candidate_evaluation": {
+    "baseline": "v11",
+    "sha256": {
+      "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+      "assets/stitch-descent.gif": "9cb51c00bc27ea7690fbd7b50d3e142ac3e5affc0e818288905b10181422f056",
+      "assets/stitch-descent.png": "27be8906e8bf884728956f1d4b58ef049ddd81989efca57a41a773018a7138d8",
+      "assets/stitch-resume.gif": "cea5c7b9c6897943e4cca732e306602e7efe3bc8f06e869b3a2a8ec6ad217356",
+      "assets/stitch-resume.png": "ad5ade45f691269238f63ec3d54b5afde4b8679b09e4fbe7017c5f89b1694b2d",
+      "assets/stitch-pulse.gif": "ed7ab41bc7b7904f926659e166083dc4947d1c95763b0b9fa234e4169065a71b",
+      "assets/stitch-pulse.png": "6daf89a74f9f51be85a0857a18bd83808485310b2e9160c08d730ac7f74767ef"
+    },
+    "criteria": {
+      "cosmic_density": {
+        "score": 1,
+        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+      },
+      "dark_voids": {
+        "score": 1,
+        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+      },
+      "luminous_clusters": {
+        "score": 1,
+        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+      },
+      "vertical_continuity": {
+        "score": 1,
+        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+      },
+      "phone_legibility": {
+        "score": 1,
+        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+      },
+      "fibonacci_structure": {
+        "score": 1,
+        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+      },
+      "handoff_ontology": {
+        "score": 2,
+        "evidence": "Replaces the inverted legacy headline with the approved robust-systems lead rendered in the Cosmic Convergence UNIVERSAL banner."
+      },
+      "continuous_motion": {
+        "score": 1,
+        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+      },
+      "palette": {
+        "score": 2,
+        "evidence": "Approved UNIVERSAL composition strengthens cyan/orange convergence while preserving brand accent roles."
+      },
+      "pinned_handoff": {
+        "score": 1,
+        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
       }
     }
   }
