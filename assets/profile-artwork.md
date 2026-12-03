@@ -189,3 +189,72 @@ a new release for subsequent changes.
 ## Editorial single-source and production dispatch boundary
 
 For all **new** GitHub or LinkedIn brand art, the one active wording authority is [`brand-direction.v1.json`](brand-direction.v1.json), not this historical guide, V11 archived titles, exported pictures or old pull requests. The [production plan](brand-production-plan.md) and `scripts/brand_copy.py packet --platform github|linkedin` derive copy and output dimensions from that contract. New editable SVG candidates must pass `brand_copy.py validate-svg` with the packet digest, then independent visual review at native/display dimensions. Existing V11 archived art and published README are protected as historical expressions only; their words are not an acceptable generation input. The operator's visual approval, immutable capture, live GitHub and separate LinkedIn publication remain independent gates.
+
+## V13 candidate studies — cosmic continuity motion (2026-12-03)
+
+**State: prototype evaluation; no selection, capture, README promotion, or publication.**
+This candidate group follows the operator-approved V12 UNIVERSAL cosmic hero.
+The current README still uses the published V12 assets and their reduced-motion PNGs.
+Do not mutate `assets/profile-releases/v12/` or recycle an archived filename.
+
+The 2026-12-03 candidate gallery is supplied as an independently downloadable
+conversation artifact, `EndeavorEverlasting_Cosmic_GIF_Prototypes.zip`.
+The archive includes the three **real animated GIFs**, frame-0 PNG fallbacks,
+`manifest.json`, and a dark-surface `gallery.html`. Its payload is **not in
+Git** at this checkpoint: this branch is the review contract, not a claim of
+a binary GIF push. GitHub's existing scope guard does not yet admit unselected
+prototype asset paths. Do not weaken that guard in an artwork PR.
+
+### Motion candidates
+
+| Candidate | Intended visual role | 480px prototype | GIF SHA-256 |
+| --- | --- | --- | --- |
+| **Convergence Spine** | Continuation below hero: cyan/amber energy travels toward the luminous nexus | 480 × 158, 6 frames × 220 ms, 184,516 bytes | `df7c30d48cc2beb9884285326bf5f4ba4070dbfb73ae01c317c258df3d1649bb` |
+| **Nebula Relay** | Intermediate handoff: deep-blue origin linked by an S-curved filament to an orange core | 480 × 212, 6 frames × 220 ms, 238,703 bytes | `6901bc6b66882f26cdcf8f5c4e43860c33be64902b29badcedfd212edd407f0d` |
+| **Orbit Nexus** | Closing invitation: luminous orbital galaxy and subdued blue-orange motion | 480 × 158, 6 frames × 220 ms, 163,741 bytes | `fa44ce2f58127a93c0d9260666aa5725fe8f9c383d6b449404e7d235c8c6f761` |
+
+PNG fallback SHA-256:
+- Convergence Spine: `41fe3c1cddec74e597f75ff56ec002547dcf286aa43105677dc30ee227b72bd0`
+- Nebula Relay: `8e23b8df84a29151b38934e71c86d4df2a0e93b5e9bf6a873cadff27bfb8cf64`
+- Orbit Nexus: `58ad3568cfcc2015fa97c88a5d958b0eeb494ae8c2e2dafbd27cd30514b44371`
+
+### Selection contract and release handoff
+
+**Operator decision: PENDING.** Select any candidate (or keep the original)
+independently for each of the three existing slots:
+`stitch-descent`, `stitch-resume`, `stitch-pulse`. The names above are
+concepts, not hard-wired placement approvals. Check the hero-to-motion seam,
+full-width 900px and 255px phone views, motion continuity, and dark/light
+GitHub surfaces before accepting a mapping. Avoid redundant galaxies, noisy
+pulsing, decorative technical dots, and any new copy that diverges from
+`assets/brand-direction.v1.json`.
+
+**Gate A — prototype retention:** recover the exact GIF/PNG bytes from the
+supplied package, verify all six SHA-256 values and actual dimensions, frame
+count and duration. If the package cannot be recovered, report missing bytes;
+do not regenerate and falsely attribute the result to this review.
+
+**Gate B — repository admission:** add a narrowly scoped, tested prototype
+path rule to `scripts/verify_profile_scope.py` in a separate governance
+change, without relaxing archive immutability, quality floor or promotion
+rules. Then commit all three non-production candidate GIF/PNG pairs to the
+admitted prototype directory. This stage must be completed and read back
+before saying "prototypes landed in Git".
+
+**Gate C — after visual selection:** re-export selected assets for existing
+production constraints: 21 frames at 130ms, GIF ≤ 250,000 bytes, correct
+image dimensions and quality floor, static first-frame PNGs, and proper
+reduced-motion `<picture>` markup. Use the existing release workflow to
+capture a new immutable version (next verified ID) and update README
+references in a reviewed artwork PR; never overwrite V12.
+
+**Gate D — certified publication:** run `python scripts/brand_copy.py audit`,
+`python scripts/profile_release.py verify --base <full-live-main-sha>`,
+and the full native/hosted verifiers. Observe the exact public profile
+before claiming the new GIF release is live. A green branch is not a merge,
+and a merged commit is not live visual evidence.
+
+**Design constraints:** retain V12's charcoal/navy void, intricate cyan
+filaments, copper/ember highlights, galactic depth, luminous convergence,
+and high-quality negative space. Motion must support narrative structure,
+not compete with the banner or distract from the profile's prose.
