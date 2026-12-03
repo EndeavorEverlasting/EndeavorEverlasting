@@ -6,7 +6,7 @@
   "editorial": {
     "lead_candidate": "Turning everyday friction into robust systems.",
     "previous_supporting_copy": "Turning everyday friction into durable systems.",
-    "lead_status": "visually_approved_for_exact_universal_png",
+    "lead_status": "selected_for_preflight_not_yet_visually_approved",
     "existing_supporting_copy": "I connect people, processes, and technology.",
     "acceptable_but_not_lead": "Finding the structure beneath the chaos.",
     "explicitly_rejected": [
@@ -55,11 +55,9 @@
     ],
     "outputs": {
       "github": {
-        "width": 2200,
-        "height": 715,
-        "format": "png",
-        "asset_role": "universal_single_image_dark_and_light",
-        "approved_source_sha256": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987"
+        "width": 1200,
+        "height": 390,
+        "format": "svg"
       },
       "linkedin": {
         "width": 1584,
@@ -76,17 +74,16 @@
     ]
   },
   "gates": {
-    "editorial_direction": "selected_and_visually_approved",
+    "editorial_direction": "selected_for_preflight",
     "art_generation_dispatch": "not_issued",
-    "visual_approval": "approved",
-    "release_promotion": "authorized_exact_approved_universal_png",
+    "visual_approval": "pending",
+    "release_promotion": "blocked_until_visual_approval",
     "account_upload": "not_authorized",
-    "archive_policy": "Published v01-v11 bytes and source digests remain immutable; v12 admits the approved UNIVERSAL PNG without modifying archived predecessors",
+    "archive_policy": "Published v01-v11 bytes and source digests remain immutable",
     "tests": [
       "contract validation",
       "rejected phrase fixtures",
-      "preflight SVG checks for SVG platforms",
-      "PNG dimension and digest admission for GitHub",
+      "preflight SVG checks",
       "profile release verification",
       "rendered visual approval",
       "separate platform publication proof"
@@ -97,8 +94,6 @@
     "approved_support_line": "Existing profile README and visual support line prior to this revision",
     "acceptable_context_line": "Operator 2026-11-28 stated this is acceptable but not especially compelling",
     "explicit_rejection": "Operator 2026-11-28 strongly rejected legacy headline",
-    "visual_approval": "Operator 2026-12-03 approved the Cosmic Convergence DARK, LIGHT, and UNIVERSAL 2200x715 PNG references; UNIVERSAL is the single GitHub production image.",
-    "approved_universal_sha256": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
     "retired_pr": "https://github.com/EndeavorEverlasting/EndeavorEverlasting/pull/27"
   }
 }

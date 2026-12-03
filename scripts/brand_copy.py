@@ -35,8 +35,8 @@ def load_contract(path=MANIFEST):
     candidate = editorial.get("lead_candidate")
     if not isinstance(candidate, str) or not candidate.strip():
         raise BrandContractError("Brand contract must specify one nonempty lead candidate.")
-    if editorial.get("lead_status") != "visually_approved_for_exact_universal_png":
-        raise BrandContractError("Editorial status must record the approved UNIVERSAL PNG release state.")
+    if editorial.get("lead_status") != "selected_for_preflight_not_yet_visually_approved":
+        raise BrandContractError("Editorial approval state must remain explicit before visual certification.")
     rejected = editorial.get("explicitly_rejected")
     superseded = editorial.get("unapproved_superseded")
     if not isinstance(rejected, list) or not isinstance(superseded, list):
@@ -60,27 +60,20 @@ def load_contract(path=MANIFEST):
         raise BrandContractError("Keep the operator's acceptable alternative as supporting context.")
     if source.get("visual", {}).get("protected_baseline") != "v11":
         raise BrandContractError("Approved visual baseline must stay pinned to v11.")
-    expected = {
-        "github": (2200, 715, "png"),
-        "linkedin": (1584, 396, "svg"),
-    }
+    expected = {"github": (1200, 390), "linkedin": (1584, 396)}
     outputs = source["visual"]["outputs"]
     if set(outputs) != set(expected):
         raise BrandContractError("Both original destination platforms must be specified.")
-    for platform, (w, h, fmt) in expected.items():
+    for platform, (w, h) in expected.items():
         if (outputs[platform].get("width"), outputs[platform].get("height"),
-                outputs[platform].get("format")) != (w, h, fmt):
+                outputs[platform].get("format")) != (w, h, "svg"):
             raise BrandContractError("Native target geometry is not approved.")
-    github = outputs["github"]
-    if (github.get("approved_source_sha256") !=
-            "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987"):
-        raise BrandContractError("GitHub production PNG must pin the approved UNIVERSAL digest.")
     gates = source.get("gates", {})
     if (gates.get("art_generation_dispatch") != "not_issued"
-            or gates.get("visual_approval") != "approved"
-            or gates.get("release_promotion") != "authorized_exact_approved_universal_png"
+            or gates.get("visual_approval") != "pending"
+            or gates.get("release_promotion") != "blocked_until_visual_approval"
             or gates.get("account_upload") != "not_authorized"):
-        raise BrandContractError("Release authority is limited to the exact approved UNIVERSAL PNG.")
+        raise BrandContractError("This preflight cannot grant production or account authority.")
     if set(source.get("value_flow", {})) != {"input", "mechanism", "outcome", "invariants"}:
         raise BrandContractError("The cause / mechanism / outcome contract is missing.")
     return source, sha256(raw).hexdigest()
@@ -103,9 +96,8 @@ def packet(platform, path=MANIFEST):
         "preserve": data["visual"]["retain"],
         "render_rules": data["visual"]["render_rules"],
         "dispatch_authorized": False,
-        "visual_approved": True,
+        "visual_approved": False,
         "publish_authorized": False,
-        "exact_bytes_required": platform == "github",
     }
 
 
@@ -116,9 +108,6 @@ def inspect_candidate_svg(source, platform, expected_digest=None, path=MANIFEST)
         raise BrandContractError("Unknown destination platform.")
     if expected_digest is not None and digest != expected_digest:
         raise BrandContractError("Brand contract changed since the agent's dispatch packet.")
-    goal = data["visual"]["outputs"][platform]
-    if goal.get("format") != "svg":
-        raise BrandContractError("SVG textual preflight applies only to SVG platform targets.")
     if isinstance(source, bytes):
         source = source.decode("utf-8")
     try:
@@ -127,6 +116,7 @@ def inspect_candidate_svg(source, platform, expected_digest=None, path=MANIFEST)
         raise BrandContractError("Candidate is not valid SVG.") from exc
     if root.tag != NAMESPACE + "svg":
         raise BrandContractError("Only editable SVG sources can pass textual preflight.")
+    goal = data["visual"]["outputs"][platform]
     if (root.attrib.get("width"), root.attrib.get("height")) != (str(goal["width"]), str(goal["height"])):
         raise BrandContractError("Candidate native dimensions do not match the platform contract.")
     title = root.find(NAMESPACE + "title")
