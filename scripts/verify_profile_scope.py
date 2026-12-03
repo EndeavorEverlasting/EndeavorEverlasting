@@ -11,7 +11,7 @@ QUALITY_EVALUATORS = {"scripts/verify_profile_visuals.py", "scripts/profile_rele
                       "scripts/verify_profile_scope.py", ".github/workflows/profile-banner.yml"}
 
 PROFILE_ART = {
-    "assets/hero.svg", "assets/profile-artwork.md", "assets/profile-artwork-review.json",
+    "assets/hero.svg", "assets/hero.png", "assets/profile-artwork.md", "assets/profile-artwork-review.json",
     "assets/stitch-descent.gif", "assets/stitch-descent.png",
     "assets/stitch-resume.gif", "assets/stitch-resume.png",
     "assets/stitch-pulse.gif", "assets/stitch-pulse.png",
@@ -19,8 +19,9 @@ PROFILE_ART = {
     "scripts/verify_profile_visuals.py", "scripts/test_profile_visuals.py",
     "assets/social/linkedin-banner.svg",
 }
+BANNER_ART = {"assets/hero.svg", "assets/hero.png"}
 RELEASE_TOOLS = {
-    ".githooks/pre-commit", ".github/workflows/profile-banner.yml",
+    ".gitattributes", ".githooks/pre-commit", ".github/workflows/profile-banner.yml",
     "scripts/verify_profile_scope.py", "scripts/test_profile_scope.py",
 }
 PROFILE_ART.add("assets/profile-releases.json")
@@ -34,7 +35,7 @@ BRAND_GOVERNANCE = {
 }
 RELEASE_TOOLS.update(BRAND_GOVERNANCE)
 PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
-MEDIA_FILENAME = r"(?:hero\.svg|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
+MEDIA_FILENAME = r"(?:hero\.(?:svg|png)|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"
 ARCHIVE_PATH = re.compile(rf"assets/profile-releases/{RELEASE_ID}/(?:README\.md|assets/{MEDIA_FILENAME})")
 MEDIA_PREFIX = rf"assets/(?:profile-releases/{RELEASE_ID}/assets/)?"
@@ -52,7 +53,7 @@ PROFILE_MEDIA = re.compile(
     rf'(?m){NEXUS_BLOCK}|^<picture>[ \t]*\n[ \t]*<source\b[^>\n]*>\n[ \t]*'
     rf'<img\s+src="{MEDIA_PREFIX}{MEDIA_FILENAME}"[^>\n]*>\n</picture>[ \t]*$'
     rf'|^<p align="center">[ \t]*\n[ \t]*'
-    rf'<img\s+src="{MEDIA_PREFIX}hero\.svg"[^>\n]*>\n</p>[ \t]*$'
+    rf'<img\s+src="{MEDIA_PREFIX}hero\.(?:svg|png)"[^>\n]*>\n</p>[ \t]*$'
     rf'|^<img\s+src="{MEDIA_PREFIX}first-stitch\.gif"[^>\n]*>[ \t]*$'
 )
 
@@ -152,7 +153,7 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
                 and prior_readme.rstrip().endswith(LEGACY_NEXUS)):
             prior_readme = prior_readme.rstrip().removesuffix(LEGACY_NEXUS)
         if readme_copy(prior_readme) != readme_copy(candidate_readme):
-            permitted = "assets/hero.svg" in paths and is_exact_brand_migration(prior_readme, candidate_readme)
+            permitted = bool(paths & BANNER_ART) and is_exact_brand_migration(prior_readme, candidate_readme)
             if not permitted:
                 raise ProfileScopeError("An artwork change may only edit the README's approved media markup "
                                         "or the exact registered brand-headline migration.")

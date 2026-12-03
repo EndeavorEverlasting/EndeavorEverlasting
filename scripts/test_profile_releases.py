@@ -27,19 +27,23 @@ class ProfileReleaseTests(unittest.TestCase):
             shutil.copytree(ROOT / name, self.root / name,
                             ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copyfile(ROOT / "README.md", self.root / "README.md")
+        attributes = ROOT / ".gitattributes"
+        if attributes.is_file():
+            shutil.copyfile(attributes, self.root / ".gitattributes")
         profile = self.root / "README.md"
         # Carry a genuinely later, committed editorial edit through the restore.
-        profile.write_text(profile.read_text().replace(
+        profile.write_text(profile.read_text(encoding="utf-8").replace(
             "Turning everyday friction into durable systems.",
             "Turning everyday friction into durable systems. New editorial sentence."),
-            encoding="utf-8")
+            encoding="utf-8", newline="\n")
         self.commit("Initialize rollback drill", init=True)
 
     def commit(self, message, init=False):
         if init:
-            git(self.root, "init", "--quiet")
-        git(self.root, "add", ".")
-        git(self.root, "-c", "user.name=Regression", "-c", "user.email=regression@example.invalid",
+            git(self.root, "-c", "core.autocrlf=false", "init", "--quiet")
+        git(self.root, "-c", "core.autocrlf=false", "add", ".")
+        git(self.root, "-c", "core.autocrlf=false",
+            "-c", "user.name=Regression", "-c", "user.email=regression@example.invalid",
             "commit", "-qm", message)
         return git(self.root, "rev-parse", "HEAD").decode().strip()
 

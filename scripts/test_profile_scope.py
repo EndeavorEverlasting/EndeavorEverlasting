@@ -36,27 +36,29 @@ class ProfileScopeTests(unittest.TestCase):
                           "# " + PREFERRED_BRAND_HEADLINE).replace(
                               "\n" + BRAND_PREVIOUS_SUPPORTING_COPY + "\n",
                               "\n" + BRAND_SUPPORTING_COPY + "\n")
-        paths = {"README.md", "assets/hero.svg", "scripts/verify_profile_banner.py"}
-        verify_changes(paths, old, new)
-        failures = [
-            (paths - {"assets/hero.svg"}, new),
-            (paths, new.replace("Stable work", "Complex work")),
-            (paths, new.replace(BRAND_SUPPORTING_COPY, "Unapproved replacement")),
-            (paths, new.replace(PREFERRED_BRAND_HEADLINE, BRAND_PREVIOUS_SUPPORTING_COPY)),
-            # Changing the headline alone or the supporting copy alone must fail.
-            (paths, old.replace("# " + LEGACY_BRAND_HEADLINE, "# " + PREFERRED_BRAND_HEADLINE)),
-            (paths, old.replace("\n" + BRAND_PREVIOUS_SUPPORTING_COPY + "\n",
-                                "\n" + BRAND_SUPPORTING_COPY + "\n")),
-            (paths, old.replace("Threading complexity", "Threading MORE complexity")),
-            (paths, new + f"\n# {PREFERRED_BRAND_HEADLINE}\n"),
-            (paths, new.replace(PREFERRED_BRAND_HEADLINE, "Making stability complex")),
-            (paths, new.replace(PREFERRED_BRAND_HEADLINE, "Threading stability through complexity")),
-        ]
-        for changed_paths, candidate in failures:
-            with self.subTest(candidate=candidate, paths=changed_paths), self.assertRaisesRegex(
-                ProfileScopeError, "approved media|brand-headline migration"
-            ):
-                verify_changes(changed_paths, old, candidate)
+        for banner in ("assets/hero.svg", "assets/hero.png"):
+            paths = {"README.md", banner, "scripts/verify_profile_banner.py"}
+            with self.subTest(banner=banner):
+                verify_changes(paths, old, new)
+                failures = [
+                    (paths - {banner}, new),
+                    (paths, new.replace("Stable work", "Complex work")),
+                    (paths, new.replace(BRAND_SUPPORTING_COPY, "Unapproved replacement")),
+                    (paths, new.replace(PREFERRED_BRAND_HEADLINE, BRAND_PREVIOUS_SUPPORTING_COPY)),
+                    # Changing the headline alone or the supporting copy alone must fail.
+                    (paths, old.replace("# " + LEGACY_BRAND_HEADLINE, "# " + PREFERRED_BRAND_HEADLINE)),
+                    (paths, old.replace("\n" + BRAND_PREVIOUS_SUPPORTING_COPY + "\n",
+                                        "\n" + BRAND_SUPPORTING_COPY + "\n")),
+                    (paths, old.replace("Threading complexity", "Threading MORE complexity")),
+                    (paths, new + f"\n# {PREFERRED_BRAND_HEADLINE}\n"),
+                    (paths, new.replace(PREFERRED_BRAND_HEADLINE, "Making stability complex")),
+                    (paths, new.replace(PREFERRED_BRAND_HEADLINE, "Threading stability through complexity")),
+                ]
+                for changed_paths, candidate in failures:
+                    with self.subTest(candidate=candidate, paths=changed_paths), self.assertRaisesRegex(
+                        ProfileScopeError, "approved media|brand-headline migration"
+                    ):
+                        verify_changes(changed_paths, old, candidate)
 
     def test_allows_brand_governance_without_granting_visual_authority(self):
         from verify_profile_scope import BRAND_GOVERNANCE
@@ -67,13 +69,14 @@ class ProfileScopeTests(unittest.TestCase):
         verify_changes(BRAND_GOVERNANCE | {"AGENTS.md"})
         with self.assertRaisesRegex(ProfileScopeError, "separate changes"):
             verify_changes(BRAND_GOVERNANCE | {"AGENTS.md", "assets/hero.svg"})
-        for visual in ("assets/hero.svg", "assets/social/linkedin-banner.svg"):
+        for visual in ("assets/hero.svg", "assets/hero.png", "assets/social/linkedin-banner.svg"):
             with self.subTest(visual=visual), self.assertRaisesRegex(
                 ProfileScopeError, "separately from visual artwork"
             ):
                 verify_changes(BRAND_GOVERNANCE | {visual})
         # New LinkedIn art is a supported but independently controlled output.
         verify_changes({"assets/social/linkedin-banner.svg"})
+        verify_changes({"assets/hero.png"})
 
     def test_rejects_unrelated_edits(self):
         for paths in ({"src/company_data.json"}, {"assets/stitch-pulse.gif", "assets/random.gif"}):
