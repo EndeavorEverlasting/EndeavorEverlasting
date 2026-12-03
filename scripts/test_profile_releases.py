@@ -159,14 +159,19 @@ class ProfileReleaseTests(unittest.TestCase):
         shutil.copyfile(source, self.root / "README.md")
         data["active"] = {"id": current, "archive": False}
         (self.root / CATALOG).write_bytes(encode(data))
-        # Catalog edits must be committed before capture; unchanged working art is rejected.
+        # Catalog edits must be committed before capture; unreviewed working art is rejected.
+        review_path = self.root / ARTWORK_REVIEW
+        review = json.loads(review_path.read_text(encoding="utf-8"))
+        review.pop("candidate_evaluation", None)
+        review_path.write_bytes(encode(review))
         self.commit("Select working URLs for capture drill")
         blocked = self.command("capture", next_version, "--title", "Repeat")
         self.assertNotEqual(blocked.returncode, 0, blocked.stdout + blocked.stderr)
         banner = self.root / working_banner(self.root)
-        banner.write_bytes(banner.read_bytes() + b"\n<!-- Candidate test fixture -->\n")
-        review_path = self.root / ARTWORK_REVIEW
-        review = json.loads(review_path.read_text())
+        # Keep PNG/SVG decoders valid while changing the reviewed digest.
+        marker = b"\n<!-- Candidate test fixture -->\n" if banner.suffix == ".svg" else b"\x00"
+        banner.write_bytes(banner.read_bytes() + marker)
+        review = json.loads(review_path.read_text(encoding="utf-8"))
         digests = {path: sha256((self.root / path).read_bytes()).hexdigest()
                    for path in working_assets(self.root)}
         review["sha256"] = {
