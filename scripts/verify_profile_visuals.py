@@ -20,12 +20,18 @@ from verify_profile_scope import (FOOTER_INVITATION, NEXUS_ALT, NEXUS_MEDIA, REP
 
 PROFILE = "https://github.com/EndeavorEverlasting"
 REPO = "EndeavorEverlasting/EndeavorEverlasting"
-BANNER = "assets/hero.svg"
+BANNER_SVG = "assets/hero.svg"
+BANNER_PNG = "assets/hero.png"
+BANNER_PNG_SIZE = (2200, 715)
+# Legacy default for imports/tests on checkouts that still publish the V11 SVG.
+BANNER = BANNER_SVG
 OPENING = "assets/stitch-descent.gif"
 CONTINUATION = "assets/stitch-resume.gif"
 PULSE = "assets/stitch-pulse.gif"
 MOTION = {OPENING: 0.39, CONTINUATION: 0.30, PULSE: 0.27}
 ASSETS = (BANNER, *(path for gif in MOTION for path in (gif, gif.removesuffix(".gif") + ".png")))
+
+
 MILESTONES = (
     LEGACY_BRAND_HEADLINE,
     "I'm the builder behind",
@@ -57,6 +63,41 @@ class ProfileCheckError(ValueError):
 def require(condition, message):
     if not condition:
         raise ProfileCheckError(message)
+
+
+def working_banner(root=None):
+    """Prefer the approved UNIVERSAL PNG when present; otherwise keep the SVG banner."""
+    base = Path(root) if root is not None else Path(__file__).resolve().parents[1]
+    if (base / BANNER_PNG).is_file():
+        return BANNER_PNG
+    return BANNER_SVG
+
+
+def working_assets(root=None):
+    return (working_banner(root),
+            *(path for gif in MOTION for path in (gif, gif.removesuffix(".gif") + ".png")))
+
+
+def banner_from_src(src):
+    """Map a README or archive banner URL onto the catalog-relative asset path."""
+    value = (src or "").split("?", 1)[0]
+    if value.endswith("hero.png"):
+        return BANNER_PNG
+    if value.endswith("hero.svg"):
+        return BANNER_SVG
+    raise ProfileCheckError("Profile banner must be hero.svg or hero.png.")
+
+
+def check_banner_asset(path, content):
+    """Admit the approved UNIVERSAL PNG while preserving SVG releases unchanged."""
+    if path.endswith(".png"):
+        require(content.startswith(b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR") and len(content) >= 24,
+                "Profile PNG banner is truncated or not a PNG.")
+        require(unpack(">II", content[16:24]) == BANNER_PNG_SIZE,
+                f"Profile PNG banner must remain {BANNER_PNG_SIZE[0]}×{BANNER_PNG_SIZE[1]}.")
+        return
+    require(path.endswith(".svg") and (content.lstrip().startswith(b"<svg") or b"<svg" in content[:256]),
+            "Profile SVG banner is missing.")
 
 
 def headline_in(source, live):
@@ -226,12 +267,14 @@ def checked_images(source, *, live=False, invitation=None, nexus=False):
     require(len(page.images) == len(MOTION) + 1 and len(page.pictures) == len(MOTION),
             "The profile needs one banner and three motion pictures.")
     banner_position, banner, banner_sources = page.images[0]
-    banner_src = asset_url(banner.get("src") or "", BANNER, live)
+    raw_src = banner.get("src") or ""
+    banner_path = banner_from_src(raw_src)
+    banner_src = asset_url(raw_src, banner_path, live)
     banner_alt = (banner.get("alt") or "").strip()
     require(banner_sources is None and banner.get("width") == "100%" and
             "height" not in banner and banner_alt and "hidden" not in banner,
             "The top banner must be visible and fill the README width.")
-    images = {BANNER: (banner_src, banner_alt)}
+    images = {banner_path: (banner_src, banner_alt)}
     positions = {}
     for (position, attrs, sources), path in zip(page.images[1:], MOTION):
         src = asset_url(attrs.get("src") or "", path, live)
@@ -340,6 +383,9 @@ def read_url(url):
 
 
 def check_artwork(asset_bytes, *, nexus=False, report=True):
+    banner_paths = [path for path in asset_bytes if path.endswith(("hero.svg", "hero.png"))]
+    require(len(banner_paths) == 1, "Profile artwork needs exactly one hero banner asset.")
+    check_banner_asset(banner_paths[0], asset_bytes[banner_paths[0]])
     require(sum(len(asset_bytes[path]) for path in MOTION) <= MAX_GIF_BYTES,
             "The three GIFs together exceed the 250 kB budget.")
     for path, minimum_aspect in MOTION.items():
@@ -688,7 +734,7 @@ def main():
     root = Path(__file__).resolve().parents[1]
     try:
         if args.measure == "working":
-            artwork = {path: (root / path).read_bytes() for path in ASSETS}
+            artwork = {path: (root / path).read_bytes() for path in working_assets(root)}
             check_artwork(artwork, nexus=True, report=False)
             print(json.dumps(check_motion_pixels(artwork, nexus=True), indent=2, sort_keys=True))
             return
@@ -700,7 +746,7 @@ def main():
         measurements = None
         if not selected["archive"]:
             expected = checked_images(readme)
-            asset_bytes = {path: (root / path).read_bytes() for path in ASSETS}
+            asset_bytes = {path: (root / path).read_bytes() for path in working_assets(root)}
             check_artwork(asset_bytes, nexus=nexus, report=not args.measure)
             measurements = check_motion_pixels(asset_bytes, nexus=nexus)
             review = json.loads((root / ARTWORK_REVIEW).read_text(encoding="utf-8"))

@@ -86,6 +86,8 @@ def layout(text):
     """Read the supported, visibly separate media blocks in presentation order."""
     from verify_profile_visuals import ProfileImages, require as check
 
+    # Media matchers are line-anchored; normalize transport newlines before parsing.
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     blocks = {slot: [] for slot in SLOTS}
     for match in PROFILE_MEDIA.finditer(text):
         before = PROFILE_MEDIA.sub("", text[:match.start()])
@@ -189,6 +191,7 @@ def current_version(root, base=None):
 
 def insert_layout(current, blocks):
     # Remove only owned media blocks and one neighboring blank line per block.
+    current = current.replace("\r\n", "\n").replace("\r", "\n")
     strip_media = re.compile(PROFILE_MEDIA.pattern.replace("(?m)", rf"(?m)(?:") + r")(?:\n[ \t]*\n)?")
     plain = strip_media.sub("", current)
     for slot in SLOTS:
@@ -259,7 +262,7 @@ def archive_entry(root, name, title, source_commit, files):
 
 
 def capture(root, name, title):
-    from verify_profile_visuals import ASSETS, ARTWORK_REVIEW, RENDERER, checked_images
+    from verify_profile_visuals import ARTWORK_REVIEW, RENDERER, checked_images, working_assets
     from verify_profile_visuals import check_artwork, check_motion_pixels, check_quality_floor, check_review
 
     data = catalog(root)
@@ -273,7 +276,7 @@ def capture(root, name, title):
     markup = raw_readme.decode("utf-8")
     checked_images(markup)
     nexus = bool(NEXUS_MEDIA.search(markup))
-    artwork = {path: read_blob(root, path) for path in ASSETS}
+    artwork = {path: read_blob(root, path) for path in working_assets(root)}
     check_artwork(artwork, nexus=nexus)
     measurements = check_motion_pixels(artwork, nexus=nexus)
     require(nexus, "New profile artwork must preserve the V11 Nexus layout.")
