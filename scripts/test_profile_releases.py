@@ -33,10 +33,13 @@ class ProfileReleaseTests(unittest.TestCase):
             shutil.copyfile(attributes, self.root / ".gitattributes")
         profile = self.root / "README.md"
         # Carry a genuinely later, committed editorial edit through the restore.
-        profile.write_text(profile.read_text(encoding="utf-8").replace(
-            "Turning everyday friction into durable systems.",
-            "Turning everyday friction into durable systems. New editorial sentence."),
-            encoding="utf-8", newline="\n")
+        # Anchor on stable body copy that survives banner/headline migrations.
+        original = profile.read_text(encoding="utf-8")
+        marker = "I care about what happens *after* a promising prototype:"
+        if marker not in original:
+            marker = "I care about what happens"
+        profile.write_text(original.replace(marker, marker + " New editorial sentence."),
+                           encoding="utf-8", newline="\n")
         self.commit("Initialize rollback drill", init=True)
 
     def commit(self, message, init=False):
