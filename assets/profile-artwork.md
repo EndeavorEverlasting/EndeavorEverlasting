@@ -258,3 +258,29 @@ and a merged commit is not live visual evidence.
 filaments, copper/ember highlights, galactic depth, luminous convergence,
 and high-quality negative space. Motion must support narrative structure,
 not compete with the banner or distract from the profile's prose.
+
+## 2026-12-03 correction — HOLISTIC AESTHETICS / single-field continuity
+
+**Priority: this section supersedes the prior three INDEPENDENT candidate studies above.** Do not assemble Convergence Spine + Nebula Relay + Orbit Nexus as three unrelated images. Their independent SHA digests remain historical prototypes only, not selected replacement components. The operator requires a single, authored spatial/temporal composition whose sections remain congruent with *both* preceding and ensuing images and the intervening README content. Do not interpret three successful isolated renders as a successful page.
+
+### Coherent V13 candidate (still awaiting selection)
+
+The exact-byte review packet `EndeavorEverlasting_Holistic_GIF_Continuity_V13.zip` from the originating conversation contains the generated source image, reproducible renderer `holistic_motion.py`, three GIFs, three PNG stills, a single master, a faithful README-flow HTML preview, 255px mockup, seam receipt, and host handoff. The binary packet is **not present in Git yet**. This document is a landed design checkpoint on the draft branch, not proof of actual binary admission or publication.
+
+- One global raster coordinate plane **704 × 772**, split at y=308 and y=565 into exactly three panels: `stitch-descent` **704 × 308**, `stitch-resume` **704 × 257**, and `stitch-pulse` **704 × 207**.
+- A global C1-continuous (PCHIP) route travels from (560, 0) through (405, 308) and (330, 565) to the footer. These coordinates are shared across every section: do not recenter or transform the path per GIF. The first panel's gallery/hero match is a VISUAL check, not proven hero pixel equality.
+- A single palette, global frame clock (21 frames × 130 ms), shared signal field, source seed/digest, and matched frame slicing. **All 42 GIF boundary comparisons (21 × two boundaries) have max RGB pixel difference 0** at the exact adjacent pixel rows. Both PNG boundary comparisons have max difference 0.
+- Existing accessible CTA wording `Explore the projects. Build with me.` is preserved in the third image; the enclosing README link and reduced-motion fallbacks remain required.
+- Artifact digests: source art `9bf19cefc21b07c705af76962280d158fb668d6fa1626ef686c5701ed07eca2f`; GIFs: opener `bcb7daade475a0c519b492a7ceec36c07fd58af574ed00121a3a00d1d2a2a003`, continuation `08fe8eb129c2300d25f036691d85e606af1403273017f01b91ecc4191e7a25c3`, footer `d23b5cadd846516e538603a4cef9d5bd8c2aab30d465c74865d6f3925a44c964`; PNG SHA-256 values are in the packaged `holistic_receipt.json`.
+- GIF bytes: opener **183,048**, continuation **122,288**, footer **127,242**, all below 250,000. Keep the current profile's display width, motion text, mobile and accessibility validators in the release acceptance suite.
+
+### Mandatory holistic acceptance (do not reduce to picture checks)
+
+1. Inspect exact approved hero/source reference alongside all three slices as a full-page scroll. The new artwork must flow from the **hero's actual bottom boundary** into the opener, through the subsequent copy/sections, into continuation, and from continuation into the closing CTA. Check compositional entry/exit lanes, luminous hierarchy and negative space; the 2026-12-03 screenshot is comparison evidence, not the new source master.
+2. Quantitatively compare the complete decoded GIF edge rows at every frame and still-image boundaries in the same color space and the same physical WIDTH. Fail closed on nonzero edge differences and divergent frame counts/cadence.
+3. Test at 255px and native width under dark/light GitHub appearances, inspect the actual text interruptions, alt, reduced motion, link behavior, and avoid visual seams/cropping/independent galactic focal points that overpower the headline.
+4. **Do not claim perfect cross-element temporal phase lock**: GitHub independently loads GIF elements, so same frame count/duration and phase functions do not synchronize decode wall clocks. Spatial continuity must remain legible without clock lock.
+5. Commit the **real binary GIF and PNG prototypes** after narrowly scoped path admission and readback of their exact digests; keep them separate from production release paths. The connector cannot directly transfer this conversation's local binary files to GitHub. The local agent must recover the exact provided ZIP. Do not forge a binary file receipt.
+6. Operator chooses/approves the coordinated set as an indivisible composition. Only then capture a new immutable release with the current scope/quality floors, full test suite, exact-head PR review, merge, and rendered public profile readback. Leave published V12 untouched until that gate.
+
+**Dimensions:** candidate generated and visually inspected; GitHub binary commit NOT DONE; operator visual acceptance PENDING; README release NOT CHANGED; published profile NOT CHANGED.
