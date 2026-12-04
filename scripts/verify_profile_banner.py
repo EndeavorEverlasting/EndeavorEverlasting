@@ -32,15 +32,14 @@ if legacy_live_art:
     assert_true("# " + LEGACY_BRAND_HEADLINE in readme.splitlines(),
                 "Legacy v11 text must match its published historical expression.")
 else:
-    # The hero PNG already carries the canonical brand promise. Admit the
-    # registered companion H1 without weakening the banner copy contract.
+    # The approved hero contains the brand promise as visible image text.
+    # Its companion H1 is now active, so future README edits must not revert
+    # to repeating the same line underneath the image.
     visible_h1 = [line[2:] for line in readme.splitlines() if line.startswith("# ")]
-    assert_true(len(visible_h1) == 1 and visible_h1[0] in
-                (PREFERRED_BRAND_HEADLINE, PROFILE_BODY_HEADING),
-                "README needs one registered heading beneath the approved banner.")
-    expected_repetitions = 1 if visible_h1[0] == PREFERRED_BRAND_HEADLINE else 0
-    assert_true(readme.count(PREFERRED_BRAND_HEADLINE) == expected_repetitions,
-                "README must not repeat the banner slogan when the companion H1 is selected.")
+    assert_true(visible_h1 == [PROFILE_BODY_HEADING],
+                "README must use its registered companion H1 beneath the approved banner.")
+    assert_true(PREFERRED_BRAND_HEADLINE not in readme,
+                "The approved hero already carries the brand promise; do not repeat it in README.")
     editorial = load_contract()[0]["editorial"]
     new_support = editorial["existing_supporting_copy"]
     assert_true(readme.splitlines().count(new_support) == 1,
