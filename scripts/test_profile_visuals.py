@@ -60,6 +60,13 @@ class ProfileVisualTests(unittest.TestCase):
         check_artwork(self.assets, nexus=self.nexus)
         check_motion_pixels(self.assets, nexus=self.nexus)
 
+    def test_live_readme_complements_the_hero_instead_of_echoing_it(self):
+        from verify_profile_scope import PREFERRED_BRAND_HEADLINE, PROFILE_BODY_HEADING
+        current = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertEqual(headline_in(current, False), PROFILE_BODY_HEADING)
+        self.assertEqual(current.splitlines().count("# " + PROFILE_BODY_HEADING), 1)
+        self.assertNotIn(PREFERRED_BRAND_HEADLINE, current)
+
     def test_brand_headline_legacy_archive_and_proposed_candidate(self):
         from verify_profile_scope import LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE, PROFILE_BODY_HEADING
         self.assertEqual(headline_in(self.readme, False), LEGACY_BRAND_HEADLINE)
