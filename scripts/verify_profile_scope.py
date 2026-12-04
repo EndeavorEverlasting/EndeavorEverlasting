@@ -94,6 +94,7 @@ BRAND_SEMANTICS = {key: " / ".join(_BRAND_RECORD["value_flow"][key])
 BRAND_SEMANTICS["output"] = BRAND_SEMANTICS.pop("outcome")
 LEGACY_BRAND_HEADLINE = "Threading complexity into stability"  # immutable historical release
 PREFERRED_BRAND_HEADLINE = _BRAND_RECORD["editorial"]["lead_candidate"]
+PROFILE_BODY_HEADING = _BRAND_RECORD["editorial"]["profile_body_heading"]
 BRAND_SUPPORTING_COPY = _BRAND_RECORD["editorial"]["existing_supporting_copy"]
 # The historical GitHub subtitle must be migrated along with the H1. Before
 # the next contract revision this field is absent, and the old selected lead
