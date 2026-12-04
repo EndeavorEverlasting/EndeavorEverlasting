@@ -55,6 +55,13 @@ class ProfileReleaseTests(unittest.TestCase):
         return subprocess.run([sys.executable, "scripts/profile_release.py", *args],
                               cwd=self.root, capture_output=True, text=True)
 
+    def test_repository_pins_lf_checkout_for_raw_byte_hashes(self):
+        attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
+        self.assertIn("* text=auto eol=lf", attributes)
+        for pattern in ("*.gif", "*.png", "*.zip"):
+            self.assertIn(f"{pattern} binary", attributes)
+        self.assertEqual((ROOT / "README.md").read_bytes().count(b"\r\n"), 0)
+
     def test_full_verification_rejects_dirty_inputs_and_uses_the_base_guard(self):
         base = git(self.root, "rev-parse", "HEAD").decode().strip()
         extra = self.root / "unrelated.txt"
@@ -218,7 +225,7 @@ class ProfileReleaseTests(unittest.TestCase):
         git(self.root, "update-ref", "refs/remotes/origin/main", base)
         git(self.root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
         readme = self.root / "README.md"
-        readme.write_text(readme.read_text().replace("New editorial sentence.", "New editorial revision."))
+        readme.write_text(readme.read_text().replace("New editorial sentence.", "New editorial revision."), newline="\n")
         copy = self.commit("Edit only the invitation context")
         report = json.loads(self.command("status", "--compare", "v02", "--json").stdout)
         self.assertEqual(report["artwork"]["registered_commit"], base)
@@ -248,7 +255,7 @@ class ProfileReleaseTests(unittest.TestCase):
         self.assertTrue(restored["history"][-1]["artwork_selection_changed"])
         self.assertEqual(restored["editorial"]["last_commit"], copy)
 
-        readme.write_text(readme.read_text().replace("I care about what happens", "How I think about what happens"))
+        readme.write_text(readme.read_text().replace("I care about what happens", "How I think about what happens"), newline="\n")
         blocked = json.loads(self.command("status", "--compare", version, "--json").stdout)
         self.assertIn("Restore needs exactly one section", blocked["comparison"]["restore_blocker"])
 
