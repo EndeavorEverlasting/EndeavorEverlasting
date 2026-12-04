@@ -61,12 +61,18 @@ class ProfileVisualTests(unittest.TestCase):
         check_motion_pixels(self.assets, nexus=self.nexus)
 
     def test_brand_headline_legacy_archive_and_proposed_candidate(self):
-        from verify_profile_scope import LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE
+        from verify_profile_scope import LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE, PROFILE_BODY_HEADING
         self.assertEqual(headline_in(self.readme, False), LEGACY_BRAND_HEADLINE)
         candidate = self.readme.replace("# " + LEGACY_BRAND_HEADLINE,
                                         "# " + PREFERRED_BRAND_HEADLINE)
         self.assertEqual(headline_in(candidate, False), PREFERRED_BRAND_HEADLINE)
         checked_images(candidate)
+        companion = self.readme.replace("# " + LEGACY_BRAND_HEADLINE,
+                                        "# " + PROFILE_BODY_HEADING)
+        self.assertEqual(headline_in(companion, False), PROFILE_BODY_HEADING)
+        checked_images(companion)
+        self.assertEqual(headline_in("<h1><span>" + PROFILE_BODY_HEADING + "</span></h1>", True),
+                         PROFILE_BODY_HEADING)
         live_candidate = self.live.replace(LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE)
         checked_images(live_candidate, live=True)
         # An immutable historic image description must not masquerade as a
