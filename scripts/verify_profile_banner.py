@@ -7,7 +7,7 @@ import xml.etree.ElementTree as ET
 
 from render_profile_motion import BANNER_EXIT_X
 from brand_copy import inspect_candidate_svg, load_contract
-from verify_profile_scope import LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE
+from verify_profile_scope import LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE, PROFILE_BODY_HEADING
 from verify_profile_visuals import BANNER_PNG, BANNER_PNG_SIZE, BANNER_SVG, working_banner
 
 root_dir = Path(__file__).resolve().parents[1]
@@ -32,10 +32,15 @@ if legacy_live_art:
     assert_true("# " + LEGACY_BRAND_HEADLINE in readme.splitlines(),
                 "Legacy v11 text must match its published historical expression.")
 else:
-    assert_true(readme.splitlines().count("# " + PREFERRED_BRAND_HEADLINE) == 1,
-                "New banner requires exactly one visible canonical headline.")
-    assert_true(readme.count(PREFERRED_BRAND_HEADLINE) == 1,
-                "Promoting the old support line as a headline requires rewriting the duplicate subtitle.")
+    # The hero PNG already carries the canonical brand promise. Admit the
+    # registered companion H1 without weakening the banner copy contract.
+    visible_h1 = [line[2:] for line in readme.splitlines() if line.startswith("# ")]
+    assert_true(len(visible_h1) == 1 and visible_h1[0] in
+                (PREFERRED_BRAND_HEADLINE, PROFILE_BODY_HEADING),
+                "README needs one registered heading beneath the approved banner.")
+    expected_repetitions = 1 if visible_h1[0] == PREFERRED_BRAND_HEADLINE else 0
+    assert_true(readme.count(PREFERRED_BRAND_HEADLINE) == expected_repetitions,
+                "README must not repeat the banner slogan when the companion H1 is selected.")
     editorial = load_contract()[0]["editorial"]
     new_support = editorial["existing_supporting_copy"]
     assert_true(readme.splitlines().count(new_support) == 1,
