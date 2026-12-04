@@ -220,7 +220,7 @@ PNG fallback SHA-256:
 
 ### Selection contract and release handoff
 
-**Operator decision: PENDING.** Select any candidate (or keep the original)
+**Original illustrations: OPERATOR APPROVED; slot composition remains PENDING.** Select any candidate (or keep the original)
 independently for each of the three existing slots:
 `stitch-descent`, `stitch-resume`, `stitch-pulse`. The names above are
 concepts, not hard-wired placement approvals. Check the hero-to-motion seam,
@@ -259,28 +259,38 @@ filaments, copper/ember highlights, galactic depth, luminous convergence,
 and high-quality negative space. Motion must support narrative structure,
 not compete with the banner or distract from the profile's prose.
 
-## 2026-12-03 correction — HOLISTIC AESTHETICS / single-field continuity
+## 2026-12-03 operator correction — ORCHESTRATE THE APPROVED ORIGINAL GIF DESIGNS
 
-**Priority: this section supersedes the prior three INDEPENDENT candidate studies above.** Do not assemble Convergence Spine + Nebula Relay + Orbit Nexus as three unrelated images. Their independent SHA digests remain historical prototypes only, not selected replacement components. The operator requires a single, authored spatial/temporal composition whose sections remain congruent with *both* preceding and ensuing images and the intervening README content. Do not interpret three successful isolated renders as a successful page.
+**Authoritative visual selection:** the original illustrated GIF studies **Convergence Spine**, **Nebula Relay**, and **Orbit Nexus** were already approved by the operator as artwork. The request was to **orchestrate those very designs** so their image bodies, incoming/outgoing filaments, colors, and motion line up with the preceding and ensuing content. The later generated continuous-field scenes are a separate OPTIONAL creative exploration, **not a superseding source**, not the selected production art, and not permission to replace the approved images. Stop regenerating new core artwork to solve a seam/layout problem.
 
-### Coherent V13 candidate (still awaiting selection)
+### Approved immutable source identities
 
-The exact-byte review packet `EndeavorEverlasting_Holistic_GIF_Continuity_V13.zip` from the originating conversation contains the generated source image, reproducible renderer `holistic_motion.py`, three GIFs, three PNG stills, a single master, a faithful README-flow HTML preview, 255px mockup, seam receipt, and host handoff. The binary packet is **not present in Git yet**. This document is a landed design checkpoint on the draft branch, not proof of actual binary admission or publication.
+The three original GIFs are source-locked by exact SHA-256, retained under their own names in the operator's conversation archive `EndeavorEverlasting_Cosmic_GIF_Prototypes.zip`:
 
-- One global raster coordinate plane **704 × 772**, split at y=308 and y=565 into exactly three panels: `stitch-descent` **704 × 308**, `stitch-resume` **704 × 257**, and `stitch-pulse` **704 × 207**.
-- A global C1-continuous (PCHIP) route travels from (560, 0) through (405, 308) and (330, 565) to the footer. These coordinates are shared across every section: do not recenter or transform the path per GIF. The first panel's gallery/hero match is a VISUAL check, not proven hero pixel equality.
-- A single palette, global frame clock (21 frames × 130 ms), shared signal field, source seed/digest, and matched frame slicing. The review build also blends the opener's top 45 rows to the screenshot-derived hero: the local PNG entry row matches that reference (max pixel difference 0), but GIF palette mean difference is about 10.4 RGB levels; this is **not** original V12 hero-source proof. The executing host must pass and verify the actual repository V12 hero PNG, then remeasure before publication. **All 42 GIF boundary comparisons (21 × two boundaries) have max RGB pixel difference 0** at the exact adjacent pixel rows. Both PNG boundary comparisons have max difference 0.
-- Existing accessible CTA wording `Explore the projects. Build with me.` is preserved in the third image; the enclosing README link and reduced-motion fallbacks remain required.
-- Artifact digests: source art `9bf19cefc21b07c705af76962280d158fb668d6fa1626ef686c5701ed07eca2f`; GIFs: opener `457d78e52a05d851f0a55b29b14a5a746ee860c5b2f380edb9cab07c523f6673`, continuation `d6d825d4d6855f0aa73e8d587919a53e3538b6982d99b8f22ee02dcea1faa4dc`, footer `86dda8ccd25a85645a8a8e30c87a5751b90cd645ca16a3c55018151c122e4c92`; PNG SHA-256 values are in the packaged `holistic_receipt.json`.
-- GIF bytes: opener **177,141**, continuation **119,963**, footer **128,937**, all below 250,000. Keep the current profile's display width, motion text, mobile and accessibility validators in the release acceptance suite.
+- `convergence-spine.gif`: `df7c30d48cc2beb9884285326bf5f4ba4070dbfb73ae01c317c258df3d1649bb`
+- `nebula-relay.gif`: `6901bc6b66882f26cdcf8f5c4e43860c33be64902b29badcedfd212edd407f0d`
+- `orbit-nexus.gif`: `fa44ce2f58127a93c0d9260666aa5725fe8f9c383d6b449404e7d235c8c6f761`
 
-### Mandatory holistic acceptance (do not reduce to picture checks)
+All originals are 480px wide, six frames with a 220ms cadence. Maintain original scene content and focal points. Edits to synchronize layout/spacing/entry and exit bands are permitted; unrelated visual resynthesis, new decorative elements, alternate celestial objects, replacement palettes, and rerendering of the approved centers are not.
 
-1. Inspect exact approved hero/source reference alongside all three slices as a full-page scroll. The new artwork must flow from the **hero's actual bottom boundary** into the opener, through the subsequent copy/sections, into continuation, and from continuation into the closing CTA. Check compositional entry/exit lanes, luminous hierarchy and negative space; the 2026-12-03 screenshot is comparison evidence, not the new source master.
-2. Quantitatively compare the complete decoded GIF edge rows at every frame and still-image boundaries in the same color space and the same physical WIDTH. Fail closed on nonzero edge differences and divergent frame counts/cadence.
-3. Test at 255px and native width under dark/light GitHub appearances, inspect the actual text interruptions, alt, reduced motion, link behavior, and avoid visual seams/cropping/independent galactic focal points that overpower the headline.
-4. **Do not claim perfect cross-element temporal phase lock**: GitHub independently loads GIF elements, so same frame count/duration and phase functions do not synchronize decode wall clocks. Spatial continuity must remain legible without clock lock.
-5. Commit the **real binary GIF and PNG prototypes** after narrowly scoped path admission and readback of their exact digests; keep them separate from production release paths. The connector cannot directly transfer this conversation's local binary files to GitHub. The local agent must recover the exact provided ZIP. Do not forge a binary file receipt.
-6. Operator chooses/approves the coordinated set as an indivisible composition. Only then capture a new immutable release with the current scope/quality floors, full test suite, exact-head PR review, merge, and rendered public profile readback. Leave published V12 untouched until that gate.
+### Deterministically orchestrated review candidates — produced and verified in conversation
 
-**Dimensions:** candidate generated and visually inspected; GitHub binary commit NOT DONE; operator visual acceptance PENDING; README release NOT CHANGED; published profile NOT CHANGED.
+Review artifact: `EndeavorEverlasting_Approved_GIF_Orchestration.zip`, SHA-256 `a501803399a168e70c017ef4e2e4f3ac7be2b19356ffdcab799484ae93996d0c`. It contains the exact original approved GIF sources, their original still references, a source-locking renderer (`orchestrate_approved.py`), orchestrated GIFs and PNG stills, source screenshot comparison, `manifest.json`, and `gallery.html` showing true README text breaks, dark/light and 255px mobile layouts.
+
+- **Conservative original-role order:** Convergence Spine → Nebula Relay → Orbit Nexus. Source exit/entry luminance anchors are 20px and 262px apart before edge adaptation. This keeps the initial slot proposal and gives the footer its originally suggested Orbit Nexus.
+- **Geometry-aligned alternative:** Convergence Spine → Orbit Nexus → Nebula Relay. Source luminance anchor distances are 54px and 110px; the latter dramatically reduces the discontinuity from the original middle/footer pairing. This option changes slot order only, not the approved art. **The operator has not yet selected which composition to publish.**
+- Each preview touches only a 39-pixel band at the top/bottom of a source image. The interiors keep their original geometry and animation imagery, aside from palette quantization. All produced GIFs are ≤250,000 bytes.
+- Edge correspondence: **all independently phased decoded GIF edge combinations match exactly (maximum RGB difference 0) at both joins** in either ordering. Static PNG boundaries match also. This is a measured edge condition; it is **not** proof of complete page-level harmony or banner source-pixel equality.
+- Review frames deliberately preserve the source's **six frames × 220ms**. The production release validator expects **21 frames × 130ms**, so these review artifacts **must not** be promoted directly as production GIFs. Production cadence/export is a separate implementation gate after selection, with source preservation, output size, and quality-floor validation.
+
+### Required full-page orchestration gate
+
+1. **Source-locked restoration:** inspect and verify the three originals by exact hashes before every transformation. Preserve accepted galaxies, dust, filaments, textures, and focal hierarchy. The previous original artwork is not an archive-only historical footnote; it is the baseline of the requested work.
+2. **Spatial correspondence:** compare hero-bottom → first entry; first outgoing → second incoming through the intervening README paragraphs; second outgoing → third incoming through the selected-work content; closing image → accessible repository link and CTA. Favor entry/exit warps, compositing, crossfades, scale normalization, and palette/time coordination over replacing the scene.
+3. **Independent GIF clocks:** edge rows must remain identical even when different GIFs play at different phases, because GitHub does not guarantee synchronized starts. Preserve the appearance under reduced motion and when viewed at 255px.
+4. **Typography and accessibility:** retain canonical copy from `assets/brand-direction.v1.json`, the closing visible invitation `Explore the projects. Build with me.`, the link to repositories, and the production PNG fallbacks. The review gallery's closing CTA is an **HTML-only approximation**, not proof of baked-in production text.
+5. **Selection before publication:** compare both source-preserving arrangements against the exact 2200×715 V12 hero image, dark/light GitHub, mobile layout, and background/readability. The screenshot-derived hero crop in the review gallery is a reference, **not exact live asset proof**. Seek operator approval of the **composition/mapping**, not re-approval of the already accepted visual illustrations.
+6. **Repository admission after mapping:** source ZIP bytes are available in the originating conversation but **not committed to GitHub** by the repository connector. A local agent must import exactly verified original and orchestrated bytes into a narrowly admitted **review-only** asset directory, without relaxing profile release/quality floor or overwriting V12. Then run exact-head tests.
+7. **Production and publication:** generate 21×130ms outputs while retaining source artwork, meet GIF byte/geometry and visual quality gates, capture immutable next-version release, verify full suite, merge only after admitted selection, and independently inspect the actual public profile. Do not claim a 6-frame test preview is a production-ready release.
+
+**Dimensioned status:** ORIGINAL ART APPROVED; ORCHESTRATION RENDERED LOCALLY AND SOURCE-LOCKED; SEAM MEASUREMENT PASSED; PAGE-LEVEL APPROVAL PENDING; GIF BINARY GITHUB COMMIT NOT OBSERVED; 21-FRAME PRODUCTION NOT COMPLETED; V12 README AND PUBLIC PROFILE UNCHANGED.
