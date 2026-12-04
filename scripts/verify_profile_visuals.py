@@ -16,7 +16,7 @@ from urllib.parse import urljoin, urlsplit
 from urllib.request import Request, urlopen
 
 from verify_profile_scope import (FOOTER_INVITATION, NEXUS_ALT, NEXUS_MEDIA, REPOSITORIES_URL,
-                                  LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE)
+                                  LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE, PROFILE_BODY_HEADING)
 
 PROFILE = "https://github.com/EndeavorEverlasting"
 REPO = "EndeavorEverlasting/EndeavorEverlasting"
@@ -106,7 +106,9 @@ def headline_in(source, live):
     The old archived text is only a compatibility path, not an endorsement
     of its inverted cause/effect framing for new branded artwork.
     """
-    choices = (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE)
+    # Archived releases retain their original H1; new pages may complement
+    # the visible PNG banner instead of printing the same slogan twice.
+    choices = (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE, PROFILE_BODY_HEADING)
     if live:
         class HeadingReader(HTMLParser):
             def __init__(self):
@@ -134,7 +136,7 @@ def headline_in(source, live):
         # Read actual Markdown H1 text, never body paragraphs or image alt text.
         found = [match.group(1) for match in re.finditer(r"(?m)^# (.+)$", source)
                  if match.group(1) in choices]
-    require(len(found) == 1, "Profile needs exactly one registered visible value-flow headline.")
+    require(len(found) == 1, "Profile needs exactly one registered visible heading.")
     return found[0]
 
 
