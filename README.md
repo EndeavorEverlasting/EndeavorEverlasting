@@ -8,13 +8,13 @@
   <img src="assets/profile-releases/v12/assets/stitch-descent.gif" width="100%" alt="Light travels downward through blue and orange filaments, gathering into bright clusters along the way." />
 </picture>
 
-# Turning everyday friction into robust systems.
+# Making the handoff count.
 
 I connect people, processes, and technology.
 
-### I build the systems behind better work.
+### Practical engineering, with the next person in mind.
 
-I'm the builder behind **EndeavorEverlasting**. I work at the intersection of **IT operations, automation, and agent-assisted development** — turning messy, manual processes into repeatable workflows with clear ownership and verifiable results.
+I'm the builder behind **EndeavorEverlasting**. My work spans **IT operations, automation, and agent-assisted development**. I pay particular attention to the boundaries between them — who owns each decision, how work moves between tools, and what people need when they inherit a process.
 
 <picture>
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/profile-releases/v12/assets/stitch-resume.png" />
