@@ -1,0 +1,209 @@
+{
+  "schema_version": 1,
+  "title": "APPROVED ART \u2014 boundary orchestration only",
+  "approved_source_gif_sha256": {
+    "convergence-spine": "df7c30d48cc2beb9884285326bf5f4ba4070dbfb73ae01c317c258df3d1649bb",
+    "nebula-relay": "6901bc6b66882f26cdcf8f5c4e43860c33be64902b29badcedfd212edd407f0d",
+    "orbit-nexus": "fa44ce2f58127a93c0d9260666aa5725fe8f9c383d6b449404e7d235c8c6f761"
+  },
+  "new_visual_scenes_generated": false,
+  "production_release_authorized": false,
+  "layouts": {
+    "original_role_order": {
+      "order": [
+        "convergence-spine",
+        "nebula-relay",
+        "orbit-nexus"
+      ],
+      "assets": {
+        "convergence-spine": {
+          "gif": "convergence-spine.gif",
+          "gif_sha256": "3cd842aa0e20c458a7d29fe865c52388af0c986c3020d0fc316784129c0f0439",
+          "gif_bytes": 178997,
+          "png": "convergence-spine.png",
+          "png_sha256": "e777dfb7a05c688395a2165e5f028c1bfc13f09a0bd5ff87f878f69810c00584",
+          "frames": 6,
+          "frame_ms": 220,
+          "size": [
+            480,
+            158
+          ]
+        },
+        "nebula-relay": {
+          "gif": "nebula-relay.gif",
+          "gif_sha256": "1b5a66d6dffd646f8c04574245c7fcc91f33f0ce0444611e141bb0d5d401025f",
+          "gif_bytes": 229573,
+          "png": "nebula-relay.png",
+          "png_sha256": "3d566acb54f22bda23572489028272c5dab27994788e3241e94081982217978b",
+          "frames": 6,
+          "frame_ms": 220,
+          "size": [
+            480,
+            212
+          ]
+        },
+        "orbit-nexus": {
+          "gif": "orbit-nexus.gif",
+          "gif_sha256": "1210376d6f254cc766946577d97dc3dd375b6b1848c765ad2f87ffdc15801759",
+          "gif_bytes": 161903,
+          "png": "orbit-nexus.png",
+          "png_sha256": "8adc31f058395a490186ad8510cd01953282cf27e72808b5a9dfed7fdfdaac3a",
+          "frames": 6,
+          "frame_ms": 220,
+          "size": [
+            480,
+            158
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "from": "convergence-spine",
+          "to": "nebula-relay",
+          "exit_x": 368,
+          "entry_x": 388,
+          "anchor_distance_px": 20
+        },
+        {
+          "from": "nebula-relay",
+          "to": "orbit-nexus",
+          "exit_x": 52,
+          "entry_x": 314,
+          "anchor_distance_px": 262
+        }
+      ],
+      "seam_tests": [
+        {
+          "from": "convergence-spine",
+          "to": "nebula-relay",
+          "all_phase_edge_max_rgb_diff": 0
+        },
+        {
+          "from": "nebula-relay",
+          "to": "orbit-nexus",
+          "all_phase_edge_max_rgb_diff": 0
+        }
+      ],
+      "preservation_tests": [
+        {
+          "name": "convergence-spine",
+          "core_unchanged_geometry": true,
+          "first_frame_mean_quantization_delta": 2.365,
+          "core_fraction": 0.5063
+        },
+        {
+          "name": "nebula-relay",
+          "core_unchanged_geometry": true,
+          "first_frame_mean_quantization_delta": 2.799,
+          "core_fraction": 0.6321
+        },
+        {
+          "name": "orbit-nexus",
+          "core_unchanged_geometry": true,
+          "first_frame_mean_quantization_delta": 1.936,
+          "core_fraction": 0.5063
+        }
+      ],
+      "transition_height_px": 39,
+      "preview": "review-board.png"
+    },
+    "geometry_aligned_order": {
+      "order": [
+        "convergence-spine",
+        "orbit-nexus",
+        "nebula-relay"
+      ],
+      "assets": {
+        "convergence-spine": {
+          "gif": "convergence-spine.gif",
+          "gif_sha256": "ec80635a280d79d3d011858aaf3854463d45110648fb3f6c99105c64e6911bd7",
+          "gif_bytes": 178877,
+          "png": "convergence-spine.png",
+          "png_sha256": "39aa38f0a3f8ccb07915e5efcd2d846e7c1650e7bdacdc2fada0b6ae9aac4ce2",
+          "frames": 6,
+          "frame_ms": 220,
+          "size": [
+            480,
+            158
+          ]
+        },
+        "orbit-nexus": {
+          "gif": "orbit-nexus.gif",
+          "gif_sha256": "d1f367db7fe6938a9fe32cff75efa78d8456fcfd061a71d51068b7b74903b140",
+          "gif_bytes": 160453,
+          "png": "orbit-nexus.png",
+          "png_sha256": "b379293ec53f1d5beeef281ca4ac63cb145b49ca6fa40a27c0512c6ff2b97c5e",
+          "frames": 6,
+          "frame_ms": 220,
+          "size": [
+            480,
+            158
+          ]
+        },
+        "nebula-relay": {
+          "gif": "nebula-relay.gif",
+          "gif_sha256": "ce3624638065f516e2da89e97bc5bff794cdbdc16dde0c0d78bc28511b735bd4",
+          "gif_bytes": 233306,
+          "png": "nebula-relay.png",
+          "png_sha256": "fb1e535e7b1c5447e1837e7c9a74433d7be9315cf9f3276db49ad4b05d321427",
+          "frames": 6,
+          "frame_ms": 220,
+          "size": [
+            480,
+            212
+          ]
+        }
+      },
+      "handoffs": [
+        {
+          "from": "convergence-spine",
+          "to": "orbit-nexus",
+          "exit_x": 368,
+          "entry_x": 314,
+          "anchor_distance_px": 54
+        },
+        {
+          "from": "orbit-nexus",
+          "to": "nebula-relay",
+          "exit_x": 278,
+          "entry_x": 388,
+          "anchor_distance_px": 110
+        }
+      ],
+      "seam_tests": [
+        {
+          "from": "convergence-spine",
+          "to": "orbit-nexus",
+          "all_phase_edge_max_rgb_diff": 0
+        },
+        {
+          "from": "orbit-nexus",
+          "to": "nebula-relay",
+          "all_phase_edge_max_rgb_diff": 0
+        }
+      ],
+      "preservation_tests": [
+        {
+          "name": "convergence-spine",
+          "core_unchanged_geometry": true,
+          "first_frame_mean_quantization_delta": 3.035,
+          "core_fraction": 0.5063
+        },
+        {
+          "name": "orbit-nexus",
+          "core_unchanged_geometry": true,
+          "first_frame_mean_quantization_delta": 1.884,
+          "core_fraction": 0.5063
+        },
+        {
+          "name": "nebula-relay",
+          "core_unchanged_geometry": true,
+          "first_frame_mean_quantization_delta": 2.709,
+          "core_fraction": 0.6321
+        }
+      ],
+      "transition_height_px": 39,
+      "preview": "review-board.png"
+    }
+  }
+}

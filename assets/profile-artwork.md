@@ -197,13 +197,15 @@ This candidate group follows the operator-approved V12 UNIVERSAL cosmic hero.
 The current README still uses the published V12 assets and their reduced-motion PNGs.
 Do not mutate `assets/profile-releases/v12/` or recycle an archived filename.
 
-The 2026-12-03 candidate gallery is supplied as an independently downloadable
-conversation artifact, `EndeavorEverlasting_Cosmic_GIF_Prototypes.zip`.
-The archive includes the three **real animated GIFs**, frame-0 PNG fallbacks,
-`manifest.json`, and a dark-surface `gallery.html`. Its payload is **not in
-Git** at this checkpoint: this branch is the review contract, not a claim of
-a binary GIF push. GitHub's existing scope guard does not yet admit unselected
-prototype asset paths. Do not weaken that guard in an artwork PR.
+The original 2026-12-03 candidate bytes arrived as the conversation artifact
+`EndeavorEverlasting_Cosmic_GIF_Prototypes.zip`. Exact approved sources and the
+later source-preserving orchestration package are now admitted under the
+review-only path
+[`profile-prototypes/approved-gif-orchestration-20261203/`](profile-prototypes/approved-gif-orchestration-20261203/).
+That directory holds originals, both arrangement previews, `gallery.html`,
+`manifest.json`, and the reproducible verifier. README and `profile-releases/v12/`
+remain untouched. Prototype paths are admitted only through the narrow
+`assets/profile-prototypes/` scope rule; do not treat them as production media.
 
 ### Motion candidates
 
@@ -238,8 +240,10 @@ do not regenerate and falsely attribute the result to this review.
 path rule to `scripts/verify_profile_scope.py` in a separate governance
 change, without relaxing archive immutability, quality floor or promotion
 rules. Then commit all three non-production candidate GIF/PNG pairs to the
-admitted prototype directory. This stage must be completed and read back
-before saying "prototypes landed in Git".
+admitted prototype directory. **Completed on this branch:** scope rule + tests,
+then exact-byte import under
+`assets/profile-prototypes/approved-gif-orchestration-20261203/`. Confirm
+GitHub hash readback after push before treating Gate B as remotely observed.
 
 **Gate C — after visual selection:** re-export selected assets for existing
 production constraints: 21 frames at 130ms, GIF ≤ 250,000 bytes, correct
@@ -290,7 +294,7 @@ Review artifact: `EndeavorEverlasting_Approved_GIF_Orchestration.zip`, SHA-256 `
 3. **Independent GIF clocks:** edge rows must remain identical even when different GIFs play at different phases, because GitHub does not guarantee synchronized starts. Preserve the appearance under reduced motion and when viewed at 255px.
 4. **Typography and accessibility:** retain canonical copy from `assets/brand-direction.v1.json`, the closing visible invitation `Explore the projects. Build with me.`, the link to repositories, and the production PNG fallbacks. The review gallery's closing CTA is an **HTML-only approximation**, not proof of baked-in production text.
 5. **Selection before publication:** compare both source-preserving arrangements against the exact 2200×715 V12 hero image, dark/light GitHub, mobile layout, and background/readability. The screenshot-derived hero crop in the review gallery is a reference, **not exact live asset proof**. Seek operator approval of the **composition/mapping**, not re-approval of the already accepted visual illustrations.
-6. **Repository admission after mapping:** source ZIP bytes are available in the originating conversation but **not committed to GitHub** by the repository connector. A local agent must import exactly verified original and orchestrated bytes into a narrowly admitted **review-only** asset directory, without relaxing profile release/quality floor or overwriting V12. Then run exact-head tests.
+6. **Repository admission:** exact verified original and orchestrated bytes are imported under `assets/profile-prototypes/approved-gif-orchestration-20261203/` after the narrow prototype-path scope rule. Confirm remote hash readback after push. Do not relax profile release/quality floor or overwrite V12.
 7. **Production and publication:** generate 21×130ms outputs while retaining source artwork, meet GIF byte/geometry and visual quality gates, capture immutable next-version release, verify full suite, merge only after admitted selection, and independently inspect the actual public profile. Do not claim a 6-frame test preview is a production-ready release.
 
-**Dimensioned status:** ORIGINAL ART APPROVED; ORCHESTRATION RENDERED LOCALLY AND SOURCE-LOCKED; SEAM MEASUREMENT PASSED; PAGE-LEVEL APPROVAL PENDING; GIF BINARY GITHUB COMMIT NOT OBSERVED; 21-FRAME PRODUCTION NOT COMPLETED; V12 README AND PUBLIC PROFILE UNCHANGED.
+**Dimensioned status:** ORIGINAL ART APPROVED; ORCHESTRATION RENDERED AND SOURCE-LOCKED; SEAM MEASUREMENT PASSED; REVIEW BINARIES ADMITTED LOCALLY UNDER `assets/profile-prototypes/approved-gif-orchestration-20261203/`; PAGE-LEVEL / ARRANGEMENT SELECTION PENDING; REMOTE HASH READBACK PENDING PUSH; 21-FRAME PRODUCTION NOT COMPLETED; V12 README AND PUBLIC PROFILE UNCHANGED.
