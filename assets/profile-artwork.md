@@ -275,7 +275,7 @@ All originals are 480px wide, six frames with a 220ms cadence. Maintain original
 
 ### Deterministically orchestrated review candidates — produced and verified in conversation
 
-Review artifact: `EndeavorEverlasting_Approved_GIF_Orchestration.zip`, SHA-256 `a501803399a168e70c017ef4e2e4f3ac7be2b19356ffdcab799484ae93996d0c`. It contains the exact original approved GIF sources, their original still references, a source-locking renderer (`orchestrate_approved.py`), orchestrated GIFs and PNG stills, source screenshot comparison, `manifest.json`, and `gallery.html` showing true README text breaks, dark/light and 255px mobile layouts.
+Review artifact: `EndeavorEverlasting_Approved_GIF_Orchestration.zip`, SHA-256 `761da982f85e764e8fdbcecc1bbec8f6a0660bc5b239afe94a87b711d4aff17a`. It contains the exact original approved GIF sources, their original still references, a source-locking renderer (`orchestrate_approved.py`), orchestrated GIFs and PNG stills, source screenshot comparison, `manifest.json`, and `gallery.html` showing true README text breaks, dark/light and 255px mobile layouts.
 
 - **Conservative original-role order:** Convergence Spine → Nebula Relay → Orbit Nexus. Source exit/entry luminance anchors are 20px and 262px apart before edge adaptation. This keeps the initial slot proposal and gives the footer its originally suggested Orbit Nexus.
 - **Geometry-aligned alternative:** Convergence Spine → Orbit Nexus → Nebula Relay. Source luminance anchor distances are 54px and 110px; the latter dramatically reduces the discontinuity from the original middle/footer pairing. This option changes slot order only, not the approved art. **The operator has not yet selected which composition to publish.**
