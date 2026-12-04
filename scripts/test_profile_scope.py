@@ -1,15 +1,33 @@
 """Regression cases for the pre-commit and CI profile scope gate."""
 import json
+from pathlib import Path
 import unittest
 
 from verify_profile_scope import LEGACY_NEXUS, NEXUS_ALT, REPOSITORIES_URL
 from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE,
                                   BRAND_PREVIOUS_SUPPORTING_COPY, BRAND_SUPPORTING_COPY,
                                   BRAND_SEMANTICS, PROTOTYPE_PATH, ProfileScopeError,
-                                  verify_changes, verify_quality_floor)
+                                  verify_changes, verify_quality_floor,
+                                  verify_agent_receipt_contract)
 
 
 class ProfileScopeTests(unittest.TestCase):
+    def test_automatic_execution_receipt_contract(self):
+        agents = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")
+        verify_agent_receipt_contract(agents)
+        for altered in (
+            agents.replace("<!-- execution-receipt-contract:v1 -->", ""),
+            agents.replace("### PROVED", "### THOUGHT"),
+            agents.replace("### CHANGED", "### TEMP").replace("### NEXT", "### CHANGED").replace("### TEMP", "### NEXT"),
+            agents.replace("without another operator reminder", "when asked"),
+            agents.replace("live-observed", "live"),
+            agents.replace("operator decisions", "routine decisions"),
+        ):
+            with self.subTest(altered=altered[:120]), self.assertRaisesRegex(
+                ProfileScopeError, "automatic execution receipt|Automatic execution receipt"
+            ):
+                verify_agent_receipt_contract(altered)
+
     def test_allows_artwork_and_its_readme_slots(self):
         base = "# About\n\nProfile paragraph.\n"
         changed = ('''<p align="center">
