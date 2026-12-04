@@ -5,8 +5,8 @@ import unittest
 from verify_profile_scope import LEGACY_NEXUS, NEXUS_ALT, REPOSITORIES_URL
 from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLINE,
                                   BRAND_PREVIOUS_SUPPORTING_COPY, BRAND_SUPPORTING_COPY,
-                                  BRAND_SEMANTICS, ProfileScopeError, verify_changes,
-                                  verify_quality_floor)
+                                  BRAND_SEMANTICS, PROTOTYPE_PATH, ProfileScopeError,
+                                  verify_changes, verify_quality_floor)
 
 
 class ProfileScopeTests(unittest.TestCase):
@@ -86,6 +86,33 @@ class ProfileScopeTests(unittest.TestCase):
             verify_changes({"assets/stitch-pulse.gif", "AGENTS.md"})
         with self.assertRaisesRegex(ProfileScopeError, "approved media"):
             verify_changes({"README.md", "assets/stitch-pulse.gif"}, "# About", "# Changed heading")
+
+    def test_admits_narrow_prototype_paths_without_release_authority(self):
+        admitted = {
+            "assets/profile-prototypes/approved-gif-orchestration-20261203/manifest.json",
+            "assets/profile-prototypes/approved-gif-orchestration-20261203/approved_source/convergence-spine.gif",
+            "assets/profile-prototypes/approved-gif-orchestration-20261203/orchestrated/original_role_order/orbit-nexus.png",
+        }
+        for path in admitted:
+            self.assertTrue(PROTOTYPE_PATH.fullmatch(path), path)
+        verify_changes(admitted)
+        rejected = {
+            "assets/profile-prototypes/../hero.png",
+            "assets/profile-prototypes/Approved_Bad/file.gif",
+            "assets/profile-prototypes/approved-gif-orchestration-20261203/secret.bin",
+            "assets/profile-prototypes/approved-gif-orchestration-20261203/nested/../../escape.gif",
+        }
+        for path in rejected:
+            with self.subTest(path=path):
+                self.assertIsNone(PROTOTYPE_PATH.fullmatch(path))
+                with self.assertRaisesRegex(ProfileScopeError, "Unrelated paths"):
+                    verify_changes({path})
+        with self.assertRaisesRegex(ProfileScopeError, "review-only prototype"):
+            verify_changes(admitted | {"README.md"}, "# About", "# About")
+        with self.assertRaisesRegex(ProfileScopeError, "review-only prototype"):
+            verify_changes(admitted | {"assets/profile-releases/v12/assets/stitch-descent.gif"})
+        with self.assertRaisesRegex(ProfileScopeError, "separately from artwork"):
+            verify_changes(admitted | {"scripts/verify_profile_scope.py"})
 
     def test_quality_floor_is_immutable_and_evaluator_changes_are_separate(self):
         baseline = {"quality_floor": {"criterion": {"minimum": 10}}}

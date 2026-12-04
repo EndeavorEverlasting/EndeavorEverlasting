@@ -38,6 +38,12 @@ PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
 MEDIA_FILENAME = r"(?:hero\.(?:svg|png)|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"
 ARCHIVE_PATH = re.compile(rf"assets/profile-releases/{RELEASE_ID}/(?:README\.md|assets/{MEDIA_FILENAME})")
+# Review-only studies under a single prototype root. These are never production
+# media paths and do not authorize README promotion or archive mutation.
+PROTOTYPE_STUDY = r"[a-z0-9][a-z0-9-]{0,63}"
+PROTOTYPE_SEGMENT = r"[A-Za-z0-9][A-Za-z0-9._-]{0,63}"
+PROTOTYPE_FILE = rf"(?:{PROTOTYPE_SEGMENT}/)*{PROTOTYPE_SEGMENT}\.(?:gif|png|json|html|py|md)"
+PROTOTYPE_PATH = re.compile(rf"assets/profile-prototypes/{PROTOTYPE_STUDY}/{PROTOTYPE_FILE}")
 MEDIA_PREFIX = rf"assets/(?:profile-releases/{RELEASE_ID}/assets/)?"
 REPOSITORIES_URL = "https://github.com/EndeavorEverlasting?tab=repositories"
 NEXUS_ALT = ("Explore the projects. Build with me. Browse the public repositories, "
@@ -129,15 +135,18 @@ def is_exact_brand_migration(prior_readme, candidate_readme):
 def verify_changes(paths, prior_readme=None, candidate_readme=None):
     paths = set(paths)
     archive_files = {path for path in paths if ARCHIVE_PATH.fullmatch(path)}
+    prototype_files = {path for path in paths if PROTOTYPE_PATH.fullmatch(path)}
     artwork = (paths & PROFILE_ART) | archive_files
-    if unknown := sorted(paths - PROFILE_FILES - archive_files):
+    if unknown := sorted(paths - PROFILE_FILES - archive_files - prototype_files):
         raise ProfileScopeError("Unrelated paths in this profile change: " + ", ".join(unknown))
     release_paths = {path for path in paths if path.startswith("assets/")
                      and re.fullmatch(MEDIA_PREFIX + MEDIA_FILENAME, path)}
-    if paths & QUALITY_EVALUATORS and (archive_files or release_paths
+    if paths & QUALITY_EVALUATORS and (archive_files or release_paths or prototype_files
                                       or paths & {"README.md", "assets/profile-releases.json",
                                                   "scripts/render_profile_motion.py"}):
         raise ProfileScopeError("Land quality evaluator changes separately from artwork and README changes.")
+    if prototype_files and (archive_files or release_paths or paths & {"README.md", "assets/profile-releases.json"}):
+        raise ProfileScopeError("Keep review-only prototype assets separate from README, release, and archive changes.")
     if artwork and "AGENTS.md" in paths:
         raise ProfileScopeError("Put agent governance and artwork in separate changes.")
     if artwork and paths & BRAND_GOVERNANCE:
