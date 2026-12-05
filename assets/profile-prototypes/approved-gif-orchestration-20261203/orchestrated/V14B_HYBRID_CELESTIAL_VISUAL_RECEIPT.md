@@ -17,7 +17,7 @@ Preserve:
 
 ## New local prototype artifacts (created and inspected, **not in this Git branch**)
 
-User-deliverable package in this chat: `celestial_gifs_v14_review.zip`, SHA-256 `c6fde2edb3b47c3a71c796f56ddfe1a4a320f277b215f5f42a8063f16ca024a9`. It includes the real nine-frame image-generated celestial source `celestial-source.gif` (SHA-256 `9c3c28ccd3931a2802e378033060b46bb1eb2b6b139f3f3d9b16e121f32cb38e`), `render.py`, six real GIFs, six animated WebPs, six PNG reduced-motion posters, `preview.html` and `visual-certification.json`.
+User-deliverable package in this chat: `celestial_gifs_v14_review.zip`, SHA-256 `75c807713e5442a72cab0c77978de6309452605ec6e36d64524a77e74d025ce7`. It includes the real nine-frame image-generated celestial source `celestial-source.gif` (SHA-256 `9c3c28ccd3931a2802e378033060b46bb1eb2b6b139f3f3d9b16e121f32cb38e`), `render.py`, six real GIFs, six animated WebPs, six PNG reduced-motion posters, `preview.html` and `visual-certification.json`.
 
 These binary files are deliberately **not yet in GitHub**. A local AGY/Cursor/OpenCode agent must obtain the exact operator-delivered ZIP, compare file checksums, inspect its visual preview, and only then add approved assets to the next release. Do not fabricate GitHub asset persistence or claim that a source stored in a chat is available to a separate harness. If ZIP is not locally present, mark `SOURCE_PACKAGE_MISSING`, not `TESTED`.
 
@@ -27,11 +27,11 @@ All six outputs derive from one 403×425 image-generated nine-frame animated ver
 
 | Panel | Light GIF | Dark GIF | Light animated WebP | Dark animated WebP |
 |---|---:|---:|---:|---:|
-| stitch-descent | 1,222,699 B | 997,667 B | 334,816 B | 563,170 B |
-| stitch-resume | 1,062,266 B | 868,244 B | 262,732 B | 449,434 B |
-| stitch-pulse | 1,307,538 B | 1,001,377 B | 378,780 B | 634,304 B |
+| stitch-descent | 1,201,527 B | 902,352 B | 335,222 B | 564,408 B |
+| stitch-resume | 948,787 B | 771,527 B | 262,696 B | 447,862 B |
+| stitch-pulse | 1,241,805 B | 948,764 B | 378,790 B | 635,632 B |
 
-All six were decoded after GIF encoding: 45/45 distinct frames, uniform 40-ms durations, adjacent mean absolute pixel differences strictly >0. Those facts establish **technical motion**, not artistic smoothness on the user's actual display. Manual playback and source-to-banner comparison remain required.
+All six were decoded after GIF encoding: 45/45 distinct frames, uniform 40-ms durations, adjacent mean absolute pixel differences strictly >0, and **exact decoded RGB equality at both inter-panel seams across all 45 phases**. Those facts establish **technical motion**, not artistic smoothness on the user's actual display. Manual playback and source-to-banner comparison remain required.
 
 **Budget HOLD:** All six GIFs exceed the prior V13 250,000-byte-per-GIF cap. The lower-bitrate animated WebP candidates are smaller but still require explicit GitHub support verification, fallback selection, and an authorized budget/format policy decision. Do not silently change performance thresholds, reduce to a repeated-frame slideshow, or merge a budget failure.
 
@@ -44,3 +44,7 @@ All six were decoded after GIF encoding: 45/45 distinct frames, uniform 40-ms du
 5. Commit only in-scope proven improvements to PR #50, keeping it draft until real visual approval. Report `CHANGED | PROVED | NEXT` separately for render, checked GIF, browser, operator approval, release and live observation. No claim of GitHub publication based on a local preview.
 
 **Minimum design acceptance:** The GIFs feel visually cut from the same universe as the portrait-free light and dark heroes, rather than three independently art-directed inserts. Only the avatar at left represents the person. The galaxy spirals through the opening, the cyan/amber signal passes through the middle, and the branching stellar network converges at the close.
+
+## December 4 review refinement — geometrically exact inter-panel joins
+
+After the initial scene prototype, the exporter was updated to resample the **whole celestial field** before dividing it into three panels, assign a common seam row at each cut, and quantize all three pieces through one per-theme shared palette. A separate decoder script `verify.py` re-reads every rendered GIF, checks all actual 45-frame durations and SHA-256 values, finds no held/duplicate frames, measures seamless loop closure, confirms light/dark luminance difference (123.7 mean RGB points in the first scene), and compares the complete RGB seam rows for both joins on every frame. **Result: 0 decoded RGB difference** in both themes, both joins, all 45 phases. The 250k size gate still explicitly **HOLD**; none of this supersedes subjective played-motion review, budget resolution, or real GitHub publication.
