@@ -50,6 +50,7 @@ V13_RELEASE = "v13"
 V13_AGGREGATE_BYTES = 500_000
 V13_FRAME_COUNT = 21
 V13_FRAME_MS = 130
+V13_ASPECT = {OPENING: 0.32, CONTINUATION: 0.30, PULSE: 0.27}
 LOOP_APPLICATIONS = (b"NETSCAPE2.0", b"ANIMEXTS1.0")
 ARTWORK_REVIEW = "assets/profile-artwork-review.json"
 RENDERER = "scripts/render_profile_motion.py"
@@ -408,6 +409,7 @@ def check_artwork(asset_bytes, *, nexus=False, report=True, release=None):
             f"The three GIFs together exceed the {aggregate} byte budget.")
     for path, minimum_aspect in MOTION.items():
         animation = asset_bytes[path]
+        minimum_aspect = V13_ASPECT[path] if version >= 13 else minimum_aspect
         if version >= 13:
             with Image.open(BytesIO(animation)) as probe:
                 observed = (probe.n_frames, probe.info.get("duration"))
