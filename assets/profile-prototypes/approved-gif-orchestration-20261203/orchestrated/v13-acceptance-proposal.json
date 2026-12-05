@@ -1,0 +1,75 @@
+{
+  "schema_version": 1,
+  "title": "V13 holistic aesthetic continuation — versioned acceptance proposal",
+  "status": "PROPOSAL — not active; requires release-policy approval before evaluator or catalog changes",
+  "slot_mapping": "Mapping A: convergence-spine -> nebula-relay -> orbit-nexus",
+  "preserved": {
+    "v11_quality_floor": {
+      "location": "assets/profile-artwork-review.json#quality_floor",
+      "release": "v11",
+      "modified": false,
+      "applies_to": ["v01", "v02", "v03", "v04", "v05", "v06", "v07", "v08", "v09", "v10", "v11", "v12"]
+    },
+    "v12_archive_bytes": {"modified": false},
+    "public_headline": "Making the handoff count.",
+    "banner_slogan_repeated_in_prose": false
+  },
+  "universal_requirements": {
+    "approved_source_sha256": {
+      "convergence-spine": "df7c30d48cc2beb9884285326bf5f4ba4070dbfb73ae01c317c258df3d1649bb",
+      "nebula-relay": "6901bc6b66882f26cdcf8f5c4e43860c33be64902b29badcedfd212edd407f0d",
+      "orbit-nexus": "fa44ce2f58127a93c0d9260666aa5725fe8f9c383d6b449404e7d235c8c6f761"
+    },
+    "v12_banner_sha256": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+    "gif_frame_count": 21,
+    "gif_frame_ms": 130,
+    "gif_loop": "NETSCAPE2.0, infinite",
+    "gif_bytes_per_file_max": 250000,
+    "png_fallback": "first decoded GIF frame at identical dimensions, referenced by picture source media=(prefers-reduced-motion: reduce)",
+    "seam_max_rgb_difference": 0,
+    "loop_seam_max_rgb_difference": 0,
+    "closing_cta": "Explore the projects. Build with me.",
+    "repository_invitation_link": "https://github.com/EndeavorEverlasting?tab=repositories"
+  },
+  "v11_specific_measurements_superseded_for_v13": [
+    "aggregate three-GIF budget of 250000 bytes (V11 dense 640px fields); V13 uses a per-file 250000-byte ceiling",
+    "V11 filament, dark-void, core and blue/ember density baselines from the denser V11 field",
+    "V11 footer glint geometry and two-line Nexus type placement",
+    "V11 34-frame/80ms footer cadence is retained as an available variant but V13 standardizes 21 frames at 130ms"
+  ],
+  "v13_aesthetic_measurements": {
+    "opening.first_frame.dark_void_fraction": {"baseline": 0.7724, "tolerance": 0.06, "direction": "within"},
+    "continuation.first_frame.dark_void_fraction": {"baseline": 0.7992, "tolerance": 0.06, "direction": "within"},
+    "opening.first_frame.filament_fraction": {"baseline": 0.2061, "tolerance": 0.03, "direction": "minimum"},
+    "continuation.first_frame.filament_fraction": {"baseline": 0.1778, "tolerance": 0.03, "direction": "minimum"},
+    "opening.first_frame.blue_fraction": {"baseline": 0.0781, "tolerance": 0.02, "direction": "minimum"},
+    "continuation.first_frame.blue_fraction": {"baseline": 0.0759, "tolerance": 0.02, "direction": "minimum"},
+    "opening.first_frame.ember_fraction": {"baseline": 0.0655, "tolerance": 0.02, "direction": "minimum"},
+    "continuation.first_frame.ember_fraction": {"baseline": 0.0691, "tolerance": 0.02, "direction": "minimum"},
+    "opening.height_at_phone_px": {"baseline": 84, "tolerance": 0, "direction": "minimum"},
+    "continuation.height_at_phone_px": {"baseline": 113, "tolerance": 0, "direction": "minimum"},
+    "orbit.height_at_phone_px": {"baseline": 84, "tolerance": 0, "direction": "minimum"},
+    "opening.frame_delta_median": {"baseline": 9.5, "tolerance": 2, "direction": "minimum"},
+    "continuation.frame_delta_median": {"baseline": 7.5, "tolerance": 2, "direction": "minimum"},
+    "orbit.frame_delta_median": {"baseline": 7.0, "tolerance": 2, "direction": "minimum"},
+    "closing_cta_bright_fraction": {"baseline": 0.126, "tolerance": 0.02, "direction": "minimum"},
+    "handoff.edge_light_profile_distance": {"baseline": 0.9296, "tolerance": 0.1, "direction": "maximum"}
+  },
+  "candidate_evidence": {
+    "palette_colors": 48,
+    "palette_method": "PIL MAXCOVERAGE, shared three-scene palette, no dithering",
+    "frame_design": "six approved source phases held across 21 frames with a two-frame smooth crossfade from the last phase back to the first; one dark marker pixel inside the already-adapted edge band keeps held frames distinct",
+    "cta": "baked into the closing GIF and its PNG with DejaVu Sans Bold 26px on two lines",
+    "gifs": {
+      "convergence-spine": {"bytes": 142425, "sha256": "7378cc4989d9b9f3b0e28f321748b5ac9139dc6428eacbfa737d806c53ceaefe", "png_sha256": "5a651ca70c8d82fcbcd733f904c183bde4c9f378807ad2a17be6893159fba019"},
+      "nebula-relay": {"bytes": 167100, "sha256": "efb50b53f871c6885c094036bce65f75138e893b50fc1f2f59edd4b7ca3714ad", "png_sha256": "25cc0663363bfdd80271a6839c11bb557fa08d53b9c3ca26dde7d240601656f7"},
+      "orbit-nexus": {"bytes": 138882, "sha256": "a47eeb0bc6ac6ca55bf0f4551a7a8ef32622515cfec96e23b330b29fb0e110c3", "png_sha256": "dd1f5d8c74fd53684fd2a51a1a1f72787155cad57088491fd0e1a336a1bac5a7"}
+    },
+    "aggregate_gif_bytes": 448407,
+    "seams": {"convergence-spine->nebula-relay": 0, "nebula-relay->orbit-nexus": 0},
+    "loop_seam_ratios": {"opening": 0.0, "continuation": 0.0, "closing": 0.0},
+    "v11_metrics_failing": 34,
+    "v11_metrics_total": 50
+  },
+  "implementation_note": "Keep assets/profile-artwork-review.json#quality_floor byte-identical. Add a separate versioned block keyed to v13 and select it by active release id in the evaluator; land that evaluator change in its own commit, never bundled with artwork or README changes."
+}
