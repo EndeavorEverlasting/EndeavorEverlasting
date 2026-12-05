@@ -277,10 +277,10 @@ def capture(root, name, title):
     checked_images(markup)
     nexus = bool(NEXUS_MEDIA.search(markup))
     artwork = {path: read_blob(root, path) for path in working_assets(root)}
-    check_artwork(artwork, nexus=nexus)
-    measurements = check_motion_pixels(artwork, nexus=nexus)
-    require(nexus, "New profile artwork must preserve the V11 Nexus layout.")
-    evaluation = check_quality_floor(root, artwork, measurements, capturing=True)
+    check_artwork(artwork, nexus=nexus, release=name)
+    measurements = check_motion_pixels(artwork, nexus=nexus, release=name)
+    require(nexus, "New profile artwork must preserve the linked Nexus invitation.")
+    evaluation = check_quality_floor(root, artwork, measurements, capturing=True, release=name)
     check_review(json.loads(read_blob(root, ARTWORK_REVIEW)),
                  {**artwork, RENDERER: read_blob(root, RENDERER)})
     require(not git(root, "status", "--porcelain", "--", CATALOG), "Commit pending catalog edits before capturing.")

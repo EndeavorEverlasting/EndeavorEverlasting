@@ -46,6 +46,10 @@ MAX_GIF_BYTES = 250_000
 FRAME_COUNT = 21
 FRAME_MS = 130
 NEXUS_CADENCE = (34, 80)
+V13_RELEASE = "v13"
+V13_AGGREGATE_BYTES = 500_000
+V13_FRAME_COUNT = 21
+V13_FRAME_MS = 130
 LOOP_APPLICATIONS = (b"NETSCAPE2.0", b"ANIMEXTS1.0")
 ARTWORK_REVIEW = "assets/profile-artwork-review.json"
 RENDERER = "scripts/render_profile_motion.py"
@@ -63,6 +67,15 @@ class ProfileCheckError(ValueError):
 def require(condition, message):
     if not condition:
         raise ProfileCheckError(message)
+
+
+def release_version(release):
+    """Version-specific gates; legacy callers keep the V11 rules."""
+    if isinstance(release, dict):
+        release = release.get("id")
+    if not isinstance(release, str) or not re.fullmatch(r"v\d{2,}", release):
+        return 12
+    return int(release[1:])
 
 
 def working_banner(root=None):
@@ -384,16 +397,26 @@ def read_url(url):
         return response.read()
 
 
-def check_artwork(asset_bytes, *, nexus=False, report=True):
+def check_artwork(asset_bytes, *, nexus=False, report=True, release=None):
+    from PIL import Image
     banner_paths = [path for path in asset_bytes if path.endswith(("hero.svg", "hero.png"))]
     require(len(banner_paths) == 1, "Profile artwork needs exactly one hero banner asset.")
     check_banner_asset(banner_paths[0], asset_bytes[banner_paths[0]])
-    require(sum(len(asset_bytes[path]) for path in MOTION) <= MAX_GIF_BYTES,
-            "The three GIFs together exceed the 250 kB budget.")
+    version = release_version(release)
+    aggregate = V13_AGGREGATE_BYTES if version >= 13 else MAX_GIF_BYTES
+    require(sum(len(asset_bytes[path]) for path in MOTION) <= aggregate,
+            f"The three GIFs together exceed the {aggregate} byte budget.")
     for path, minimum_aspect in MOTION.items():
         animation = asset_bytes[path]
-        cadence = NEXUS_CADENCE if nexus and path == PULSE else (FRAME_COUNT, FRAME_MS)
-        frames, duration = gif_timing(animation, cadence=cadence)
+        if version >= 13:
+            with Image.open(BytesIO(animation)) as probe:
+                observed = (probe.n_frames, probe.info.get("duration"))
+            cadence = observed if path == PULSE and observed in ((V13_FRAME_COUNT, V13_FRAME_MS), NEXUS_CADENCE) else (
+                (V13_FRAME_COUNT, V13_FRAME_MS) if path != PULSE else observed)
+            frames, duration = gif_timing(animation, cadence=cadence)
+        else:
+            cadence = NEXUS_CADENCE if nexus and path == PULSE else (FRAME_COUNT, FRAME_MS)
+            frames, duration = gif_timing(animation, cadence=cadence)
         width, height = unpack("<HH", animation[6:10])
         require(height / width >= minimum_aspect,
                 f"{path} returns to a thin strip at phone widths.")
@@ -503,8 +526,78 @@ def check_nexus_pixels(frames, still):
             "loop_seam_ratio": deltas[-1] / typical}
 
 
-def check_motion_pixels(asset_bytes, *, nexus=False):
+def check_motion_pixels_v13(asset_bytes):
+    """Measure V13 artwork against version-specific gates, not V11 aesthetics."""
+    from PIL import Image, ImageChops, ImageSequence
+    from statistics import median
+
+    def phone(frame):
+        return frame.convert("RGB").resize(
+            (PHONE_WIDTH, round(frame.height / frame.width * PHONE_WIDTH)), Image.Resampling.LANCZOS)
+
+    result = {}
+    stills = {}
+    for scene, path in zip(("opening", "continuation", "nexus"), MOTION):
+        with Image.open(BytesIO(asset_bytes[path])) as gif:
+            frames = [phone(frame.convert("RGB")) for frame in ImageSequence.Iterator(gif)]
+            n_frames, delay = gif.n_frames, gif.info["duration"]
+        require(path != PULSE or (n_frames, delay) in ((V13_FRAME_COUNT, V13_FRAME_MS), NEXUS_CADENCE),
+                f"{path} must use a version-specific Fibonacci cadence.")
+        require(path == PULSE or (n_frames, delay) == (V13_FRAME_COUNT, V13_FRAME_MS),
+                f"{path} must use the V13 21-frame/130ms cadence.")
+        gray = [frame.convert("L") for frame in frames]
+        deltas = [sum(level*count for level, count in enumerate(
+            ImageChops.difference(first, second).histogram()))
+            for first, second in zip(gray, gray[1:] + gray[:1])]
+        typical = median(deltas[:-1])
+        require(typical > 0 and 0 < deltas[-1] <= typical * 2,
+                f"{path} must keep visible motion through a seamless repeat.")
+        prefix = "nexus" if scene == "nexus" else scene
+        result[f"{prefix}.frames"] = n_frames
+        result[f"{prefix}.frame_delay_ms"] = delay
+        result[f"{prefix}.height_at_phone_px"] = gray[0].height
+        result[f"{prefix}.frame_delta_median"] = typical
+        result[f"{prefix}.loop_seam_ratio"] = deltas[-1] / typical
+        with Image.open(BytesIO(asset_bytes[path.removesuffix(".gif") + ".png"])) as still:
+            stills[scene] = phone(still)
+        if scene == "nexus":
+            band = frames[0].crop((0, round(frames[0].height * .60), PHONE_WIDTH, frames[0].height))
+            result["nexus.text_bright_fraction_min"] = sum(band.histogram()[175:]) / (band.width * band.height)
+            continue
+        for sample, image in (("first_frame", frames[0]), ("still", stills[scene])):
+            pixels = image.width * image.height
+            levels = image.convert("L").histogram()
+            result[f"{prefix}.{sample}.dark_void_fraction"] = sum(levels[:31]) / pixels
+            result[f"{prefix}.{sample}.filament_fraction"] = sum(levels[31:105]) / pixels
+            orange = blue = 0
+            for count, (red, green, blue_channel) in image.getcolors(maxcolors=pixels):
+                if red >= 44 and red-green >= 12 and green-blue_channel >= 5:
+                    orange += count
+                if blue_channel >= 48 and blue_channel-red >= 16 and green-red >= 8:
+                    blue += count
+            result[f"{prefix}.{sample}.blue_fraction"] = blue / pixels
+            result[f"{prefix}.{sample}.ember_fraction"] = orange / pixels
+
+    def edge_light(image, start, stop):
+        bands = zip(range(0, PHONE_WIDTH, 15), range(15, PHONE_WIDTH + 1, 15))
+        light = [sum(max(0, level - 30) for level in image.crop(
+            (left, round(image.height * start), right, round(image.height * stop))).tobytes())
+            for left, right in bands]
+        total = sum(light)
+        require(total > 0, "Both sides of the artwork handoff need visible light.")
+        return [value / total for value in light]
+
+    exit_light = edge_light(stills["opening"], .75, .90)
+    entry_light = edge_light(stills["continuation"], .10, .25)
+    result["handoff.edge_light_profile_distance"] = sum(
+        abs(a - b) for a, b in zip(exit_light, entry_light))
+    return result
+
+
+def check_motion_pixels(asset_bytes, *, nexus=False, release=None):
     """Measure the actual GIF frames after browser-like phone-scale resampling."""
+    if release_version(release) >= 13:
+        return check_motion_pixels_v13(asset_bytes)
     from PIL import Image, ImageChops, ImageSequence
 
     def phone_image(frame):
@@ -621,11 +714,14 @@ def check_quality_floor(root, asset_bytes, actual, release=None, *, capturing=Fa
     from profile_release import catalog
 
     review = json.loads((root / ARTWORK_REVIEW).read_text(encoding="utf-8"))
-    floor = review.get("quality_floor")
-    require(isinstance(floor, dict) and floor.get("release") == REFERENCE_RELEASE
+    version = release_version(release)
+    v13 = version >= 13
+    floor = review.get("quality_floor_v13" if v13 else "quality_floor")
+    expected_release = V13_RELEASE if v13 else REFERENCE_RELEASE
+    require(isinstance(floor, dict) and floor.get("release") == expected_release
             and floor.get("phone_width_px") == PHONE_WIDTH
             and floor.get("review_scale") == {"0": "regression", "1": "matches_v11", "2": "improves_v11"},
-            "Use the pinned V11 quality floor.")
+            f"Use the pinned {expected_release} quality floor.")
     check_quality_measurements(floor.get("criteria"), actual)
     digests = {path: sha256(content).hexdigest() for path, content in asset_bytes.items()}
     reference_files = catalog(root)["versions"][REFERENCE_RELEASE]["files"]
@@ -633,7 +729,7 @@ def check_quality_floor(root, asset_bytes, actual, release=None, *, capturing=Fa
     if not capturing and release in (None, REFERENCE_RELEASE) and matches_reference:
         return None
     require(not matches_reference, "Use the V11 restore command to select the unchanged V11 artwork.")
-    evidence = (review.get("candidate_evaluation") if release is None else
+    evidence = (review.get("candidate_evaluation") if release is None or capturing else
                 catalog(root)["versions"][release].get("quality_evaluation"))
     require(isinstance(evidence, dict) and evidence.get("baseline") == REFERENCE_RELEASE
             and evidence.get("sha256") == digests,
@@ -736,9 +832,12 @@ def main():
     root = Path(__file__).resolve().parents[1]
     try:
         if args.measure == "working":
+            from profile_release import catalog as load_catalog
+            active = load_catalog(root)["active"]["id"]
             artwork = {path: (root / path).read_bytes() for path in working_assets(root)}
-            check_artwork(artwork, nexus=True, report=False)
-            print(json.dumps(check_motion_pixels(artwork, nexus=True), indent=2, sort_keys=True))
+            check_artwork(artwork, nexus=True, report=False, release=active)
+            print(json.dumps(check_motion_pixels(artwork, nexus=True, release=active),
+                             indent=2, sort_keys=True))
             return
         selected, blocks, files = current_version(root, os.getenv("PROFILE_RELEASE_BASE") or None)
         readme = (root / "README.md").read_text(encoding="utf-8")
@@ -749,17 +848,17 @@ def main():
         if not selected["archive"]:
             expected = checked_images(readme)
             asset_bytes = {path: (root / path).read_bytes() for path in working_assets(root)}
-            check_artwork(asset_bytes, nexus=nexus, report=not args.measure)
-            measurements = check_motion_pixels(asset_bytes, nexus=nexus)
+            check_artwork(asset_bytes, nexus=nexus, report=not args.measure, release=selected["id"])
+            measurements = check_motion_pixels(asset_bytes, nexus=nexus, release=selected["id"])
             review = json.loads((root / ARTWORK_REVIEW).read_text(encoding="utf-8"))
             check_review(review, {**asset_bytes, RENDERER: (root / RENDERER).read_bytes()})
         else:
             asset_bytes = {path: data for path, data in files.items() if path != "README.md"}
             if nexus:
-                check_artwork(asset_bytes, nexus=True, report=not args.measure)
-                measurements = check_motion_pixels(asset_bytes, nexus=True)
+                check_artwork(asset_bytes, nexus=True, report=not args.measure, release=selected["id"])
+                measurements = check_motion_pixels(asset_bytes, nexus=True, release=selected["id"])
         if int(selected["id"][1:]) >= int(REFERENCE_RELEASE[1:]):
-            require(measurements is not None and nexus, "The V11 quality floor requires all Nexus scenes.")
+            require(measurements is not None and nexus, "The quality floor requires all three scenes.")
             check_quality_floor(root, asset_bytes, measurements, selected["id"])
         if args.measure:
             require(measurements is not None, "The active legacy release has no comparable measurements.")

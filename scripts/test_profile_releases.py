@@ -14,7 +14,7 @@ from profile_release import git, read_archive, archive_layout, next_release_id, 
 from verify_profile_scope import FOOTER_INVITATION, NEXUS_MEDIA, REPOSITORIES_URL, readme_copy
 from verify_profile_visuals import ARTWORK_CRITERIA, ARTWORK_REVIEW, ASSETS, BANNER, PROFILE
 from verify_profile_visuals import ProfileCheckError, verify_archived_public, headline_in
-from verify_profile_visuals import working_assets, working_banner
+from verify_profile_visuals import working_assets, working_banner, check_motion_pixels_v13
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,6 +54,13 @@ class ProfileReleaseTests(unittest.TestCase):
     def command(self, *args):
         return subprocess.run([sys.executable, "scripts/profile_release.py", *args],
                               cwd=self.root, capture_output=True, text=True)
+
+    def test_repository_pins_lf_checkout_for_raw_byte_hashes(self):
+        attributes = (ROOT / ".gitattributes").read_text(encoding="utf-8")
+        self.assertIn("* text=auto eol=lf", attributes)
+        for pattern in ("*.gif", "*.png", "*.zip"):
+            self.assertIn(f"{pattern} binary", attributes)
+        self.assertEqual((ROOT / "README.md").read_bytes().count(b"\r\n"), 0)
 
     def test_full_verification_rejects_dirty_inputs_and_uses_the_base_guard(self):
         base = git(self.root, "rev-parse", "HEAD").decode().strip()
@@ -188,6 +195,19 @@ class ProfileReleaseTests(unittest.TestCase):
             for name in ARTWORK_CRITERIA
         }}
         review["candidate_evaluation"] = evidence
+        measured = check_motion_pixels_v13({path: (self.root / path).read_bytes()
+                                            for path in working_assets(self.root)})
+        measurements = {
+            key: {"v11": value, "unit": "fixture", "direction": "within", "tolerance": 10**6}
+            for key, value in measured.items()
+        }
+        review["quality_floor_v13"] = {
+            "release": "v13", "phone_width_px": 255,
+            "review_scale": {"0": "regression", "1": "matches_v11", "2": "improves_v11"},
+            "criteria": {name: {"matches": "fixture", "improves": "fixture",
+                                "measurements": measurements if name == ARTWORK_CRITERIA[0] else {}}
+                         for name in ARTWORK_CRITERIA},
+        }
         review_path.write_bytes(encode(review))
         base = self.commit("Select the reviewed working art for capture")
         result = self.command("capture", next_version, "--title", "Future profile expression")
@@ -218,7 +238,7 @@ class ProfileReleaseTests(unittest.TestCase):
         git(self.root, "update-ref", "refs/remotes/origin/main", base)
         git(self.root, "symbolic-ref", "refs/remotes/origin/HEAD", "refs/remotes/origin/main")
         readme = self.root / "README.md"
-        readme.write_text(readme.read_text().replace("New editorial sentence.", "New editorial revision."))
+        readme.write_text(readme.read_text().replace("New editorial sentence.", "New editorial revision."), newline="\n")
         copy = self.commit("Edit only the invitation context")
         report = json.loads(self.command("status", "--compare", "v02", "--json").stdout)
         self.assertEqual(report["artwork"]["registered_commit"], base)
@@ -248,7 +268,7 @@ class ProfileReleaseTests(unittest.TestCase):
         self.assertTrue(restored["history"][-1]["artwork_selection_changed"])
         self.assertEqual(restored["editorial"]["last_commit"], copy)
 
-        readme.write_text(readme.read_text().replace("I care about what happens", "How I think about what happens"))
+        readme.write_text(readme.read_text().replace("I care about what happens", "How I think about what happens"), newline="\n")
         blocked = json.loads(self.command("status", "--compare", version, "--json").stdout)
         self.assertIn("Restore needs exactly one section", blocked["comparison"]["restore_blocker"])
 

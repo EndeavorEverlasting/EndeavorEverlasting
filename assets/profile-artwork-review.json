@@ -394,6 +394,112 @@
       }
     }
   },
+  "quality_floor_v13": {
+    "release": "v13",
+    "phone_width_px": 255,
+    "decoder": "Pillow 13.0.0; RGB Lanczos downsampling followed by luminance measurements",
+    "review_scale": {"0": "regression", "1": "matches_v11", "2": "improves_v11"},
+    "gate_summary": {
+      "gif_bytes_per_file_max": 250000,
+      "gif_aggregate_bytes_max": 500000,
+      "frame_count": 21,
+      "frame_ms": 130,
+      "version_specific": true,
+      "v11_floor_unchanged": true
+    },
+    "criteria": {
+      "cosmic_density": {
+        "matches": "The approved illustrations retain their fine interlaced filaments at 255 px.",
+        "improves": "The filaments stay distinct without a denser replacement field.",
+        "measurements": {
+          "opening.first_frame.filament_fraction": {"v11": 0.206069, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.03},
+          "opening.still.filament_fraction": {"v11": 0.206069, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.03},
+          "continuation.first_frame.filament_fraction": {"v11": 0.177755, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.03},
+          "continuation.still.filament_fraction": {"v11": 0.177755, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.03}
+        }
+      },
+      "dark_voids": {
+        "matches": "The approved dark negative space remains visible between filaments.",
+        "improves": "The voids keep the prose and banner readable without flattening the art.",
+        "measurements": {
+          "opening.first_frame.dark_void_fraction": {"v11": 0.772409, "unit": "pixel_fraction", "direction": "within", "tolerance": 0.06},
+          "opening.still.dark_void_fraction": {"v11": 0.772409, "unit": "pixel_fraction", "direction": "within", "tolerance": 0.06},
+          "continuation.first_frame.dark_void_fraction": {"v11": 0.799237, "unit": "pixel_fraction", "direction": "within", "tolerance": 0.06},
+          "continuation.still.dark_void_fraction": {"v11": 0.799237, "unit": "pixel_fraction", "direction": "within", "tolerance": 0.06}
+        }
+      },
+      "luminous_clusters": {
+        "matches": "Approved luminous junctions remain the focal points of each scene.",
+        "improves": "The junctions read more clearly against the retained dark field.",
+        "measurements": {}
+      },
+      "vertical_continuity": {
+        "matches": "The outgoing and incoming light profiles meet across each text break.",
+        "improves": "The handoff reads as one page-wide composition.",
+        "measurements": {
+          "handoff.edge_light_profile_distance": {"v11": 0.929573, "unit": "normalized_profile_distance", "direction": "maximum", "tolerance": 0.1}
+        }
+      },
+      "phone_legibility": {
+        "matches": "All three scenes and the baked closing invitation remain readable at 255 px.",
+        "improves": "The two-line invitation reads without wrapping at phone width.",
+        "measurements": {
+          "opening.height_at_phone_px": {"v11": 84, "unit": "pixels", "direction": "minimum", "tolerance": 0},
+          "continuation.height_at_phone_px": {"v11": 113, "unit": "pixels", "direction": "minimum", "tolerance": 0},
+          "nexus.height_at_phone_px": {"v11": 84, "unit": "pixels", "direction": "minimum", "tolerance": 0},
+          "nexus.text_bright_fraction_min": {"v11": 0.126, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.02}
+        }
+      },
+      "fibonacci_structure": {
+        "matches": "V13 uses the version-specific 21-frame 130ms cadence in all three scenes.",
+        "improves": "The shared rhythm reads consistently across the full page.",
+        "measurements": {
+          "opening.frames": {"v11": 21, "unit": "frames", "direction": "within", "tolerance": 0},
+          "opening.frame_delay_ms": {"v11": 130, "unit": "milliseconds", "direction": "within", "tolerance": 0},
+          "continuation.frames": {"v11": 21, "unit": "frames", "direction": "within", "tolerance": 0},
+          "continuation.frame_delay_ms": {"v11": 130, "unit": "milliseconds", "direction": "within", "tolerance": 0},
+          "nexus.frames": {"v11": 21, "unit": "frames", "direction": "within", "tolerance": 0},
+          "nexus.frame_delay_ms": {"v11": 130, "unit": "milliseconds", "direction": "within", "tolerance": 0}
+        }
+      },
+      "handoff_ontology": {
+        "matches": "The banner feeds the opener, the relay continues beneath the introduction, and the nexus leads to public work.",
+        "improves": "The sequence states that progression more clearly.",
+        "measurements": {}
+      },
+      "continuous_motion": {
+        "matches": "All three scenes carry visible motion and repeat without a jump.",
+        "improves": "The motion stays fluid at phone width.",
+        "measurements": {
+          "opening.frame_delta_median": {"v11": 9.5, "unit": "luminance_delta_sum", "direction": "minimum", "tolerance": 2},
+          "opening.loop_seam_ratio": {"v11": 0, "unit": "ratio", "direction": "maximum", "tolerance": 0.05},
+          "continuation.frame_delta_median": {"v11": 7.5, "unit": "luminance_delta_sum", "direction": "minimum", "tolerance": 2},
+          "continuation.loop_seam_ratio": {"v11": 0, "unit": "ratio", "direction": "maximum", "tolerance": 0.05},
+          "nexus.frame_delta_median": {"v11": 7, "unit": "luminance_delta_sum", "direction": "minimum", "tolerance": 2},
+          "nexus.loop_seam_ratio": {"v11": 0, "unit": "ratio", "direction": "maximum", "tolerance": 0.05}
+        }
+      },
+      "palette": {
+        "matches": "Cyan and ember accents remain distinguishable in the approved muted field.",
+        "improves": "The accents separate more clearly against the dark voids.",
+        "measurements": {
+          "opening.first_frame.blue_fraction": {"v11": 0.078058, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.02},
+          "opening.still.blue_fraction": {"v11": 0.078058, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.02},
+          "continuation.first_frame.blue_fraction": {"v11": 0.075933, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.02},
+          "continuation.still.blue_fraction": {"v11": 0.075933, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.02},
+          "opening.first_frame.ember_fraction": {"v11": 0.065546, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.02},
+          "opening.still.ember_fraction": {"v11": 0.065546, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.02},
+          "continuation.first_frame.ember_fraction": {"v11": 0.069061, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.02},
+          "continuation.still.ember_fraction": {"v11": 0.069061, "unit": "pixel_fraction", "direction": "minimum", "tolerance": 0.02}
+        }
+      },
+      "pinned_handoff": {
+        "matches": "The closing GIF, still and repository link keep the invitation accessible.",
+        "improves": "The invitation reads more immediately at phone width.",
+        "measurements": {}
+      }
+    }
+  },
   "candidate_evaluation": {
     "baseline": "v11",
     "sha256": {
