@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "active": {
-    "id": "v12",
-    "archive": true
+    "id": "v13",
+    "archive": false
   },
   "versions": {
     "v01": {
@@ -203,6 +203,74 @@
           "pinned_handoff": {
             "score": 1,
             "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+          }
+        }
+      }
+    },
+    "v13": {
+      "title": "V13 Cosmic Continuity — Mapping A",
+      "source_commit": null,
+      "files": {
+        "README.md": "01526fa1a93de108bfe344857bed6fed1f0d74a40a319563b269c024e9361588",
+        "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+        "assets/stitch-descent.gif": "7378cc4989d9b9f3b0e28f321748b5ac9139dc6428eacbfa737d806c53ceaefe",
+        "assets/stitch-descent.png": "5a651ca70c8d82fcbcd733f904c183bde4c9f378807ad2a17be6893159fba019",
+        "assets/stitch-pulse.gif": "a47eeb0bc6ac6ca55bf0f4551a7a8ef32622515cfec96e23b330b29fb0e110c3",
+        "assets/stitch-pulse.png": "dd1f5d8c74fd53684fd2a51a1a1f72787155cad57088491fd0e1a336a1bac5a7",
+        "assets/stitch-resume.gif": "efb50b53f871c6885c094036bce65f75138e893b50fc1f2f59edd4b7ca3714ad",
+        "assets/stitch-resume.png": "25cc0663363bfdd80271a6839c11bb557fa08d53b9c3ca26dde7d240601656f7"
+      },
+      "quality_evaluation": {
+        "baseline": "v11",
+        "sha256": {
+          "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+          "assets/stitch-descent.gif": "7378cc4989d9b9f3b0e28f321748b5ac9139dc6428eacbfa737d806c53ceaefe",
+          "assets/stitch-descent.png": "5a651ca70c8d82fcbcd733f904c183bde4c9f378807ad2a17be6893159fba019",
+          "assets/stitch-resume.gif": "efb50b53f871c6885c094036bce65f75138e893b50fc1f2f59edd4b7ca3714ad",
+          "assets/stitch-resume.png": "25cc0663363bfdd80271a6839c11bb557fa08d53b9c3ca26dde7d240601656f7",
+          "assets/stitch-pulse.gif": "a47eeb0bc6ac6ca55bf0f4551a7a8ef32622515cfec96e23b330b29fb0e110c3",
+          "assets/stitch-pulse.png": "dd1f5d8c74fd53684fd2a51a1a1f72787155cad57088491fd0e1a336a1bac5a7"
+        },
+        "criteria": {
+          "cosmic_density": {
+            "score": 1,
+            "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
+          },
+          "dark_voids": {
+            "score": 1,
+            "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
+          },
+          "luminous_clusters": {
+            "score": 1,
+            "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
+          },
+          "vertical_continuity": {
+            "score": 1,
+            "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
+          },
+          "phone_legibility": {
+            "score": 1,
+            "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
+          },
+          "fibonacci_structure": {
+            "score": 1,
+            "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
+          },
+          "handoff_ontology": {
+            "score": 2,
+            "evidence": "The unchanged banner complements the merged nonredundant H1; the Mapping A sequence carries the handoff narrative."
+          },
+          "continuous_motion": {
+            "score": 1,
+            "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
+          },
+          "palette": {
+            "score": 2,
+            "evidence": "Muted approved supporting art complements the vibrant V12 banner while preserving cyan and ember roles."
+          },
+          "pinned_handoff": {
+            "score": 1,
+            "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
           }
         }
       }
