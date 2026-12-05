@@ -258,7 +258,7 @@ def main():
             metrics["png_sha256"] = sha(still)
             manifest["assets"][f"{stem}/{theme}"] = metrics
     (args.output / "v14-review-manifest.json").write_text(
-        json.dumps(manifest, indent=2)+"\\n", encoding="utf-8")
+        json.dumps(manifest, indent=2)+"\n", encoding="utf-8")
     over = [name for name, data in manifest["assets"].items() if data["over_budget"]]
     if over and not args.allow_oversize_review:
         raise ValueError(f"Candidate written; blocked by 250 kB per-GIF budget: {over}")
