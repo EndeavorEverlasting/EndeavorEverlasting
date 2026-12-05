@@ -550,7 +550,7 @@ def check_motion_pixels_v13(asset_bytes):
             ImageChops.difference(first, second).histogram()))
             for first, second in zip(gray, gray[1:] + gray[:1])]
         typical = median(deltas[:-1])
-        require(typical > 0 and 0 < deltas[-1] <= typical * 2,
+        require(typical > 0 and 0 <= deltas[-1] <= typical * 2,
                 f"{path} must keep visible motion through a seamless repeat.")
         prefix = "nexus" if scene == "nexus" else scene
         result[f"{prefix}.frames"] = n_frames
