@@ -34,7 +34,9 @@ class ProfileVisualTests(unittest.TestCase):
         self.nexus = bool(NEXUS_MEDIA.search(latest_readme))
         self.readme = (ROOT / archive_prefix("v09") / "README.md").read_text(encoding="utf-8")
         self.expected = checked_images(self.readme)
+        self.release = latest
         self.assets = {path: (ROOT / path).read_bytes() for path in ASSETS}
+        self.v11_assets = {path: (ROOT / archive_prefix("v11") / path).read_bytes() for path in ASSETS}
         self.urls = {path: f"/{REPO}/raw/main/{path}" for path in ASSETS}
         self.opening = self.picture(OPENING)
         self.continuation = self.picture(CONTINUATION)
@@ -57,8 +59,8 @@ class ProfileVisualTests(unittest.TestCase):
         )
 
     def test_current_checkout(self):
-        check_artwork(self.assets, nexus=self.nexus)
-        check_motion_pixels(self.assets, nexus=self.nexus)
+        check_artwork(self.assets, nexus=self.nexus, release=self.release)
+        check_motion_pixels(self.assets, nexus=self.nexus, release=self.release)
 
     def test_live_readme_complements_the_hero_instead_of_echoing_it(self):
         from verify_profile_scope import PREFERRED_BRAND_HEADLINE, PROFILE_BODY_HEADING
@@ -113,7 +115,7 @@ class ProfileVisualTests(unittest.TestCase):
         path = PULSE.replace(".gif", ".png")
         old_still = (ROOT / archive_prefix("v09") / path).read_bytes()
         with self.assertRaisesRegex(ProfileCheckError, "same Nexus text"):
-            check_motion_pixels({**self.assets, path: old_still}, nexus=True)
+            check_motion_pixels({**self.v11_assets, path: old_still}, nexus=True)
 
     def test_nexus_rejects_subtle_flicker_without_a_visible_halo(self):
         if not self.nexus:
@@ -123,9 +125,9 @@ class ProfileVisualTests(unittest.TestCase):
         def phone(frame):
             return frame.convert("RGB").resize((255, 75), Image.Resampling.LANCZOS).convert("L")
 
-        with Image.open(BytesIO(self.assets[PULSE])) as gif:
+        with Image.open(BytesIO(self.v11_assets[PULSE])) as gif:
             frames = [phone(frame) for frame in ImageSequence.Iterator(gif)]
-        with Image.open(BytesIO(self.assets[PULSE.removesuffix(".gif") + ".png"])) as poster:
+        with Image.open(BytesIO(self.v11_assets[PULSE.removesuffix(".gif") + ".png"])) as poster:
             still = phone(poster)
         floor = frames[0]
         for frame in frames[1:]:
@@ -221,11 +223,11 @@ class ProfileVisualTests(unittest.TestCase):
         gif = self.assets[OPENING]
         thin = gif[:8] + (110).to_bytes(2, "little") + gif[10:]
         with self.assertRaisesRegex(ProfileCheckError, "thin strip"):
-            check_artwork({**self.assets, OPENING: thin})
+            check_artwork({**self.assets, OPENING: thin}, release=self.release)
         opening_still = OPENING.replace(".gif", ".png")
         wrong_still = self.assets[CONTINUATION.replace(".gif", ".png")]
         with self.assertRaisesRegex(ProfileCheckError, "same dimensions"):
-            check_artwork({**self.assets, opening_still: wrong_still})
+            check_artwork({**self.assets, opening_still: wrong_still}, release=self.release)
 
     def test_shared_field_crosses_both_readme_seams(self):
         seams = (0, PANELS[0][1], PANELS[0][1] + PANELS[1][1])
@@ -267,21 +269,21 @@ class ProfileVisualTests(unittest.TestCase):
     def test_reverse_flow_fails_decoded_motion_check(self):
         from PIL import Image, ImageSequence
 
-        with Image.open(BytesIO(self.assets[CONTINUATION])) as animation:
+        with Image.open(BytesIO(self.v11_assets[CONTINUATION])) as animation:
             frames = [frame.convert("RGB") for frame in ImageSequence.Iterator(animation)]
         frames.reverse()
         reversed_gif = BytesIO()
         frames[0].save(reversed_gif, format="GIF", save_all=True, append_images=frames[1:],
                        duration=FRAME_MS, loop=0)
         with self.assertRaisesRegex(ProfileCheckError, "traveling down"):
-            check_motion_pixels({**self.assets, CONTINUATION: reversed_gif.getvalue()})
+            check_motion_pixels({**self.v11_assets, CONTINUATION: reversed_gif.getvalue()})
 
     def test_old_stationary_footer_fails_decoded_motion_check(self):
         stationary = (ROOT / archive_prefix("v07") / PULSE).read_bytes()
         still = PULSE.removesuffix(".gif") + ".png"
         legacy_still = (ROOT / archive_prefix("v09") / still).read_bytes()
         with self.assertRaisesRegex(ProfileCheckError, "footer branches"):
-            check_motion_pixels({**self.assets, PULSE: stationary, still: legacy_still})
+            check_motion_pixels({**self.v11_assets, PULSE: stationary, still: legacy_still})
 
     def test_previous_sparse_accent_fails_bicolor_density(self):
         from PIL import Image
@@ -300,7 +302,7 @@ class ProfileVisualTests(unittest.TestCase):
         # This alteration leaves GIF layout and block timing valid.
         gif = bytearray(release[OPENING])
         gif[13] ^= 1
-        check_artwork({**assets, OPENING: bytes(gif)}, nexus=self.nexus)
+        check_artwork({**assets, OPENING: bytes(gif)}, nexus=self.nexus, release=self.release)
         for path, changed in ((OPENING, bytes(gif)), (RENDERER, b"flat line renderer")):
             with self.subTest(path=path), self.assertRaisesRegex(ProfileCheckError, "reviewed version"):
                 check_review(review, {**release, path: changed})
