@@ -1,25 +1,25 @@
 {
   "version": 1,
   "observations": {
-    "cosmic_density": "The approved UNIVERSAL banner keeps dense cyan/orange filaments and galactic depth; V11 motion panels remain byte-identical.",
-    "dark_voids": "V11 motion panels retain dark voids between filaments; the UNIVERSAL banner keeps type-safe negative space on the left field.",
-    "luminous_clusters": "V11 motion pulses are unchanged. The UNIVERSAL banner adds a luminous convergence nexus and spiral-galaxy core.",
-    "vertical_continuity": "Unchanged V11 descent/resume panels preserve vertical continuity beneath the new banner.",
-    "phone_legibility": "Banner is an approved 2200x715 PNG intended for full-width README display; V11 footer invitation remains legible.",
-    "fibonacci_structure": "Motion cadence unchanged from V11. Banner replaces SVG geometry with the approved cosmic composition.",
-    "handoff_ontology": "Banner headline states the approved value-flow outcome; Nexus footer invitation remains the project handoff.",
-    "continuous_motion": "V11 GIF loops and reduced-motion PNGs are preserved unchanged.",
-    "palette": "UNIVERSAL banner retains cyan/blue and orange/ember accents that harmonize with the existing avatar.",
-    "pinned_handoff": "Footer Nexus invitation files remain byte-identical to V11."
+    "cosmic_density": "V13 keeps the three approved illustrated filaments at 255px without substituting a denser field; the vibrant V12 banner remains the only dense image.",
+    "dark_voids": "The approved darker supporting field leaves clear negative space beneath the banner and around the prose.",
+    "luminous_clusters": "Approved convergence, relay and spiral focal points remain the luminous anchors of the V13 scenes.",
+    "vertical_continuity": "Convergence Spine to Nebula Relay to Orbit Nexus was reviewed across both text breaks at 704px and 255px with zero seam difference.",
+    "phone_legibility": "All three scenes remain legible at 255px; the baked two-line closing invitation does not wrap.",
+    "fibonacci_structure": "V13 uses version-specific 21-frame 130ms cadence in all three scenes, retaining Fibonacci timing.",
+    "handoff_ontology": "The banner promises robust systems, the opener converges, the relay hands work onward and the closing nexus invites collaboration.",
+    "continuous_motion": "Rendered browser sampling showed visible change at every sampled interval with exact zero loop seams.",
+    "palette": "Muted cyan, ember and navy supporting art complements rather than repeats the vibrant banner palette.",
+    "pinned_handoff": "The closing GIF, its reduced-motion PNG and the repository invitation link were inspected together."
   },
   "sha256": {
     "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
-    "assets/stitch-descent.gif": "9cb51c00bc27ea7690fbd7b50d3e142ac3e5affc0e818288905b10181422f056",
-    "assets/stitch-descent.png": "27be8906e8bf884728956f1d4b58ef049ddd81989efca57a41a773018a7138d8",
-    "assets/stitch-resume.gif": "cea5c7b9c6897943e4cca732e306602e7efe3bc8f06e869b3a2a8ec6ad217356",
-    "assets/stitch-resume.png": "ad5ade45f691269238f63ec3d54b5afde4b8679b09e4fbe7017c5f89b1694b2d",
-    "assets/stitch-pulse.gif": "ed7ab41bc7b7904f926659e166083dc4947d1c95763b0b9fa234e4169065a71b",
-    "assets/stitch-pulse.png": "6daf89a74f9f51be85a0857a18bd83808485310b2e9160c08d730ac7f74767ef",
+    "assets/stitch-descent.gif": "7378cc4989d9b9f3b0e28f321748b5ac9139dc6428eacbfa737d806c53ceaefe",
+    "assets/stitch-descent.png": "5a651ca70c8d82fcbcd733f904c183bde4c9f378807ad2a17be6893159fba019",
+    "assets/stitch-resume.gif": "efb50b53f871c6885c094036bce65f75138e893b50fc1f2f59edd4b7ca3714ad",
+    "assets/stitch-resume.png": "25cc0663363bfdd80271a6839c11bb557fa08d53b9c3ca26dde7d240601656f7",
+    "assets/stitch-pulse.gif": "a47eeb0bc6ac6ca55bf0f4551a7a8ef32622515cfec96e23b330b29fb0e110c3",
+    "assets/stitch-pulse.png": "dd1f5d8c74fd53684fd2a51a1a1f72787155cad57088491fd0e1a336a1bac5a7",
     "scripts/render_profile_motion.py": "ed59f0b78f0dcbb704a5791f1ccaa22b622dc8d7fc684d3b59cabce329e6943d"
   },
   "quality_floor": {
@@ -504,53 +504,53 @@
     "baseline": "v11",
     "sha256": {
       "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
-      "assets/stitch-descent.gif": "9cb51c00bc27ea7690fbd7b50d3e142ac3e5affc0e818288905b10181422f056",
-      "assets/stitch-descent.png": "27be8906e8bf884728956f1d4b58ef049ddd81989efca57a41a773018a7138d8",
-      "assets/stitch-resume.gif": "cea5c7b9c6897943e4cca732e306602e7efe3bc8f06e869b3a2a8ec6ad217356",
-      "assets/stitch-resume.png": "ad5ade45f691269238f63ec3d54b5afde4b8679b09e4fbe7017c5f89b1694b2d",
-      "assets/stitch-pulse.gif": "ed7ab41bc7b7904f926659e166083dc4947d1c95763b0b9fa234e4169065a71b",
-      "assets/stitch-pulse.png": "6daf89a74f9f51be85a0857a18bd83808485310b2e9160c08d730ac7f74767ef"
+      "assets/stitch-descent.gif": "7378cc4989d9b9f3b0e28f321748b5ac9139dc6428eacbfa737d806c53ceaefe",
+      "assets/stitch-descent.png": "5a651ca70c8d82fcbcd733f904c183bde4c9f378807ad2a17be6893159fba019",
+      "assets/stitch-resume.gif": "efb50b53f871c6885c094036bce65f75138e893b50fc1f2f59edd4b7ca3714ad",
+      "assets/stitch-resume.png": "25cc0663363bfdd80271a6839c11bb557fa08d53b9c3ca26dde7d240601656f7",
+      "assets/stitch-pulse.gif": "a47eeb0bc6ac6ca55bf0f4551a7a8ef32622515cfec96e23b330b29fb0e110c3",
+      "assets/stitch-pulse.png": "dd1f5d8c74fd53684fd2a51a1a1f72787155cad57088491fd0e1a336a1bac5a7"
     },
     "criteria": {
       "cosmic_density": {
         "score": 1,
-        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+        "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
       },
       "dark_voids": {
         "score": 1,
-        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+        "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
       },
       "luminous_clusters": {
         "score": 1,
-        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+        "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
       },
       "vertical_continuity": {
         "score": 1,
-        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+        "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
       },
       "phone_legibility": {
         "score": 1,
-        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+        "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
       },
       "fibonacci_structure": {
         "score": 1,
-        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+        "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
       },
       "handoff_ontology": {
         "score": 2,
-        "evidence": "Replaces the inverted legacy headline with the approved robust-systems lead rendered in the Cosmic Convergence UNIVERSAL banner."
+        "evidence": "The unchanged banner complements the merged nonredundant H1; the Mapping A sequence carries the handoff narrative."
       },
       "continuous_motion": {
         "score": 1,
-        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+        "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
       },
       "palette": {
         "score": 2,
-        "evidence": "Approved UNIVERSAL composition strengthens cyan/orange convergence while preserving brand accent roles."
+        "evidence": "Muted approved supporting art complements the vibrant V12 banner while preserving cyan and ember roles."
       },
       "pinned_handoff": {
         "score": 1,
-        "evidence": "V11 motion parity retained under the approved UNIVERSAL banner."
+        "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
       }
     }
   }
