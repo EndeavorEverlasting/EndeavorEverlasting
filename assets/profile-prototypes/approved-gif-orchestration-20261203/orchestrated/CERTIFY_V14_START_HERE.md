@@ -68,3 +68,20 @@ The script intentionally creates a **new temp review directory** on each default
 - **Automatic gate PASS is not visual acceptance.** Explicitly retain `operator_visual_approval=NOT_GIVEN` and `merge=NOT_AUTHORIZED`. Once the operator accepts a complete actual rendition, follow the release workflow separately rather than retroactively treating this PR as already approved.
 
 This document is the operational starting point for **all** harnesses. No model-specific workflow, proprietary skill, or conversation transcript is needed beyond the actual Git source and local approved artwork.
+
+## V14B portrait-free hybrid art packet (2026-12-04 — in-scope continuation)
+
+The operator's current art direction adds a **nonfigurative right-side celestial banner with only the existing left-sidebar portrait**, and matching animated light/dark galaxy–cyan/amber–dendritic scenes. Read [V14B_HYBRID_CELESTIAL_VISUAL_RECEIPT.md](V14B_HYBRID_CELESTIAL_VISUAL_RECEIPT.md). The animated assets and re-renderable source are distributed in this ChatGPT thread's **`celestial_gifs_v14_review.zip`**, *not in GitHub*. A low-cost harness must obtain those exact bytes from the operator's download (or its operator-provided local path) instead of assuming chat artifacts have been synchronized to its host.
+
+The repository now provides an **independently tested, exact-source pinned ZIP checker**. From this checked-out branch:
+
+```powershell
+python -m pip install 'Pillow>=11,<14' 'numpy>=1.26,<3'
+python assets/profile-prototypes/approved-gif-orchestration-20261203/orchestrated/certify_v14b_package.py --package "$HOME\\Downloads\\celestial_gifs_v14_review.zip"
+```
+
+If the ZIP is elsewhere, substitute its *real* location. The checker can also locate it in the current directory, Downloads or Desktop without `--package`. It writes a machine-readable receipt in the system temp directory, **verifies package/source hashes**, all 6 x 45 decoded GIF frames, 40 ms timing, unique interframes, loop closure, original artwork file hashes, light/dark exposure distinction, and exact RGB equality on *both* stage joins on *all* 45 frames. Run it and inspect the recorded `motion_gate=PASS_DECODED_REVIEW` plus **separate** `budget_gate=HOLD_OVER_250KB`, before evaluating optimization. The required artistic/visual acceptance remains `NOT_GIVEN`.
+
+**GitHub theme caveat:** GitHub documents `<picture><source media="(prefers-color-scheme: ...)">` for README illustrations, but the browser media query may reflect **OS preference rather than the user's selected GitHub appearance**. Reports in GitHub community discussions in November 2026 describe exactly this mismatch. Before publishing, independently test all OS/GitHub light/dark combinations in the actual profile, or choose a single visually hybrid fallback whose edges and luminosity work against both page backgrounds. The local `preview.html` manual theme switch **does not prove** GitHub's automatic source selection. Do not certify dual-theme publication until this gate is resolved.
+
+**Carry forward the largest coherent authorized sprint:** improve real playbacks and visual polish, investigate file-size vs motion/quality trade-offs, test browser/responsive/reduced-motion behavior, commit candidate improvements and keep the PR draft. Do **not** alter live README, claim operator visual approval, change the previous V13 GIF budget, or switch scarce frontier harnesses in place of local legwork.
