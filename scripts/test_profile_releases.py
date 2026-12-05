@@ -14,7 +14,7 @@ from profile_release import git, read_archive, archive_layout, next_release_id, 
 from verify_profile_scope import FOOTER_INVITATION, NEXUS_MEDIA, REPOSITORIES_URL, readme_copy
 from verify_profile_visuals import ARTWORK_CRITERIA, ARTWORK_REVIEW, ASSETS, BANNER, PROFILE
 from verify_profile_visuals import ProfileCheckError, verify_archived_public, headline_in
-from verify_profile_visuals import working_assets, working_banner
+from verify_profile_visuals import working_assets, working_banner, check_motion_pixels_v13
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -195,6 +195,19 @@ class ProfileReleaseTests(unittest.TestCase):
             for name in ARTWORK_CRITERIA
         }}
         review["candidate_evaluation"] = evidence
+        measured = check_motion_pixels_v13({path: (self.root / path).read_bytes()
+                                            for path in working_assets(self.root)})
+        measurements = {
+            key: {"v11": value, "unit": "fixture", "direction": "within", "tolerance": 10**6}
+            for key, value in measured.items()
+        }
+        review["quality_floor_v13"] = {
+            "release": "v13", "phone_width_px": 255,
+            "review_scale": {"0": "regression", "1": "matches_v11", "2": "improves_v11"},
+            "criteria": {name: {"matches": "fixture", "improves": "fixture",
+                                "measurements": measurements if name == ARTWORK_CRITERIA[0] else {}}
+                         for name in ARTWORK_CRITERIA},
+        }
         review_path.write_bytes(encode(review))
         base = self.commit("Select the reviewed working art for capture")
         result = self.command("capture", next_version, "--title", "Future profile expression")

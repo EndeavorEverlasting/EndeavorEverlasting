@@ -3,6 +3,24 @@
 The release target is the [public profile](https://github.com/EndeavorEverlasting).
 Its source is this repository's default-branch README and assets.
 
+## Automatic execution receipt — all substantive agent work
+<!-- execution-receipt-contract:v1 -->
+
+**Default behavior, without another operator reminder:** Every agent or AI harness implementing, reviewing, verifying, coordinating or handing off substantive repository work ends its final response with the following three ordered sections. Apply this on success, partial completion and blocked runs. Prefer source links, SHAs and evidence over filler; do not force it on trivial conversation.
+
+### CHANGED
+List actual mutations and their exact state: local/uncommitted, committed, pushed, merged, released and live-observed are distinct. Name affected paths, artifacts, PRs or commit IDs when known. If no mutation happened, report "None"; a proposal or plan is not a change.
+
+### PROVED
+Name real verification: commands, tests, counts, readbacks, hashes and browser observations, separating firsthand observation from another agent's claim. A green PR or staged prototype is not live publication. If no relevant verification ran, say "Not verified"; never invent it.
+
+### NEXT
+Give the next concrete safe action, remaining blocker and owner. Continue previously authorized work without prompting again for routine commits, pushes or merges. Reserve operator decisions for material artistic judgment, release approval, credentials or genuine authority boundaries. If the outcome is completed and observed, report "Complete" instead of inventing tasks.
+
+**Continuity and attribution:** Carry forward accepted work, corrections, rejected paths, and evidence-linked contributions across model and harness handoffs. Credit known model, agent and operator contributions when grounded; do not fabricate identities or require ceremonial thanks. Keep private conversations and personal details out of this public repository. This contract does not authorize unapproved production changes or bypass the artwork release gate.
+
+## Profile release workflow
+
 - Start with `python scripts/profile_release.py status --history` for the checked-out artwork, populated scenes, independent editorial revision, and commit history. Use `--json` when another tool consumes the results. The last fetched default reference can be stale; use `status --live` from a clean checkout of GitHub's default HEAD to verify the public artwork and repository invitation.
 - Run `python scripts/profile_release.py status --compare v09` to see which scenes and repository invitation would change, then use the printed `restore` preview. Artwork restores keep current README prose. The linked Nexus invitation travels with its artwork. Older original artwork commits and newer Git registration commits are recorded separately.
 

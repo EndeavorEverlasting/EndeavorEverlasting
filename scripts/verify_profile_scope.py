@@ -169,6 +169,27 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
                                         "or the exact registered brand-headline migration.")
 
 
+RECEIPT_POLICY_MARKER = "<!-- execution-receipt-contract:v1 -->"
+
+
+def verify_agent_receipt_contract(markdown):
+    """Protect the default evidence-backed agent report and authority boundary."""
+    if markdown.count(RECEIPT_POLICY_MARKER) != 1:
+        raise ProfileScopeError("The automatic execution receipt contract must appear once in AGENTS.md.")
+    section = re.search(r"(?ms)^## Automatic execution receipt[^\n]*\n(.*?)(?=^## |\Z)", markdown)
+    if not section:
+        raise ProfileScopeError("Missing automatic execution receipt section in AGENTS.md.")
+    body = section.group(1)
+    labels = re.findall(r"(?m)^### (CHANGED|PROVED|NEXT)\s*$", body)
+    if labels != ["CHANGED", "PROVED", "NEXT"]:
+        raise ProfileScopeError("Automatic execution receipt requires CHANGED, PROVED, NEXT in order.")
+    if not all(phrase in body for phrase in (
+        "without another operator reminder", "local/uncommitted", "live-observed",
+        "verification", "operator decisions", "attribution",
+    )):
+        raise ProfileScopeError("Automatic execution receipt lost a core evidence or authority rule.")
+
+
 def verify_quality_floor(prior, candidate):
     floor = json.loads(prior).get("quality_floor")
     if floor is not None and (not candidate or json.loads(candidate).get("quality_floor") != floor):
@@ -198,6 +219,8 @@ def main():
             prior = git("show", f"{base}:README.md")
             candidate = git("show", f"{target}:README.md")
         verify_changes(paths, prior, candidate)
+        receipt_source = f"{target}:AGENTS.md" if target else ":AGENTS.md"
+        verify_agent_receipt_contract(git("show", receipt_source))
         if ARTWORK_REVIEW in paths:
             prior_review = git("show", f"{base}:{ARTWORK_REVIEW}")
             exists = subprocess.run(
