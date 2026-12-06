@@ -96,6 +96,18 @@ class ProfileScopeTests(unittest.TestCase):
         verify_changes({"assets/social/linkedin-banner.svg"})
         verify_changes({"assets/hero.png"})
 
+    def test_theme_provenance_is_admitted_but_separate_from_artwork(self):
+        from verify_profile_scope import THEME_PROVENANCE
+        self.assertEqual(len(THEME_PROVENANCE), 4)
+        verify_changes(THEME_PROVENANCE | {"AGENTS.md"})
+        for path in ("assets/hero.png", "assets/profile-releases/v13/assets/hero.png"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                ProfileScopeError, "theme provenance.*separately"
+            ):
+                verify_changes(THEME_PROVENANCE | {path})
+        with self.assertRaisesRegex(ProfileScopeError, "separate"):
+            verify_changes({"scripts/github_theme_provenance.py", "assets/hero.png"})
+
     def test_rejects_unrelated_edits(self):
         for paths in ({"src/company_data.json"}, {"assets/stitch-pulse.gif", "assets/random.gif"}):
             with self.subTest(paths=paths), self.assertRaisesRegex(ProfileScopeError, "Unrelated paths"):
