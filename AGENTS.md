@@ -19,6 +19,14 @@ Give the next concrete safe action, remaining blocker and owner. Continue previo
 
 **Continuity and attribution:** Carry forward accepted work, corrections, rejected paths, and evidence-linked contributions across model and harness handoffs. Credit known model, agent and operator contributions when grounded; do not fabricate identities or require ceremonial thanks. Keep private conversations and personal details out of this public repository. This contract does not authorize unapproved production changes or bypass the artwork release gate.
 
+## Owner-native cross-harness artwork handoff
+
+**EndeavorEverlasting/EndeavorEverlasting alone owns the profile-artwork lifecycle.** MoonWake's Closers may coordinate but are not the authority for artwork provenance, acquisition, creation, validation, or release. Do not treat a completed Drive synchronization or handoff summary as completing another harness's ability to work.
+
+For all visual/profile work, first read [the canonical artifact registry](assets/profile-artifact-sources.v1.json) and [consumer lifecycle](docs/profile-artifact-consumption.md), then run `python scripts/profile_artifacts.py status --json`. When sources are missing, run `python scripts/profile_artifacts.py fetch` with an already authenticated Drive remote, an available connected Drive provider, or locally synchronized Drive folder; validate SHA-256/size on actual local bytes. Do not request a human to forward a chat transcript, ZIP or screenshot when authorized connected sources already hold the artifacts. If private access really is unavailable, record `BLOCKED_AUTH` for acquisition only and continue all safe engineering.
+
+The catalog, resolver and review branch must be usable by **AGY, Cursor, OpenCode, and other agents** without MoonWake, Codex or ChatGPT. Keep raw private assets, Drive file IDs, personal image evidence and credentials out of public Git; the checked-in manifest carries safe semantic keys and integrity digests. Consumer ready, tested, visually accepted, committed, merged, published, and live observed are independent facts. **Never close the parent outcome on a `SYNC_COMPLETE` receipt alone.** Preserve immutable V11–V13 history; retain draft V14 artwork and unresolved performance/visual gates until verified and explicitly accepted. For the current candidate, the review source owner is existing [PR #50](https://github.com/EndeavorEverlasting/EndeavorEverlasting/pull/50).
+
 ## Profile release workflow
 
 - Start with `python scripts/profile_release.py status --history` for the checked-out artwork, populated scenes, independent editorial revision, and commit history. Use `--json` when another tool consumes the results. The last fetched default reference can be stale; use `status --live` from a clean checkout of GitHub's default HEAD to verify the public artwork and repository invitation.
