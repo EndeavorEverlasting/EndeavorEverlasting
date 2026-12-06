@@ -1,5 +1,6 @@
 """Regression tests: catalog drift is not mistaken for verified visual release."""
 from datetime import datetime, timezone
+from hashlib import sha256
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -24,7 +25,7 @@ def observed(names=("Single theme", "Sync with system"), *, complete=True, varia
         "page_url": "https://github.com/settings/appearance",
         "read_only": True,
         "mode_observations": [
-            {"name": name, "complete_options": complete, "capture_sha256": DIGEST,
+            {"name": name, "complete_options": complete, "capture_sha256": sha256(name.encode()).hexdigest(),
              "themes": json.loads(json.dumps(themes))}
             for name in names
         ],
@@ -91,7 +92,7 @@ class ThemeProvenanceTests(unittest.TestCase):
         packet["candidate_asset_sha256"] = "b" * 64
         for case in make_matrix(validate_baseline(BASELINE)):
             packet["visual_evidence"].append({
-                **case, "screenshot_sha256": DIGEST, "asset_sha256": "b" * 64,
+                **case, "screenshot_sha256": sha256((case["theme"] + case["contrast"]).encode()).hexdigest(), "asset_sha256": "b" * 64,
                 "page_url": "https://github.com/EndeavorEverlasting"
             })
         result = evaluate(BASELINE, packet, now=NOW)
