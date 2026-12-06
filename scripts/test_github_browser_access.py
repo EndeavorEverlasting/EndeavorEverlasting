@@ -16,10 +16,10 @@ VISIBLE = "GitHub Settings  Theme preferences  Theme mode  Appearance"
 
 class BrowserAccessTests(unittest.TestCase):
     def test_visible_settings_account_can_prove_actor_without_meta(self):
-        body = "Richard Perez (EndeavorEverlasting)\\nYour personal account\\nTheme preferences"
+        body = "Richard Perez (EndeavorEverlasting)\nYour personal account\nTheme preferences"
         self.assertEqual(actor_from_account_ui(None, body), EXPECTED_ACTOR)
         self.assertEqual(actor_from_account_ui("other-user", body), "other-user")
-        self.assertIsNone(actor_from_account_ui(None, "Other user (Somebody)\\nPublic profile"))
+        self.assertIsNone(actor_from_account_ui(None, "Other user (Somebody)\nPublic profile"))
         self.assertEqual(
             classify_browser_view(APPEARANCE_URL, VISIBLE, actor_from_account_ui(None, body)),
             "AUTHENTICATED_BROWSER",
@@ -97,6 +97,17 @@ class BrowserAccessTests(unittest.TestCase):
             private = private_profile_path(Path(folder) / "chrome" / "github")
             self.assertFalse(private.is_relative_to(repo))
             self.assertFalse(private.exists())
+
+    def test_browser_receipt_redacts_query_material(self):
+        result = record(
+            "AUTH_REQUIRED",
+            "https://github.com/login?token=secret-value",
+            browser_url="https://github.com/sessions/verified-device?otp=hidden",
+        )
+        self.assertEqual(result["target_url"], "https://github.com/login")
+        self.assertEqual(result["observed_url"], "https://github.com/sessions/verified-device")
+        self.assertNotIn("secret-value", str(result))
+        self.assertNotIn("otp=hidden", str(result))
 
     def test_receipt_never_contains_cookies_credentials_or_auth_claim_from_open(self):
         result = record("OPENED_UNVERIFIED", APPEARANCE_URL, actor="EndeavorEverlasting")
