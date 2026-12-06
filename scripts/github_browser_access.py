@@ -12,6 +12,7 @@ from datetime import datetime, timezone
 import json
 import os
 from pathlib import Path
+import re
 import sys
 from urllib.parse import urlsplit
 import webbrowser
@@ -53,6 +54,16 @@ def private_profile_path(value):
     require(absolute != Path.home().resolve() and len(absolute.parts) >= 3,
             "Use a dedicated private profile directory, not the home or filesystem root")
     return absolute
+
+
+def actor_from_account_ui(meta_actor, body):
+    """Read the account label in Settings when GitHub omits login metadata."""
+    if meta_actor:
+        return meta_actor
+    # GitHub Settings exposes 'Display Name (login)' above 'Your personal account'.
+    # Do not infer an actor from a public profile URL, avatar or unrelated text.
+    match = re.search(r"\\(([A-Za-z0-9][A-Za-z0-9-]*)\\)\\s*\\n\\s*Your personal account\\b", body)
+    return match.group(1) if match else None
 
 
 def classify_browser_view(page_url, body, actor, expected_actor=EXPECTED_ACTOR):
@@ -144,6 +155,7 @@ def probe_private_profile(profile_dir, url, actor=EXPECTED_ACTOR, channel="chrom
             text = page.locator("body").inner_text(timeout=15000)
             meta = page.locator('meta[name="user-login"]')
             observed_actor = meta.first.get_attribute("content") if meta.count() else None
+            observed_actor = actor_from_account_ui(observed_actor, text)
             status = classify_browser_view(page.url, text, observed_actor, actor)
             # An authenticated appearance-page probe can inspect a second GitHub URL.
             # It never clicks controls, submits forms, or changes account settings.
