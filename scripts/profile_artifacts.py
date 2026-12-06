@@ -73,8 +73,8 @@ def validate(path: Path, item: dict) -> bool:
     return path.is_file() and path.stat().st_size == item["size_bytes"] and checksum(path) == item["sha256"]
 
 
-def safe_archive(path: Path) -> bool:
-    if not path.name.lower().endswith(".zip"):
+def safe_archive(path: Path, is_zip: bool = False) -> bool:
+    if not is_zip:
         return True
     with zipfile.ZipFile(path) as archive:
         if archive.testzip() is not None:
@@ -144,7 +144,7 @@ def atomic_retrieve(item: dict, destination: Path, source: Path | None, remote_r
                 raise HandoffError(f"PROVIDER_FETCH_FAILED: {item['key']} (rclone exit {task.returncode})")
         else:
             raise HandoffError("No source resolver")
-        if not validate(tmp, item) or not safe_archive(tmp):
+        if not validate(tmp, item) or not safe_archive(tmp, item["file_name"].lower().endswith(".zip")):
             raise HandoffError(f"INTEGRITY_FAILURE: {item['key']}; existing cached version retained")
         os.replace(tmp, destination)
     finally:
