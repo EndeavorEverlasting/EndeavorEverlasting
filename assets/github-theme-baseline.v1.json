@@ -1,0 +1,65 @@
+{
+  "schema_version": "github-theme-baseline/v1",
+  "surface": "https://github.com/settings/appearance",
+  "observed_on": "2026-12-06",
+  "provenance": {
+    "kind": "operator-supplied-screen-captures",
+    "scope": "visible interface controls only",
+    "original_files": "private conversation attachments; not published",
+    "authority": "dated historical baseline, never a substitute for a fresh browser observation",
+    "documentation": [
+      "https://docs.github.com/en/get-started/accessibility/managing-your-theme-settings",
+      "https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-personal-account-on-github/managing-accessibility-settings"
+    ]
+  },
+  "modes": [
+    "Single theme",
+    "Sync with system"
+  ],
+  "variants": [
+    {
+      "label": "Light default",
+      "family": "light"
+    },
+    {
+      "label": "Light protanopia and deuteranopia",
+      "family": "light",
+      "preview_badge": "Beta"
+    },
+    {
+      "label": "Light tritanopia",
+      "family": "light",
+      "preview_badge": "Beta"
+    },
+    {
+      "label": "Dark default",
+      "family": "dark"
+    },
+    {
+      "label": "Dark protanopia and deuteranopia",
+      "family": "dark",
+      "preview_badge": "Beta"
+    },
+    {
+      "label": "Dark tritanopia",
+      "family": "dark",
+      "preview_badge": "Beta"
+    },
+    {
+      "label": "Soft dark",
+      "family": "dark"
+    }
+  ],
+  "independent_controls": {
+    "contrast": [
+      "normal",
+      "increased"
+    ],
+    "motion": [
+      "allowed",
+      "reduced"
+    ],
+    "note": "The accessibility motion setting is independent of theme selection. GitHub appearance includes global and light/dark contrast switches. These are verification axes, not claims about the operator's permanent settings."
+  },
+  "public_safety": "No usernames, browser bookmarks, account preferences, screenshots, tokens, or private source-image identifiers are stored in this baseline."
+}
