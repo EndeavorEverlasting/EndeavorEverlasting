@@ -190,13 +190,16 @@ def main(argv: list[str] | None = None) -> int:
     try:
         catalog = read_catalog()
         records = select(catalog, args.artifacts)
+        if args.command == "resume" and not any(a["key"] == "v14b_animation_study" for a in records):
+            raise HandoffError("REVIEW_SOURCE_REQUIRED: resume requires the pinned V14B animation study")
         cache = args.cache.expanduser().resolve()
         states = {r["key"]: {"path": str(cache / r["file_name"]),
                              "status": "CACHED_VERIFIED" if validate(cache / r["file_name"], r)
                              else "MISSING_OR_INVALID"}
                   for r in records}
         if args.command != "status":
-            states = sync(records, cache, args.local_source, args.drive_folder or catalog["artifact_root_hint"], args.remote)
+            states = sync(records, cache, args.local_source.expanduser().resolve() if args.local_source else None,
+                          args.drive_folder or catalog["artifact_root_hint"], args.remote)
             if args.command == "resume":
                 validator = ROOT / "assets/profile-prototypes/approved-gif-orchestration-20261203/orchestrated/certify_v14b_package.py"
                 if not validator.is_file():
@@ -206,9 +209,12 @@ def main(argv: list[str] | None = None) -> int:
                                         cwd=ROOT, check=False)
                 if result.returncode:
                     raise HandoffError(f"CERTIFICATION_HOLD: V14B checker exited {result.returncode}")
+        complete = all(item["status"] in ("CACHED_VERIFIED", "FETCHED_VERIFIED") for item in states.values())
         result = {"owner": catalog["owner_repository"], "candidate": catalog["active_candidate"],
                   "cache": str(cache), "artifacts": states,
-                  "handoff": "READY_FOR_REVIEW" if args.command == "resume" else "ARTIFACTS_VERIFIED"}
+                  "handoff": ("MISSING_ARTIFACTS" if not complete else
+                              "AUTOMATED_REVIEW_RAN_VISUAL_HOLD" if args.command == "resume" else
+                              "CONSUMER_READY")}
         print(json.dumps(result, indent=2))
         return 0
     except (HandoffError, OSError, ValueError, json.JSONDecodeError, zipfile.BadZipFile) as exc:
