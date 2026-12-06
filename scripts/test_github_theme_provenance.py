@@ -25,7 +25,7 @@ def observed(names=("Single theme", "Sync with system"), *, complete=True, varia
         "read_only": True,
         "mode_observations": [
             {"name": name, "complete_options": complete, "capture_sha256": DIGEST,
-             "themes": themes}
+             "themes": json.loads(json.dumps(themes))}
             for name in names
         ],
         "visual_evidence": [],
