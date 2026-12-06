@@ -83,12 +83,20 @@ def classify_browser_view(page_url, body, actor, expected_actor=EXPECTED_ACTOR):
     return "AUTHENTICATED_BROWSER"
 
 
+def public_url_only(url):
+    """Avoid writing a browser URL's query (including possible auth material) to logs."""
+    if not url:
+        return None
+    parsed = urlsplit(url)
+    return f"{parsed.scheme}://{parsed.hostname}{parsed.path}"
+
+
 def record(status, target_url, actor=None, browser_url=None, source="local-browser"):
     return {
         "schema_version": CONTRACT,
         "status": status,
-        "target_url": target_url,
-        "observed_url": browser_url,
+        "target_url": public_url_only(target_url),
+        "observed_url": public_url_only(browser_url),
         "actor": actor if status == "AUTHENTICATED_BROWSER" else None,
         "source": source,
         "observed_at": datetime.now(timezone.utc).isoformat(),
@@ -142,6 +150,9 @@ def probe_private_profile(profile_dir, url, actor=EXPECTED_ACTOR, channel="chrom
             if status == "AUTHENTICATED_BROWSER" and url != APPEARANCE_URL:
                 page.goto(url, wait_until="domcontentloaded")
                 validate_github_url(page.url)
+                destination_path = urlsplit(page.url).path.lower()
+                if destination_path.startswith(("/login", "/sessions/", "/signup")):
+                    status = "REAUTH_REQUIRED"
             result = record(status, url, observed_actor, page.url,
                             source="private-playwright-persistent-profile")
             return result, (0 if status == "AUTHENTICATED_BROWSER" else 3)
