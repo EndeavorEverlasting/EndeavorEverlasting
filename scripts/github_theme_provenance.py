@@ -22,6 +22,7 @@ HEX = re.compile(r"^[0-9a-f]{64}$")
 MODES = ("Single theme", "Sync with system")
 CONTRAST = ("normal", "increased")
 MOTION = ("allowed", "reduced")
+SYSTEM_SCHEMES = ("light", "dark")
 
 
 class ThemeEvidenceError(ValueError):
@@ -104,9 +105,10 @@ def read_observation(observation):
 
 def make_matrix(themes):
     return [
-        {"theme": item["label"], "family": item["family"], "contrast": contrast, "motion": motion}
+        {"theme": item["label"], "family": item["family"], "contrast": contrast,
+         "motion": motion, "system_color_scheme": system_scheme}
         for item in sorted(themes.values(), key=lambda x: (x["family"], norm(x["label"])))
-        for contrast, motion in itertools.product(CONTRAST, MOTION)
+        for contrast, motion, system_scheme in itertools.product(CONTRAST, MOTION, SYSTEM_SCHEMES)
     ]
 
 
@@ -130,14 +132,15 @@ def evaluate(baseline, observation, *, now=None, max_age_hours=24):
     removed_labels = ([v["label"] for k, v in historical.items() if k not in observed]
                       if catalog_complete else [])
     matrix = make_matrix(observed)
-    expected = {(norm(c["theme"]), c["contrast"], c["motion"]) for c in matrix}
+    expected = {(norm(c["theme"]), c["contrast"], c["motion"], c["system_color_scheme"]) for c in matrix}
     evidence_by_key, screenshot_claims = {}, {}
     candidate = observation.get("candidate_asset_sha256")
     if candidate is not None:
         require(isinstance(candidate, str) and HEX.fullmatch(candidate), "Invalid candidate asset digest")
     for item in observation.get("visual_evidence", []):
         require(isinstance(item, dict), "Visual evidence must be an object")
-        key = (norm(item.get("theme")), item.get("contrast"), item.get("motion"))
+        key = (norm(item.get("theme")), item.get("contrast"), item.get("motion"),
+               item.get("system_color_scheme"))
         require(key in expected, "Visual evidence refers to an unobserved theme or invalid axis")
         require(key not in evidence_by_key, "Duplicate visual evidence case")
         for field in ("screenshot_sha256", "asset_sha256"):
@@ -155,7 +158,8 @@ def evaluate(baseline, observation, *, now=None, max_age_hours=24):
         screenshot_claims[screenshot] = scene
         evidence_by_key[key] = item
     missing = [case for case in matrix
-               if (norm(case["theme"]), case["contrast"], case["motion"]) not in evidence_by_key]
+               if (norm(case["theme"]), case["contrast"], case["motion"],
+                   case["system_color_scheme"]) not in evidence_by_key]
     if not fresh:
         status = "STALE"
     elif not catalog_complete:
