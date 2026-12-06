@@ -12,6 +12,22 @@ from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLIN
 
 
 class ProfileScopeTests(unittest.TestCase):
+    def test_admits_owner_native_private_artifact_lifecycle_without_artwork_release(self):
+        allowed = {
+            "assets/profile-artifact-sources.v1.json",
+            "docs/profile-artifact-consumption.md",
+            "scripts/profile_artifacts.py",
+            "scripts/test_profile_artifacts.py",
+            "AGENTS.md",
+            ".github/workflows/profile-banner.yml",
+            "scripts/verify_profile_scope.py",
+        }
+        verify_changes(allowed)
+        with self.assertRaisesRegex(ProfileScopeError, "Land quality evaluator changes separately"):
+            verify_changes(allowed | {"README.md"}, "# original", "# proposed")
+        with self.assertRaisesRegex(ProfileScopeError, "Unrelated paths"):
+            verify_changes(allowed | {"assets/private-browser-screenshot.png"})
+
     def test_automatic_execution_receipt_contract(self):
         agents = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")
         verify_agent_receipt_contract(agents)
