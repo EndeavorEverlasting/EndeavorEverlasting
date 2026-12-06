@@ -34,6 +34,25 @@ BRAND_GOVERNANCE = {
     "scripts/brand_copy.py", "scripts/test_brand_copy.py",
 }
 RELEASE_TOOLS.update(BRAND_GOVERNANCE)
+# Theme-catalog provenance is independent of public artwork releases.
+THEME_PROVENANCE = {
+    "assets/github-theme-baseline.v1.json",
+    "docs/github-theme-provenance.md",
+    "scripts/github_theme_provenance.py",
+    "scripts/test_github_theme_provenance.py",
+}
+RELEASE_TOOLS.update(THEME_PROVENANCE)
+QUALITY_EVALUATORS.add("scripts/github_theme_provenance.py")
+# Profile artifact handoff and provenance are owned by this repository.
+# Keep these separate from public README/media release transactions.
+OWNER_NATIVE_HANDOFF = {
+    "assets/profile-artifact-sources.v1.json",
+    "docs/profile-artifact-consumption.md",
+    "scripts/profile_artifacts.py",
+    "scripts/test_profile_artifacts.py",
+}
+RELEASE_TOOLS.update(OWNER_NATIVE_HANDOFF)
+QUALITY_EVALUATORS.add("scripts/profile_artifacts.py")
 PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
 MEDIA_FILENAME = r"(?:hero\.(?:svg|png)|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"
@@ -152,6 +171,8 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
         raise ProfileScopeError("Put agent governance and artwork in separate changes.")
     if artwork and paths & BRAND_GOVERNANCE:
         raise ProfileScopeError("Land canonical brand decision/generator changes separately from visual artwork.")
+    if artwork and paths & THEME_PROVENANCE:
+        raise ProfileScopeError("Land theme provenance and its evaluator separately from visual artwork.")
     if "README.md" in paths and prior_readme is None:
         raise ProfileScopeError("The base README is required for scope comparison.")
     if "README.md" in paths and not candidate_readme:

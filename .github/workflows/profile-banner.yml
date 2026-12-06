@@ -35,6 +35,8 @@ jobs:
           python "$script" --range "$BASE_SHA" "$HEAD_SHA"
       - name: Install GIF decoder
         run: python -m pip install 'Pillow>=11,<14'
+      - name: Verify agent-native private-artifact discovery (offline)
+        run: python -B -m unittest discover -s scripts -p 'test_profile_artifacts.py' -v
       - name: Run the full profile verification
         shell: bash
         env:

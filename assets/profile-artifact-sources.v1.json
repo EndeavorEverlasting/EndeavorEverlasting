@@ -1,0 +1,68 @@
+{
+  "schema_version": 1,
+  "owner_repository": "EndeavorEverlasting/EndeavorEverlasting",
+  "lifecycle": "profile-artwork-v14-candidate",
+  "authority": "EndeavorEverlasting repository owns discovery, consumption, rendering, verification and publication; external coordinator is optional",
+  "artifact_root_hint": "Visual Design Library/02_References",
+  "public_release": "v13",
+  "active_candidate": {
+    "branch": "profile/v14-smooth-light-theme-review",
+    "pull_request": 50,
+    "decision": "REVIEW_ONLY",
+    "operator_visual_approval": "NOT_GIVEN",
+    "publication": "NOT_AUTHORIZED"
+  },
+  "privacy": {
+    "artifact_bytes_in_public_git": false,
+    "drive_file_ids_in_public_git": false,
+    "credentials_in_public_git": false
+  },
+  "artifacts": [
+    {
+      "key": "v14b_animation_study",
+      "file_name": "EndeavorEverlasting-V14B-REVIEW-ONLY-celestial-gifs.zip",
+      "size_bytes": 11192900,
+      "sha256": "75c807713e5442a72cab0c77978de6309452605ec6e36d64524a77e74d025ce7",
+      "role": "review_zip",
+      "state": "DERIVED_REVIEW_ONLY"
+    },
+    {
+      "key": "v14c_camera_lock",
+      "file_name": "EndeavorEverlasting-V14C-REVIEW-ONLY-camera-lock.zip",
+      "size_bytes": 5980078,
+      "sha256": "96422f632e02fa1fa6cf33d5d6472a05c415dd2f8494d00a7900f8bd8e768ff1",
+      "role": "review_zip",
+      "state": "DERIVED_REVIEW_ONLY"
+    },
+    {
+      "key": "github_light_reference",
+      "file_name": "EndeavorEverlasting-GitHub-LIGHT-page-reference-2026-12-05.png",
+      "size_bytes": 774590,
+      "sha256": "cf945893c6b13c72b2be3b297561439e370a8e29de2411b926a34461604739b9",
+      "role": "private_browser_evidence",
+      "state": "REFERENCE_ONLY"
+    },
+    {
+      "key": "github_dark_reference",
+      "file_name": "EndeavorEverlasting-GitHub-DARK-page-reference-2026-12-05.png",
+      "size_bytes": 888917,
+      "sha256": "424de0bf678dcc131d0908980a2a8848ac94ba7c72f6c016f915f9af65a43d05",
+      "role": "private_browser_evidence",
+      "state": "REFERENCE_ONLY"
+    }
+  ],
+  "source_ownership": {
+    "visual_evidence": "private Drive project reference folder",
+    "implementation": "git branch and PR #50",
+    "accepted_copy": "assets/brand-direction.v1.json",
+    "released_media": "README.md + assets/profile-releases.json"
+  },
+  "requirements": [
+    "Exactly one portrait, in native GitHub left sidebar, no duplicated face in banner",
+    "Profile hero and connected dendritic/celestial GIFs match GitHub actual light and dark page surfaces",
+    "Lock stationary cosmic camera; no frame-to-frame global horizontal sliding or snapping back",
+    "Assess true decoded motion, temporal artifacts, seam continuity, performance, reduced-motion fallback and mobile sizing separately",
+    "Maintain 250000-byte/GIF baseline as a separate HOLD when exceeded; do not silently waive budget",
+    "Do not promote a sync receipt, visual preview or draft PR into artistic approval or live publication"
+  ]
+}

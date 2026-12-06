@@ -12,6 +12,22 @@ from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLIN
 
 
 class ProfileScopeTests(unittest.TestCase):
+    def test_admits_owner_native_private_artifact_lifecycle_without_artwork_release(self):
+        allowed = {
+            "assets/profile-artifact-sources.v1.json",
+            "docs/profile-artifact-consumption.md",
+            "scripts/profile_artifacts.py",
+            "scripts/test_profile_artifacts.py",
+            "AGENTS.md",
+            ".github/workflows/profile-banner.yml",
+            "scripts/verify_profile_scope.py",
+        }
+        verify_changes(allowed)
+        with self.assertRaisesRegex(ProfileScopeError, "Land quality evaluator changes separately"):
+            verify_changes(allowed | {"README.md"}, "# original", "# proposed")
+        with self.assertRaisesRegex(ProfileScopeError, "Unrelated paths"):
+            verify_changes(allowed | {"assets/private-browser-screenshot.png"})
+
     def test_automatic_execution_receipt_contract(self):
         agents = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")
         verify_agent_receipt_contract(agents)
@@ -95,6 +111,18 @@ class ProfileScopeTests(unittest.TestCase):
         # New LinkedIn art is a supported but independently controlled output.
         verify_changes({"assets/social/linkedin-banner.svg"})
         verify_changes({"assets/hero.png"})
+
+    def test_theme_provenance_is_admitted_but_separate_from_artwork(self):
+        from verify_profile_scope import THEME_PROVENANCE
+        self.assertEqual(len(THEME_PROVENANCE), 4)
+        verify_changes(THEME_PROVENANCE | {"AGENTS.md"})
+        for path in ("assets/hero.png", "assets/profile-releases/v13/assets/hero.png"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                ProfileScopeError, "separately"
+            ):
+                verify_changes(THEME_PROVENANCE | {path})
+        with self.assertRaisesRegex(ProfileScopeError, "separate"):
+            verify_changes({"scripts/github_theme_provenance.py", "assets/hero.png"})
 
     def test_rejects_unrelated_edits(self):
         for paths in ({"src/company_data.json"}, {"assets/stitch-pulse.gif", "assets/random.gif"}):
