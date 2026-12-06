@@ -62,7 +62,7 @@ def actor_from_account_ui(meta_actor, body):
         return meta_actor
     # GitHub Settings exposes 'Display Name (login)' above 'Your personal account'.
     # Do not infer an actor from a public profile URL, avatar or unrelated text.
-    match = re.search(r"\\(([A-Za-z0-9][A-Za-z0-9-]*)\\)\\s*\\n\\s*Your personal account\\b", body)
+    match = re.search(r"\(([A-Za-z0-9][A-Za-z0-9-]*)\)\s*\n\s*Your personal account\b", body)
     return match.group(1) if match else None
 
 
