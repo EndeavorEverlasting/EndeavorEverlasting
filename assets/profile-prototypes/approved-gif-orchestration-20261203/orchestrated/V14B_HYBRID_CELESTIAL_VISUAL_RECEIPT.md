@@ -17,9 +17,9 @@ Preserve:
 
 ## New local prototype artifacts (created and inspected, **not in this Git branch**)
 
-User-deliverable package in this chat: `celestial_gifs_v14_review.zip`, SHA-256 `75c807713e5442a72cab0c77978de6309452605ec6e36d64524a77e74d025ce7`. It includes the real nine-frame image-generated celestial source `celestial-source.gif` (SHA-256 `9c3c28ccd3931a2802e378033060b46bb1eb2b6b139f3f3d9b16e121f32cb38e`), `render.py`, six real GIFs, six animated WebPs, six PNG reduced-motion posters, `preview.html` and `visual-certification.json`.
+Original conversation-delivered package, now discoverable from the repository-owned private Drive manifest as `EndeavorEverlasting-V14B-REVIEW-ONLY-celestial-gifs.zip`, SHA-256 `75c807713e5442a72cab0c77978de6309452605ec6e36d64524a77e74d025ce7`. It includes the real nine-frame image-generated celestial source `celestial-source.gif` (SHA-256 `9c3c28ccd3931a2802e378033060b46bb1eb2b6b139f3f3d9b16e121f32cb38e`), `render.py`, six real GIFs, six animated WebPs, six PNG reduced-motion posters, `preview.html` and `visual-certification.json`.
 
-These binary files are deliberately **not yet in GitHub**. A local AGY/Cursor/OpenCode agent must obtain the exact operator-delivered ZIP, compare file checksums, inspect its visual preview, and only then add approved assets to the next release. Do not fabricate GitHub asset persistence or claim that a source stored in a chat is available to a separate harness. If ZIP is not locally present, mark `SOURCE_PACKAGE_MISSING`, not `TESTED`.
+These binary files are deliberately **not in public GitHub**, but are now durably persisted in private Google Drive and indexed by `assets/profile-artifact-sources.v1.json`. The exact ZIP is retrievable by any authorized consumer using `python scripts/profile_artifacts.py fetch`; **do not request a human to forward this conversation or copy the ZIP**. Source bytes must still be SHA-256-verified in the consuming runtime. If provider access is unavailable, report `BLOCKED_AUTH` for retrieval, not `TESTED`, and continue safe source-level validation.
 
 ### Deterministic first prototype
 
@@ -37,7 +37,7 @@ All six were decoded after GIF encoding: 45/45 distinct frames, uniform 40-ms du
 
 ## Local agent certification / next largest coherent sprint
 
-1. Download/extract the **exact** user-delivered ZIP into a new disposable local review directory. Verify its SHA-256 and inspect `preview.html` in both themes. Run the enclosed deterministic `render.py` to reproduce/compare outputs with source and manifest. Confirm video/GIF file decodability, actual 45-frame timings, and repeatability; repair verified differences.
+1. Run `python scripts/profile_artifacts.py fetch` and `python scripts/profile_artifacts.py resume` from the current V14 branch to retrieve and verify the **exact** private Drive-owned ZIP without a human courier. Use the verified private cache, inspect `preview.html` in both themes, and run enclosed `render.py` to reproduce/compare outputs with source and manifest. Confirm GIF decodability, actual 45-frame timing and repeatability; repair differences.
 2. Compare the banner, GIFs, and handoffs **as one page** in light and dark GitHub chrome, including at 255px mobile width, not as isolated poster thumbnails. Inspect frame-by-frame and in actual playback for visible seam breaks, photometric mismatch, optical-flow ghosting/wobbling, palette shimmer, abrupt loop closure and missing/incorrect CTA. Upgrade motion where necessary; retain user's nonfigurative celestial theme.
 3. Evaluate native animated WebP, GIF, PNG fallbacks, and `<picture>` media queries for real GitHub README compatibility and actual GitHub/theme switching. Verify in a browser—not merely in a local HTML mock. Keep scripts and semantic tests deterministic.
 4. Keep `assets/profile-releases/v01..v13`, published `README.md`, avatar, copy and all unrelated files untouched until the operator accepts the final art and an immutable V14 package passes quality, scope, performance and browser checks. Capture screenshot pairs, hashes, command outputs, passing/failing checks, per-file bytes and exact branch/commit state.
