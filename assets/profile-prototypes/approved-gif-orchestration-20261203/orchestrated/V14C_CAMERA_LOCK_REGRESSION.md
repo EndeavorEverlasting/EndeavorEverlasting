@@ -19,7 +19,7 @@ A deterministic correction aligned the original light GIF's subsequent frames to
 | Dark baseline x displacement | 1.29 px | Unchanged |
 | Aesthetic approval / live release | Not given | Not given |
 
-These measurements demonstrate **the specific translation defect is repaired**, not that the user accepted its full visual character, performance or published GitHub rendering. The corrected review GIF remains a local ChatGPT artifact, not a GitHub-committed release asset.
+These measurements demonstrate **the specific translation defect is repaired**, not that the user accepted its full visual character, performance or published GitHub rendering. The corrected review GIF is now persisted inside the private Drive V14C review bundle, discoverable by `assets/profile-artifact-sources.v1.json` and `python scripts/profile_artifacts.py fetch`. It remains **not a GitHub-committed production release asset**. A receiving AGY, Cursor or OpenCode harness must verify downloaded bytes and decoded motion independently, not ask the operator to deliver a chat ZIP.
 
 ## Harness-neutral executable gate
 
