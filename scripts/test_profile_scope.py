@@ -28,6 +28,20 @@ class ProfileScopeTests(unittest.TestCase):
         with self.assertRaisesRegex(ProfileScopeError, "Unrelated paths"):
             verify_changes(allowed | {"assets/private-browser-screenshot.png"})
 
+    def test_browser_tool_scope_owner_without_artwork_authority(self):
+        from verify_profile_scope import GITHUB_BROWSER_ACCESS
+        self.assertEqual(GITHUB_BROWSER_ACCESS, {
+            "docs/github-browser-access.md",
+            "scripts/github_browser_access.py",
+            "scripts/test_github_browser_access.py",
+        })
+        verify_changes(GITHUB_BROWSER_ACCESS | {"AGENTS.md"})
+        for art in ("assets/hero.png", "assets/profile-releases/v13/assets/hero.png"):
+            with self.subTest(art=art), self.assertRaisesRegex(ProfileScopeError, "separate"):
+                verify_changes(GITHUB_BROWSER_ACCESS | {art})
+        with self.assertRaisesRegex(ProfileScopeError, "Land quality evaluator changes separately"):
+            verify_changes(GITHUB_BROWSER_ACCESS | {"README.md"}, "# Before", "# After")
+
     def test_automatic_execution_receipt_contract(self):
         agents = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")
         verify_agent_receipt_contract(agents)
