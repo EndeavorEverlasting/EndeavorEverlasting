@@ -16,6 +16,10 @@
 - Start by running the deterministic entrypoint. When it fails, inspect the first actual failure, repair within the V14 candidate scope and rerun. Continue until machine gates pass or a real limitation is proven. Don't stop at merely reporting the failures. Never falsify receipt statuses to pass.
 - Keep main and the immutable V11–V13 release artifacts unchanged while this remains an unapproved **visual candidate**. PR #50 stays draft until visual acceptance and independent integration proof.
 
+## ENTRYPOINT — repo-owned autonomous handoff (mandatory before visual work)
+
+From any AI harness (AGY, Cursor, OpenCode or other), after the usual safe Git checkout, read root `AGENTS.md` and the repository's [private artifact consumer contract](../../../../docs/profile-artifact-consumption.md). Run `python scripts/profile_artifacts.py status --json` and `python scripts/profile_artifacts.py fetch`. The registry pins exact private artifacts by stable name, size and SHA-256. A connected Drive provider or preconfigured authenticated rclone remote can supply bytes to a private local cache; no MoonWake repository, chat transcript, attachment courier or operator download is required when those sources are authorized and reachable. If credentials really are unavailable, mark `BLOCKED_AUTH` for **private retrieval only** and proceed with safe repo tests. Never call a Drive upload a completed cross-harness lifecycle; consumer-readiness requires validated local bytes and an executable next step.
+
 ## Open from Windows PowerShell
 
 From the *actual checkout root* (use the folder where `git rev-parse --show-toplevel` points; do not overwrite a different repo):
@@ -71,16 +75,18 @@ This document is the operational starting point for **all** harnesses. No model-
 
 ## V14B portrait-free hybrid art packet (2026-12-04 — in-scope continuation)
 
-The operator's current art direction adds a **nonfigurative right-side celestial banner with only the existing left-sidebar portrait**, and matching animated light/dark galaxy–cyan/amber–dendritic scenes. Read [V14B_HYBRID_CELESTIAL_VISUAL_RECEIPT.md](V14B_HYBRID_CELESTIAL_VISUAL_RECEIPT.md). The animated assets and re-renderable source are distributed in this ChatGPT thread's **`celestial_gifs_v14_review.zip`**, *not in GitHub*. A low-cost harness must obtain those exact bytes from the operator's download (or its operator-provided local path) instead of assuming chat artifacts have been synchronized to its host.
+The operator's current art direction adds a **nonfigurative right-side celestial banner with only the existing left-sidebar portrait**, and matching animated light/dark galaxy–cyan/amber–dendritic scenes. Read [V14B_HYBRID_CELESTIAL_VISUAL_RECEIPT.md](V14B_HYBRID_CELESTIAL_VISUAL_RECEIPT.md). The animated assets and re-renderable source are **indexed by this repository's** `assets/profile-artifact-sources.v1.json` and persisted in the already-established private Drive workspace. Invoke `python scripts/profile_artifacts.py fetch` to discover and validate them through the connected Drive provider or authenticated rclone remote, without operator artifact forwarding. The public Git checkout contains verified provenance and retrieval code, not private ZIP bytes.
 
 The repository now provides an **independently tested, exact-source pinned ZIP checker**. From this checked-out branch:
 
 ```powershell
+python scripts/profile_artifacts.py status --json
+python scripts/profile_artifacts.py fetch
 python -m pip install 'Pillow>=11,<14' 'numpy>=1.26,<3'
-python assets/profile-prototypes/approved-gif-orchestration-20261203/orchestrated/certify_v14b_package.py --package "$HOME\\Downloads\\celestial_gifs_v14_review.zip"
+python scripts/profile_artifacts.py resume
 ```
 
-If the ZIP is elsewhere, substitute its *real* location. The checker can also locate it in the current directory, Downloads or Desktop without `--package`. It writes a machine-readable receipt in the system temp directory, **verifies package/source hashes**, all 6 x 45 decoded GIF frames, 40 ms timing, unique interframes, loop closure, original artwork file hashes, light/dark exposure distinction, and exact RGB equality on *both* stage joins on *all* 45 frames. Run it and inspect the recorded `motion_gate=PASS_DECODED_REVIEW` plus **separate** `budget_gate=HOLD_OVER_250KB`, before evaluating optimization. The required artistic/visual acceptance remains `NOT_GIVEN`.
+The repository entrypoint resolves an authenticated Drive source, downloads into a private OS cache, and calls the checker with the verified exact path. The checker writes a machine-readable receipt in the system temp directory, **verifies package/source hashes**, all 6 x 45 decoded GIF frames, 40 ms timing, unique interframes, loop closure, original artwork file hashes, light/dark exposure distinction, and exact RGB equality on *both* stage joins on *all* 45 frames. Run it and inspect the recorded `motion_gate=PASS_DECODED_REVIEW` plus **separate** `budget_gate=HOLD_OVER_250KB`, before evaluating optimization. The required artistic/visual acceptance remains `NOT_GIVEN`.
 
 **GitHub theme caveat:** GitHub documents `<picture><source media="(prefers-color-scheme: ...)">` for README illustrations, but the browser media query may reflect **OS preference rather than the user's selected GitHub appearance**. Reports in GitHub community discussions in November 2026 describe exactly this mismatch. Before publishing, independently test all OS/GitHub light/dark combinations in the actual profile, or choose a single visually hybrid fallback whose edges and luminosity work against both page backgrounds. The local `preview.html` manual theme switch **does not prove** GitHub's automatic source selection. Do not certify dual-theme publication until this gate is resolved.
 
@@ -92,4 +98,4 @@ The light GIF's most recently observed defect is a **camera-alignment error**: r
 
 **Executable regression/repair:** `profile_camera_stability.py` checks the *decoded* original and detects sawtooth global drift; it fails on the original light GIF (41.43 px) and passes on the corrected 32-frame/30-ms review GIF (0.59 px), with the dark baseline remaining unchanged at 1.29 px. `test_profile_camera_stability.py` includes deliberately shifted and locally animated synthetic scenes. For light scenes, lock global frame geometry **before** any in-between synthesis. Re-decode exported GIFs and verify global x drift remains <3px with no reset. Preserve separate subjective smoothness, optical-flow artifact, seam, theme, mobile, accessibility, size-budget, and release gates.
 
-**Receipt is scoped:** The corrected GIF and original generated light/dark sources are local conversation assets; they are not implied to be in the checkout. The agent may only run this against actual local files after verifying their paths. Do not fabricate source availability, local host execution or a public release.
+**Receipt is scoped:** The corrected GIF and original generated light/dark assets are held in the existing private Drive evidence workspace, referenced by the repository manifest, not presumed to exist inside public Git. Fetch and hash-verify through `scripts/profile_artifacts.py` first. Do not fabricate host execution or public publication.
