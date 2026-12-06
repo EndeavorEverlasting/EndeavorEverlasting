@@ -82,7 +82,7 @@ def read_observation(observation):
     captured_at = parse_time(observation.get("captured_at"))
     modes = observation.get("mode_observations")
     require(isinstance(modes, list) and bool(modes), "At least one mode must be observed")
-    merged, seen_modes = {}, set()
+    merged, seen_modes, capture_digests = {}, set(), set()
     complete = True
     for mode in modes:
         require(isinstance(mode, dict) and isinstance(mode.get("name"), str), "Invalid mode")
@@ -92,6 +92,8 @@ def read_observation(observation):
         complete = complete and mode.get("complete_options") is True
         digest = mode.get("capture_sha256")
         require(isinstance(digest, str) and HEX.fullmatch(digest), "Each mode requires a screenshot/DOM capture digest")
+        require(digest not in capture_digests, "Different modes cannot reuse the same capture digest")
+        capture_digests.add(digest)
         entries = variants_from(mode.get("themes"))
         for key, value in entries.items():
             if key in merged:
@@ -129,7 +131,7 @@ def evaluate(baseline, observation, *, now=None, max_age_hours=24):
                       if catalog_complete else [])
     matrix = make_matrix(observed)
     expected = {(norm(c["theme"]), c["contrast"], c["motion"]) for c in matrix}
-    evidence_by_key = {}
+    evidence_by_key, screenshot_claims = {}, {}
     candidate = observation.get("candidate_asset_sha256")
     if candidate is not None:
         require(isinstance(candidate, str) and HEX.fullmatch(candidate), "Invalid candidate asset digest")
@@ -145,6 +147,12 @@ def evaluate(baseline, observation, *, now=None, max_age_hours=24):
                 "Visual receipt candidate digest differs from pinned candidate")
         require(item.get("page_url") == "https://github.com/EndeavorEverlasting",
                 "Visual receipt must cite the actual public profile URL")
+        screenshot = item["screenshot_sha256"]
+        scene = (key[0], key[1])
+        if screenshot in screenshot_claims:
+            require(screenshot_claims[screenshot] == scene,
+                    "Identical screenshot digest was reused for different themes/contrast")
+        screenshot_claims[screenshot] = scene
         evidence_by_key[key] = item
     missing = [case for case in matrix
                if (norm(case["theme"]), case["contrast"], case["motion"]) not in evidence_by_key]
