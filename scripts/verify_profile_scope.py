@@ -53,6 +53,14 @@ OWNER_NATIVE_HANDOFF = {
 }
 RELEASE_TOOLS.update(OWNER_NATIVE_HANDOFF)
 QUALITY_EVALUATORS.add("scripts/profile_artifacts.py")
+# Browser-first governance is a separate, non-artwork source owner.
+GITHUB_BROWSER_ACCESS = {
+    "docs/github-browser-access.md",
+    "scripts/github_browser_access.py",
+    "scripts/test_github_browser_access.py",
+}
+RELEASE_TOOLS.update(GITHUB_BROWSER_ACCESS)
+QUALITY_EVALUATORS.add("scripts/github_browser_access.py")
 PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
 MEDIA_FILENAME = r"(?:hero\.(?:svg|png)|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"
@@ -173,6 +181,8 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
         raise ProfileScopeError("Land canonical brand decision/generator changes separately from visual artwork.")
     if artwork and paths & THEME_PROVENANCE:
         raise ProfileScopeError("Land theme provenance and its evaluator separately from visual artwork.")
+    if artwork and paths & GITHUB_BROWSER_ACCESS:
+        raise ProfileScopeError("Land authenticated browser governance separately from visual artwork.")
     if "README.md" in paths and prior_readme is None:
         raise ProfileScopeError("The base README is required for scope comparison.")
     if "README.md" in paths and not candidate_readme:
