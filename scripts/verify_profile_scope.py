@@ -43,6 +43,16 @@ THEME_PROVENANCE = {
 }
 RELEASE_TOOLS.update(THEME_PROVENANCE)
 QUALITY_EVALUATORS.add("scripts/github_theme_provenance.py")
+# Profile artifact handoff and provenance are owned by this repository.
+# Keep these separate from public README/media release transactions.
+OWNER_NATIVE_HANDOFF = {
+    "assets/profile-artifact-sources.v1.json",
+    "docs/profile-artifact-consumption.md",
+    "scripts/profile_artifacts.py",
+    "scripts/test_profile_artifacts.py",
+}
+RELEASE_TOOLS.update(OWNER_NATIVE_HANDOFF)
+QUALITY_EVALUATORS.add("scripts/profile_artifacts.py")
 PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
 MEDIA_FILENAME = r"(?:hero\.(?:svg|png)|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"
