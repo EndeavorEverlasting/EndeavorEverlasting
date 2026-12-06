@@ -8,7 +8,8 @@ from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLIN
                                   BRAND_PREVIOUS_SUPPORTING_COPY, BRAND_SUPPORTING_COPY,
                                   BRAND_SEMANTICS, PROTOTYPE_PATH, ProfileScopeError,
                                   verify_changes, verify_quality_floor,
-                                  verify_agent_receipt_contract)
+                                  verify_agent_receipt_contract,
+                                  verify_github_browser_contract)
 
 
 class ProfileScopeTests(unittest.TestCase):
@@ -27,6 +28,39 @@ class ProfileScopeTests(unittest.TestCase):
             verify_changes(allowed | {"README.md"}, "# original", "# proposed")
         with self.assertRaisesRegex(ProfileScopeError, "Unrelated paths"):
             verify_changes(allowed | {"assets/private-browser-screenshot.png"})
+
+    def test_authenticated_browser_contract_is_default_and_immutable(self):
+        agents = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")
+        verify_github_browser_contract(agents)
+        variants = (
+            agents.replace("<!-- authenticated-github-browser:v1 -->", ""),
+            agents.replace("open GitHub", "open GitLab"),
+            agents.replace("existing authenticated browser", "new anonymous browser"),
+            agents.replace("observed account", "assumed account"),
+            agents.replace("no separate repository-specific login gate", "new password request"),
+            agents.replace("Do not disable", "Disable"),
+            agents.replace("connected GitHub provider", "ask operator to install auth"),
+            agents.replace("browser-only", "claim browser-certified"),
+        )
+        for altered in variants:
+            with self.subTest(altered=altered[-250:]), self.assertRaisesRegex(
+                    ProfileScopeError, "Authenticated GitHub browser"):
+                verify_github_browser_contract(altered)
+
+    def test_authenticated_browser_tools_admitted_without_releasing_artwork(self):
+        from verify_profile_scope import GITHUB_BROWSER_ACCESS
+        self.assertEqual(GITHUB_BROWSER_ACCESS, {
+            "docs/github-browser-access.md",
+            "scripts/github_browser_access.py",
+            "scripts/test_github_browser_access.py",
+        })
+        verify_changes(GITHUB_BROWSER_ACCESS | {"AGENTS.md"})
+        for path in ("assets/hero.png", "assets/profile-releases/v13/assets/hero.png"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                    ProfileScopeError, "separate"):
+                verify_changes(GITHUB_BROWSER_ACCESS | {path})
+        with self.assertRaisesRegex(ProfileScopeError, "Land quality evaluator changes separately"):
+            verify_changes(GITHUB_BROWSER_ACCESS | {"README.md"}, "# Original", "# Changed")
 
     def test_automatic_execution_receipt_contract(self):
         agents = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")
