@@ -6,7 +6,7 @@ import unittest
 
 from github_browser_access import (
     APPEARANCE_URL, BrowserAccessError, EXPECTED_ACTOR,
-    classify_browser_view, open_existing, private_profile_path,
+    actor_from_account_ui, classify_browser_view, open_existing, private_profile_path,
     record, validate_github_url,
 )
 
@@ -15,6 +15,16 @@ VISIBLE = "GitHub Settings  Theme preferences  Theme mode  Appearance"
 
 
 class BrowserAccessTests(unittest.TestCase):
+    def test_visible_settings_account_can_prove_actor_without_meta(self):
+        body = "Richard Perez (EndeavorEverlasting)\\nYour personal account\\nTheme preferences"
+        self.assertEqual(actor_from_account_ui(None, body), EXPECTED_ACTOR)
+        self.assertEqual(actor_from_account_ui("other-user", body), "other-user")
+        self.assertIsNone(actor_from_account_ui(None, "Other user (Somebody)\\nPublic profile"))
+        self.assertEqual(
+            classify_browser_view(APPEARANCE_URL, VISIBLE, actor_from_account_ui(None, body)),
+            "AUTHENTICATED_BROWSER",
+        )
+
     def test_signed_in_appearance_requires_actor_and_real_ui(self):
         self.assertEqual(
             classify_browser_view(APPEARANCE_URL, VISIBLE, EXPECTED_ACTOR),
