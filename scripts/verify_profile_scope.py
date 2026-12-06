@@ -53,7 +53,8 @@ OWNER_NATIVE_HANDOFF = {
 }
 RELEASE_TOOLS.update(OWNER_NATIVE_HANDOFF)
 QUALITY_EVALUATORS.add("scripts/profile_artifacts.py")
-# Browser-first governance is a separate, non-artwork source owner.
+# Authenticated browser routing and host-only certification are governance,
+# not an artwork release, profile secret, or a change to GitHub account security.
 GITHUB_BROWSER_ACCESS = {
     "docs/github-browser-access.md",
     "scripts/github_browser_access.py",
@@ -221,6 +222,27 @@ def verify_agent_receipt_contract(markdown):
         raise ProfileScopeError("Automatic execution receipt lost a core evidence or authority rule.")
 
 
+BROWSER_POLICY_MARKER = "<!-- authenticated-github-browser:v1 -->"
+
+
+def verify_github_browser_contract(markdown):
+    """Guard the durable browser-first access route from future silent regressions."""
+    if markdown.count(BROWSER_POLICY_MARKER) != 1:
+        raise ProfileScopeError("Authenticated GitHub browser policy marker missing or duplicated.")
+    section = re.search(r"(?ms)^## Authenticated GitHub browser[^\n]*\n(.*?)(?=^## |\Z)", markdown)
+    if not section:
+        raise ProfileScopeError("Authenticated GitHub browser governance section missing.")
+    body = section.group(1)
+    required = (
+        "open GitHub", "existing authenticated browser", "observed account",
+        "no separate repository-specific login gate", "GitHub's own",
+        "browser-only", "connected GitHub provider", "Do not disable",
+        "docs/github-browser-access.md", "github_browser_access.py",
+    )
+    if not all(phrase in body for phrase in required):
+        raise ProfileScopeError("Authenticated GitHub browser access contract was weakened.")
+
+
 def verify_quality_floor(prior, candidate):
     floor = json.loads(prior).get("quality_floor")
     if floor is not None and (not candidate or json.loads(candidate).get("quality_floor") != floor):
@@ -252,6 +274,7 @@ def main():
         verify_changes(paths, prior, candidate)
         receipt_source = f"{target}:AGENTS.md" if target else ":AGENTS.md"
         verify_agent_receipt_contract(git("show", receipt_source))
+        verify_github_browser_contract(git("show", receipt_source))
         if ARTWORK_REVIEW in paths:
             prior_review = git("show", f"{base}:{ARTWORK_REVIEW}")
             exists = subprocess.run(
