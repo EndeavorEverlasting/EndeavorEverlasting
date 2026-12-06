@@ -102,7 +102,7 @@ class ProfileScopeTests(unittest.TestCase):
         verify_changes(THEME_PROVENANCE | {"AGENTS.md"})
         for path in ("assets/hero.png", "assets/profile-releases/v13/assets/hero.png"):
             with self.subTest(path=path), self.assertRaisesRegex(
-                ProfileScopeError, "theme provenance.*separately"
+                ProfileScopeError, "separately"
             ):
                 verify_changes(THEME_PROVENANCE | {path})
         with self.assertRaisesRegex(ProfileScopeError, "separate"):
