@@ -37,22 +37,31 @@ class ThemeProvenanceTests(unittest.TestCase):
     def test_initial_screenshot_baseline_is_not_a_live_catalog(self):
         variants = validate_baseline(BASELINE)
         self.assertEqual(len(variants), 7)
-        self.assertEqual(len(make_matrix(variants)), 28)
+        self.assertEqual(len(make_matrix(variants)), 56)
         self.assertEqual(len(make_sync_pairs(variants)), 12)
 
     def test_complete_catalog_still_requires_actual_rendered_receipts(self):
         result = evaluate(BASELINE, observed(), now=NOW)
         self.assertTrue(result["catalog_complete"])
         self.assertEqual(result["status"], "VISUAL_EVIDENCE_INCOMPLETE")
-        self.assertEqual(result["matrix_total"], 28)
-        self.assertEqual(len(result["missing_visual_cases"]), 28)
+        self.assertEqual(result["matrix_total"], 56)
+        self.assertEqual(len(result["missing_visual_cases"]), 56)
         self.assertIn("independent", result["proof_ceiling"])
+
+    def test_os_color_scheme_is_not_assumed_to_match_selected_github_theme(self):
+        matrix = make_matrix(validate_baseline(BASELINE))
+        mismatches = [c for c in matrix if c["family"] != c["system_color_scheme"]]
+        self.assertEqual(len(mismatches), 28)
+        self.assertTrue(any(c["family"] == "dark" and c["system_color_scheme"] == "light"
+                            for c in mismatches))
+        self.assertTrue(any(c["family"] == "light" and c["system_color_scheme"] == "dark"
+                            for c in mismatches))
 
     def test_new_theme_expands_live_matrix_without_manual_hardcoding(self):
         themes = BASELINE["variants"] + [{"label": "New dark theme", "family": "dark"}]
         result = evaluate(BASELINE, observed(variants=themes), now=NOW)
         self.assertEqual(result["catalog_drift"]["added"], ["New dark theme"])
-        self.assertEqual(result["matrix_total"], 32)
+        self.assertEqual(result["matrix_total"], 64)
         self.assertEqual(len(result["sync_pairs"]), 15)
         self.assertTrue(result["catalog_complete"])
 
@@ -96,7 +105,7 @@ class ThemeProvenanceTests(unittest.TestCase):
                 "page_url": "https://github.com/EndeavorEverlasting"
             })
         result = evaluate(BASELINE, packet, now=NOW)
-        self.assertEqual(result["visual_evidence_count"], 28)
+        self.assertEqual(result["visual_evidence_count"], 56)
         self.assertEqual(result["status"], "REVIEW_READY_NOT_ARTISTICALLY_APPROVED")
         self.assertEqual(result["missing_visual_cases"], [])
         packet["visual_evidence"][0]["asset_sha256"] = "c" * 64
@@ -113,7 +122,7 @@ class ThemeProvenanceTests(unittest.TestCase):
                     image.putpixel((x, y), (220, 220, 220))
             image.save(path)
             measured = measure_seam(path, (4, 4, 8, 8))
-            self.assertEqual(measured["sample_count"], 64)
+            self.assertEqual(measured["sample_count"], 32)
             self.assertGreater(measured["p95_normalized_seam_jump"], 0.7)
             self.assertEqual(len(measured["screenshot_sha256"]), 64)
 
