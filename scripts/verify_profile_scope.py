@@ -53,6 +53,15 @@ OWNER_NATIVE_HANDOFF = {
 }
 RELEASE_TOOLS.update(OWNER_NATIVE_HANDOFF)
 QUALITY_EVALUATORS.add("scripts/profile_artifacts.py")
+# Authenticated browser routing and host-only certification are governance,
+# not an artwork release, profile secret, or a change to GitHub account security.
+GITHUB_BROWSER_ACCESS = {
+    "docs/github-browser-access.md",
+    "scripts/github_browser_access.py",
+    "scripts/test_github_browser_access.py",
+}
+RELEASE_TOOLS.update(GITHUB_BROWSER_ACCESS)
+QUALITY_EVALUATORS.add("scripts/github_browser_access.py")
 PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
 MEDIA_FILENAME = r"(?:hero\.(?:svg|png)|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"
@@ -173,6 +182,8 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
         raise ProfileScopeError("Land canonical brand decision/generator changes separately from visual artwork.")
     if artwork and paths & THEME_PROVENANCE:
         raise ProfileScopeError("Land theme provenance and its evaluator separately from visual artwork.")
+    if artwork and paths & GITHUB_BROWSER_ACCESS:
+        raise ProfileScopeError("Land authenticated browser governance separately from visual artwork.")
     if "README.md" in paths and prior_readme is None:
         raise ProfileScopeError("The base README is required for scope comparison.")
     if "README.md" in paths and not candidate_readme:
@@ -211,6 +222,27 @@ def verify_agent_receipt_contract(markdown):
         raise ProfileScopeError("Automatic execution receipt lost a core evidence or authority rule.")
 
 
+BROWSER_POLICY_MARKER = "<!-- authenticated-github-browser:v1 -->"
+
+
+def verify_github_browser_contract(markdown):
+    """Guard the durable browser-first access route from future silent regressions."""
+    if markdown.count(BROWSER_POLICY_MARKER) != 1:
+        raise ProfileScopeError("Authenticated GitHub browser policy marker missing or duplicated.")
+    section = re.search(r"(?ms)^## Authenticated GitHub browser[^\n]*\n(.*?)(?=^## |\Z)", markdown)
+    if not section:
+        raise ProfileScopeError("Authenticated GitHub browser governance section missing.")
+    body = section.group(1)
+    required = (
+        "open GitHub", "existing authenticated browser", "observed account",
+        "no separate repository-specific login gate", "GitHub's own",
+        "browser-only", "connected GitHub provider", "Do not disable",
+        "docs/github-browser-access.md", "github_browser_access.py",
+    )
+    if not all(phrase in body for phrase in required):
+        raise ProfileScopeError("Authenticated GitHub browser access contract was weakened.")
+
+
 def verify_quality_floor(prior, candidate):
     floor = json.loads(prior).get("quality_floor")
     if floor is not None and (not candidate or json.loads(candidate).get("quality_floor") != floor):
@@ -242,6 +274,7 @@ def main():
         verify_changes(paths, prior, candidate)
         receipt_source = f"{target}:AGENTS.md" if target else ":AGENTS.md"
         verify_agent_receipt_contract(git("show", receipt_source))
+        verify_github_browser_contract(git("show", receipt_source))
         if ARTWORK_REVIEW in paths:
             prior_review = git("show", f"{base}:{ARTWORK_REVIEW}")
             exists = subprocess.run(
