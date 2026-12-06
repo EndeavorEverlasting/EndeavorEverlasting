@@ -12,8 +12,12 @@ Current provider documentation: https://docs.github.com/en/get-started/accessibi
 
 1. **Baseline provenance:** timestamped UI transcription, scope of user-provided captures, official documentation link, no public screenshots or account preferences.
 2. **Current UI discovery:** authorized read-only browser inspection of the current GitHub Appearance page and mode choices. Every mode observation requires a capture digest and explicit completeness. A partial browser view can discover a new theme but CANNOT prove an old one was removed.
-3. **Rendered profile compatibility:** each currently discovered variant, normal/increased contrast and allowed/reduced motion. Generate a dynamic matrix; do not assume the historic baseline is the active catalog. Capture the ACTUAL profile URL, not a themed mockup. Store screenshot files and auth/browser context only in authorized private local storage.
+3. **Rendered profile compatibility:** each currently discovered variant, normal/increased contrast, allowed/reduced motion, and the independently selected OS/browser color-scheme media preference. Generate a dynamic matrix; do not assume the historic baseline is the active catalog. Capture the ACTUAL profile URL, not a themed mockup. Store screenshot files and auth/browser context only in authorized private local storage.
 4. **Release and human acceptance:** evaluate brightness, text contrast, legibility, page seams, palette integration, frame continuity, flicker, reduced-motion stills, and mobile widths. The numerical seam metric is informative, not an artistic pass. Final artwork approval remains separate from provider inventory, metadata receipts, CI and merge.
+
+## Critical dual-theme mismatch canary
+
+A GitHub account in Single theme mode can select Dark while Windows/browser media reports light (or vice versa). HTML picture sources using the CSS media query prefers-color-scheme may select by **system media preference**, not GitHub's visual theme selector; do not assume they are equal. Test both mismatched directions and record the rendered result in each current theme variant. GitHub's documented picture media pattern is at https://docs.github.com/en/get-started/writing-on-github/getting-started-with-writing-and-formatting-on-github/quickstart-for-writing-on-github . Whether GitHub's own theme-specific image fragments respond to each variant must be established in real browser tests rather than inferred from CSS names. This is a verification risk, not authorization to rework the active README.
 
 ## Local host agent: exact follow-through
 
@@ -56,7 +60,7 @@ python -m unittest discover -s scripts -v
 python scripts/profile_release.py verify --base <full-current-origin-main-sha>
 ~~~
 
-The plan outputs a fresh theme matrix, light/dark sync pairing matrix, additions/removals relative to the 2026-12-06 evidence, missing case receipts, and evidence freshness. The initial screenshot baseline has seven variants, 28 theme/contrast/motion cases and 12 light/dark sync pairs; new variants alter these counts dynamically. A complete browser matrix with matching digests yields REVIEW_READY_NOT_ARTISTICALLY_APPROVED, not a live certification. Stale observations and incomplete cases reject strict readiness. Full-page screenshot measurements require Pillow, are read-only and include SHA-256 of real pixels.
+The plan outputs a fresh theme matrix, light/dark sync pairing matrix, additions/removals relative to the 2026-12-06 evidence, missing case receipts, and evidence freshness. The initial screenshot baseline has seven variants, 56 theme/contrast/motion/OS-media cases and 12 light/dark sync pairs; new variants alter these counts dynamically. A complete browser matrix with matching digests yields REVIEW_READY_NOT_ARTISTICALLY_APPROVED, not a live certification. Stale observations and incomplete cases reject strict readiness. Full-page screenshot measurements require Pillow, are read-only and include SHA-256 of real pixels.
 
 Do not place usernames, private browser UI, full screenshots, browser user-data directories, authenticated HTML, profile access tokens, personal source art, private image hashes, or personal settings in public Git. For review, publish only redacted/non-identifying summarized metrics and SHA-pinned code state; keep original evidence securely with the operator.
 
