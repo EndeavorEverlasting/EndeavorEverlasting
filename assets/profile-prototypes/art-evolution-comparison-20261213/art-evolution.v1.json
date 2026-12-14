@@ -1,0 +1,66 @@
+{
+  "schema_version": "art-evolution/v1",
+  "owner_repository": "EndeavorEverlasting/EndeavorEverlasting",
+  "orchestration_repository": "EndeavorEverlasting/Moonwake",
+  "task_issue": 61,
+  "review_pull_request": 50,
+  "entry_points": {
+    "owner": "AGENTS.md",
+    "harnesses": "assets/profile-prototypes/art-evolution-comparison-20261213/AGENTS.md",
+    "artifact_registry": "assets/profile-artifact-sources.v1.json",
+    "consumer": "docs/profile-artifact-consumption.md",
+    "site": "assets/profile-prototypes/art-evolution-comparison-20261213/compare.html",
+    "builder": "assets/profile-prototypes/art-evolution-comparison-20261213/build_compare.py"
+  },
+  "operator_decisions": {
+    "baseline_version": "V14",
+    "baseline_observed": "SELF_CONTAINED_PREVIEW_WORKED",
+    "preferred_fps": 15,
+    "twenty_five_fps": "COMPARISON_ONLY",
+    "visual_release_authorization": "NOT_GRANTED"
+  },
+  "publication": {
+    "public_profile_version": "V13",
+    "v14_publication": "NOT_AUTHORIZED",
+    "private_art_bytes_in_public_git": false
+  },
+  "review": {
+    "slots": [
+      "descent",
+      "resume",
+      "pulse"
+    ],
+    "themes": [
+      "dark",
+      "light"
+    ],
+    "frame_rate_options": [
+      15,
+      25
+    ],
+    "motion_off": "PNG_STILLS",
+    "next_version": "DYNAMIC_IMPORTED_ZIP",
+    "canonical_name_convention": "stitch-{slot}-{theme}[-smooth].{webp|png|gif}"
+  },
+  "proof": {
+    "built": "LOCAL_WORKING_SOURCE",
+    "browser_11_cases": "PASSED_IN_ORIGINAL_ASSISTANT_RUNTIME",
+    "windows_revalidation": "OPERATOR_HOST_NOT_RUN_FOR_NEW_LAB",
+    "merge": "NOT_YET_MERGED",
+    "live_deploy": "NOT_PERFORMED"
+  },
+  "release_gates": [
+    "public V13 immutable",
+    "private V14 art private",
+    "actual decoded animation",
+    "camera stability",
+    "seam continuity",
+    "pixel-size budget",
+    "light/dark",
+    "reduced motion",
+    "mobile",
+    "independent review",
+    "operator aesthetic approval",
+    "merge and live observation"
+  ]
+}
