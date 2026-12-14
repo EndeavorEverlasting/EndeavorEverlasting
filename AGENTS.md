@@ -19,6 +19,16 @@ Give the next concrete safe action, remaining blocker and owner. Continue previo
 
 **Continuity and attribution:** Carry forward accepted work, corrections, rejected paths, and evidence-linked contributions across model and harness handoffs. Credit known model, agent and operator contributions when grounded; do not fabricate identities or require ceremonial thanks. Keep private conversations and personal details out of this public repository. This contract does not authorize unapproved production changes or bypass the artwork release gate.
 
+<!-- floor-to-finish-authorship:v1 -->
+
+**Every repository-related query and every sprint**, including read-only, failed, interrupted, blocked, and handoff work, closes automatically with a compact authorship and outcome evaluation without another operator reminder. For an interrupted turn, the authorized host adapter captures the interruption; a missing hook is NOT_INSTALLED, not a successful receipt. Evaluation itself is a bounded closeout event, not a recursive trigger.
+
+Record **actual model ID and native effort**, with separate evidence sources, provider/harness/surface, stable opaque run/work/turn or sprint IDs, original parent digest, exact source SHA or UNPINNED, and actual attributable usage coverage. Distinguish observed provider/native metadata from AGENT_REPORTED; unavailable values are UNKNOWN, not zero or guessed. Deduplicate streamed fragments and retry events; do not sum cumulative usage snapshots or double-count cache/reasoning subsets. Keep raw prompts, sessions, private IDs and evidence outside public Git.
+
+Within CHANGED | PROVED | NEXT, report acceptance criteria passed/total (or UNKNOWN), uncompleted parent gates, self-assessment versus independent evaluation, material operator interventions and measured recovery opportunities. Advance independently executable work before closing; do not turn a blocked dependency into a parent-wide stop. Preserve actual authorship across handoffs and maintain separate source/test/merge/publish/live/acceptance states. Missing attribution holds ranking, not safe independent engineering. No self-issued trust or release approval.
+
+Reuse MoonWake [#1178](https://github.com/EndeavorEverlasting/Moonwake/issues/1178) / [PR #1180](https://github.com/EndeavorEverlasting/Moonwake/pull/1180) for conversation authorship and [#1175](https://github.com/EndeavorEverlasting/Moonwake/issues/1175) / [PR #1177](https://github.com/EndeavorEverlasting/Moonwake/pull/1177) for independent Stage 11 evaluation, with the existing receipt and metering owners. These are candidate contracts, not proof of installed native capture. This profile repository owns its acceptance criteria and local consumer. Track the native hook and live canaries in [#58](https://github.com/EndeavorEverlasting/EndeavorEverlasting/issues/58); a report or fixture PASS is not automatic capture. Ordinary query closeout does not require running a full eleven-stage Walker.
+
 ## Owner-native cross-harness artwork handoff
 
 **EndeavorEverlasting/EndeavorEverlasting alone owns the profile-artwork lifecycle.** MoonWake's Closers may coordinate but are not the authority for artwork provenance, acquisition, creation, validation, or release. Do not treat a completed Drive synchronization or handoff summary as completing another harness's ability to work.
