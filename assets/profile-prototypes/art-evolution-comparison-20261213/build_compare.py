@@ -14,7 +14,7 @@ import re
 import sys
 import zipfile
 
-PATTERN = re.compile(r"^stitch-(descent|resume|pulse)-(dark|light)(-smooth)?\\.(webp|png|gif)$", re.I)
+PATTERN = re.compile(r"^stitch-(descent|resume|pulse)-(dark|light)(-smooth)?\.(webp|png|gif)$", re.I)
 MIMES = {'.webp': 'image/webp', '.png': 'image/png', '.gif': 'image/gif'}
 MAX_BYTES = 12 * 1024 * 1024
 MAX_TOTAL = 72 * 1024 * 1024
@@ -26,7 +26,7 @@ def check_magic(data: bytes, suffix: str) -> bool:
     if suffix == '.webp':
         return len(data) > 12 and data[:4] == b'RIFF' and data[8:12] == b'WEBP'
     if suffix == '.png':
-        return data.startswith(b'\\x89PNG\\r\\n\\x1a\\n')
+        return data.startswith(b'\x89PNG\r\n\x1a\n')
     if suffix == '.gif':
         return data[:6] in (b'GIF87a', b'GIF89a')
     return False
@@ -44,7 +44,7 @@ def collect_assets(path: Path):
             raise ValueError('Archive has too many entries')
         for entry in archive.infolist():
             name = entry.filename
-            if name.startswith('/') or '\\\\' in name or '..' in name.split('/'):
+            if name.startswith('/') or '\\' in name or '..' in name.split('/'):
                 raise ValueError(f'Unsafe ZIP path: {name}')
             leaf = name.rsplit('/', 1)[-1].lower()
             if not PATTERN.fullmatch(leaf):
