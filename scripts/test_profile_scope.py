@@ -13,6 +13,29 @@ from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLIN
 
 
 class ProfileScopeTests(unittest.TestCase):
+    def test_floor_to_finish_policy_survives_future_edits(self):
+        from verify_profile_scope import verify_floor_to_finish_contract
+        agents = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")
+        verify_floor_to_finish_contract(agents)
+        for phrase in ("Every repository-related query and every sprint",
+                       "actual model ID and native effort", "separate evidence sources",
+                       "UNKNOWN, not zero or guessed", "self-assessment versus independent evaluation",
+                       "material operator interventions", "not a recursive trigger",
+                       "No self-issued trust or release approval", "outside public Git", "NOT_INSTALLED"):
+            with self.subTest(phrase=phrase), self.assertRaisesRegex(ProfileScopeError, "Floor-to-finish"):
+                verify_floor_to_finish_contract(agents.replace(phrase, "REMOVED"))
+        with self.assertRaisesRegex(ProfileScopeError, "Floor-to-finish"):
+            verify_floor_to_finish_contract(agents + "\\n<!-- floor-to-finish-authorship:v1 -->")
+
+    def test_floor_to_finish_adapter_is_not_artwork_release(self):
+        from verify_profile_scope import FLOOR_TO_FINISH
+        verify_changes(FLOOR_TO_FINISH | {"AGENTS.md"})
+        for path in ("README.md", "assets/profile-releases/v13/assets/hero.png", "assets/social/linkedin-banner.svg"):
+            with self.subTest(path=path), self.assertRaisesRegex(ProfileScopeError, "separate"):
+                verify_changes(FLOOR_TO_FINISH | {path}, "# Original", "# Changed")
+        with self.assertRaisesRegex(ProfileScopeError, "Unrelated paths"):
+            verify_changes(FLOOR_TO_FINISH | {"private-session.jsonl"})
+
     def test_admits_owner_native_private_artifact_lifecycle_without_artwork_release(self):
         allowed = {
             "assets/profile-artifact-sources.v1.json",
