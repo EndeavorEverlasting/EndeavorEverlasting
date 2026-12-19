@@ -5,9 +5,9 @@
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-descent-dark.png" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-descent-dark.webp" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-descent-dark.gif" />
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/profile-releases/v14/assets/stitch-descent-light.png" />
-  <img src="assets/profile-releases/v14/assets/stitch-descent-light.webp" width="100%" alt="Light travels downward through blue and orange filaments, gathering into bright clusters along the way." />
+  <img src="assets/profile-releases/v14/assets/stitch-descent-light.gif" width="100%" alt="Light travels downward through blue and orange filaments, gathering into bright clusters along the way." />
 </picture>
 
 # Making the handoff count.
@@ -20,9 +20,9 @@ I'm the builder behind **EndeavorEverlasting**. My work spans **IT operations, a
 
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-resume-dark.png" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-resume-dark.webp" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-resume-dark.gif" />
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/profile-releases/v14/assets/stitch-resume-light.png" />
-  <img src="assets/profile-releases/v14/assets/stitch-resume-light.webp" width="100%" alt="Layers of orange dust and blue filaments continue downward and spread into new clusters." />
+  <img src="assets/profile-releases/v14/assets/stitch-resume-light.gif" width="100%" alt="Layers of orange dust and blue filaments continue downward and spread into new clusters." />
 </picture>
 
 I care about what happens *after* a promising prototype: whether someone else can run it, recover when it fails, understand what changed, and trust the evidence.
@@ -51,8 +51,8 @@ I care about what happens *after* a promising prototype: whether someone else ca
 <a href="https://github.com/EndeavorEverlasting?tab=repositories">
 <picture>
   <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-pulse-dark.png" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-pulse-dark.webp" />
+  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-pulse-dark.gif" />
   <source media="(prefers-reduced-motion: reduce)" srcset="assets/profile-releases/v14/assets/stitch-pulse-light.png" />
-  <img src="assets/profile-releases/v14/assets/stitch-pulse-light.webp" width="100%" alt="Explore the projects. Build with me. Browse the public repositories, or open an issue or pull request in a project to collaborate." />
+  <img src="assets/profile-releases/v14/assets/stitch-pulse-light.gif" width="100%" alt="Explore the projects. Build with me. Browse the public repositories, or open an issue or pull request in a project to collaborate." />
 </picture>
 </a>
