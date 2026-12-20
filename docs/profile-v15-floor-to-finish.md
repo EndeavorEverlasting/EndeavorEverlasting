@@ -108,6 +108,7 @@ A change reaches the finish line only when all of these are true:
 4. `python scripts/verify_profile_visuals.py --live` passes from the landed commit.
 5. The public profile page is opened and the media blocks, links, and copy are observed at the landed commit.
 6. A merged commit, a green PR, or a local preview is not reported as live proof.
+7. A mainline provenance claim is backed by `python scripts/provider_grounded_mainline.py` reading the exact default-branch head and file blob through the authenticated `gh` CLI. The gate proves file provenance only; tests, review, and host effects stay separate.
 
 ## Change control
 
