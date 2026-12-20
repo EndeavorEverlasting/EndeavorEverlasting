@@ -89,6 +89,14 @@ V16_CLOUD_SPEC = {
     "docs/profile-v16-cloud-traversal-spec.md",
 }
 RELEASE_TOOLS.update(V16_CLOUD_SPEC)
+# Deterministic V16 cloud-layer and orb-path owner plus its verifier tests.
+# These are evaluator/source paths, never artwork or release bytes.
+V16_CLOUD_OWNER = {
+    "scripts/profile_cloud_motion.py",
+    "scripts/test_profile_cloud_motion.py",
+}
+RELEASE_TOOLS.update(V16_CLOUD_OWNER)
+QUALITY_EVALUATORS.update(V16_CLOUD_OWNER)
 PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
 MEDIA_FILENAME = r"(?:hero\.(?:svg|png)|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"

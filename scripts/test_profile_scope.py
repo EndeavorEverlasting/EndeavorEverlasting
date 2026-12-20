@@ -203,6 +203,21 @@ class ProfileScopeTests(unittest.TestCase):
                     ProfileScopeError, "V16 cloud-traversal specification"):
                 verify_changes(V16_CLOUD_SPEC | {path})
 
+    def test_v16_cloud_owner_is_admitted_and_evaluator_only(self):
+        from verify_profile_scope import V16_CLOUD_OWNER
+        self.assertEqual(V16_CLOUD_OWNER, {
+            "scripts/profile_cloud_motion.py",
+            "scripts/test_profile_cloud_motion.py",
+        })
+        verify_changes(V16_CLOUD_OWNER | {"scripts/verify_profile_visuals.py"})
+        verify_changes(V16_CLOUD_OWNER | {"docs/profile-v16-cloud-traversal-spec.md"})
+        for path in ("assets/hero.png", "assets/profile-releases/v15/assets/hero.png",
+                     "README.md", "assets/profile-releases.json",
+                     "scripts/render_profile_motion.py"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                    ProfileScopeError, "separately from artwork and README"):
+                verify_changes(V16_CLOUD_OWNER | {path}, "# Original", "# Changed")
+
     def test_theme_provenance_is_admitted_but_separate_from_artwork(self):
         from verify_profile_scope import THEME_PROVENANCE
         self.assertEqual(len(THEME_PROVENANCE), 4)
