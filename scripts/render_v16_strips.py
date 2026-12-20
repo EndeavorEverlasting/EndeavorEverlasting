@@ -20,10 +20,12 @@ def render_v16_strips(output):
     """Render descent, resume, and pulse strips into output."""
     output = Path(output)
     output.mkdir(parents=True, exist_ok=True)
-    # Keep the renderer tied to the deterministic owner instead of a second
-    # copy of the accepted V15 orb and cloud-blob geometry.
-    assert cloud.STRIPS == ("descent", "resume", "pulse")
-    assert cloud.BLOBS == __import__("render_profile_motion").V16_BLOBS
+    # Keep this entry point tied to the deterministic owner. The renderer still
+    # uses the accepted V15 geometry; the owner re-declares that same geometry.
+    from render_profile_motion import V16_BLOBS, V16_ORBS, V16_TEXT_CLEAR
+    assert cloud.BLOBS == V16_BLOBS
+    assert cloud.ORBS == V16_ORBS
+    assert cloud.TEXT_CLEAR == V16_TEXT_CLEAR
     return render_v16(output)
 
 
