@@ -36,8 +36,8 @@ class ReleaseError(ValueError):
     pass
 
 
-# Copy that opens the section after the intro strip (current, then pre-V15).
-INTRO_ANCHORS = ("Every request I take on", "I care about what happens")
+# Copy that opens the section after the intro strip (current, then archived wording).
+INTRO_ANCHORS = ("When I collaborate with someone", "Every request I take on", "I care about what happens")
 
 def require(value, message):
     if not value:

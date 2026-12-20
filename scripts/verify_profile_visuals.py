@@ -40,8 +40,8 @@ MILESTONES = (
     "Selected work",
     "Building in public where practical.",
 )
-# Intro copy after the resume strip: current (V15+) wording, then the archived wording.
-INTRO_MILESTONES = ("Every request I take on", "I care about what happens")
+# Intro copy after the resume strip: current wording, then the archived wording.
+INTRO_MILESTONES = ("When I collaborate with someone", "Every request I take on", "I care about what happens")
 
 
 def milestones_for(source, headline):
