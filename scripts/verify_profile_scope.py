@@ -62,6 +62,21 @@ GITHUB_BROWSER_ACCESS = {
 }
 RELEASE_TOOLS.update(GITHUB_BROWSER_ACCESS)
 QUALITY_EVALUATORS.add("scripts/github_browser_access.py")
+# Floor-to-finish provenance is governance, not a visual release.
+FLOOR_TO_FINISH = {
+    "scripts/profile_execution_receipt.py",
+    "scripts/test_profile_execution_receipt.py",
+    "docs/profile-execution-receipts.md",
+}
+RELEASE_TOOLS.update(FLOOR_TO_FINISH)
+QUALITY_EVALUATORS.add("scripts/profile_execution_receipt.py")
+# Executable provider-grounded mainline terminal gate, ported from MoonWake.
+PROVIDER_MAINLINE = {
+    "scripts/provider_grounded_mainline.py",
+    "scripts/test_provider_grounded_mainline.py",
+}
+RELEASE_TOOLS.update(PROVIDER_MAINLINE)
+QUALITY_EVALUATORS.add("scripts/provider_grounded_mainline.py")
 # The accepted v15 floor and finish are pinned in one governance contract.
 # Keep it separate from visual artwork so a contract edit cannot alter the release.
 FLOOR_TO_FINISH_CONTRACT = {
@@ -188,6 +203,10 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
         raise ProfileScopeError("Land canonical brand decision/generator changes separately from visual artwork.")
     if artwork and paths & THEME_PROVENANCE:
         raise ProfileScopeError("Land theme provenance and its evaluator separately from visual artwork.")
+    if artwork and paths & FLOOR_TO_FINISH:
+        raise ProfileScopeError("Land floor-to-finish governance separately from visual artwork.")
+    if artwork and paths & PROVIDER_MAINLINE:
+        raise ProfileScopeError("Land the provider-grounded mainline gate separately from visual artwork.")
     if artwork and paths & GITHUB_BROWSER_ACCESS:
         raise ProfileScopeError("Land authenticated browser governance separately from visual artwork.")
     if (artwork or prototype_files) and paths & FLOOR_TO_FINISH_CONTRACT:
@@ -228,6 +247,29 @@ def verify_agent_receipt_contract(markdown):
         "verification", "operator decisions", "attribution",
     )):
         raise ProfileScopeError("Automatic execution receipt lost a core evidence or authority rule.")
+
+
+AUTHORSHIP_POLICY_MARKER = "<!-- floor-to-finish-authorship:v1 -->"
+
+
+def verify_floor_to_finish_contract(markdown):
+    """Reject silent loss of automatic, source-bound authorship/evaluation."""
+    section = re.search(r"(?ms)^## Automatic execution receipt[^\n]*\n(.*?)(?=^## |\Z)", markdown)
+    if markdown.count(AUTHORSHIP_POLICY_MARKER) != 1 or not section:
+        raise ProfileScopeError("Floor-to-finish authorship marker missing or duplicated.")
+    body = section.group(1)
+    required = (
+        AUTHORSHIP_POLICY_MARKER, "Every repository-related query and every sprint",
+        "read-only, failed, interrupted, blocked", "actual model ID and native effort",
+        "separate evidence sources", "UNKNOWN, not zero or guessed",
+        "Deduplicate streamed fragments and retry events", "acceptance criteria passed/total",
+        "self-assessment versus independent evaluation", "material operator interventions",
+        "Missing attribution holds ranking, not safe independent engineering",
+        "No self-issued trust or release approval", "outside public Git",
+        "not a recursive trigger", "NOT_INSTALLED",
+    )
+    if not all(phrase in body for phrase in required):
+        raise ProfileScopeError("Floor-to-finish authorship/evaluation contract was weakened.")
 
 
 BROWSER_POLICY_MARKER = "<!-- authenticated-github-browser:v1 -->"
@@ -282,6 +324,7 @@ def main():
         verify_changes(paths, prior, candidate)
         receipt_source = f"{target}:AGENTS.md" if target else ":AGENTS.md"
         verify_agent_receipt_contract(git("show", receipt_source))
+        verify_floor_to_finish_contract(git("show", receipt_source))
         verify_github_browser_contract(git("show", receipt_source))
         if ARTWORK_REVIEW in paths:
             prior_review = git("show", f"{base}:{ARTWORK_REVIEW}")
