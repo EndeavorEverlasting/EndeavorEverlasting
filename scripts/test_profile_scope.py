@@ -146,6 +146,17 @@ class ProfileScopeTests(unittest.TestCase):
         verify_changes({"assets/social/linkedin-banner.svg"})
         verify_changes({"assets/hero.png"})
 
+    def test_floor_to_finish_contract_is_admitted_but_separate_from_artwork(self):
+        from verify_profile_scope import FLOOR_TO_FINISH_CONTRACT
+        self.assertEqual(FLOOR_TO_FINISH_CONTRACT, {"docs/profile-v15-floor-to-finish.md"})
+        verify_changes(FLOOR_TO_FINISH_CONTRACT | {
+            "AGENTS.md", "scripts/verify_profile_scope.py", "scripts/test_profile_scope.py"})
+        for path in ("assets/hero.png", "assets/profile-releases/v15/assets/hero.png",
+                     "assets/profile-prototypes/approved-gif-orchestration-20261203/README.md"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                    ProfileScopeError, "floor-to-finish contract"):
+                verify_changes(FLOOR_TO_FINISH_CONTRACT | {path})
+
     def test_theme_provenance_is_admitted_but_separate_from_artwork(self):
         from verify_profile_scope import THEME_PROVENANCE
         self.assertEqual(len(THEME_PROVENANCE), 4)
