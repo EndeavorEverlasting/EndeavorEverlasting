@@ -31,6 +31,8 @@ The catalog, resolver and review branch must be usable by **AGY, Cursor, OpenCod
 
 ## Profile release workflow
 
+The accepted v15 floor, its GitHub style match profile, and the sign-off copy prototype are pinned in the [v15 floor-to-finish contract](docs/profile-v15-floor-to-finish.md).
+
 - Start with `python scripts/profile_release.py status --history` for the checked-out artwork, populated scenes, independent editorial revision, and commit history. Use `--json` when another tool consumes the results. The last fetched default reference can be stale; use `status --live` from a clean checkout of GitHub's default HEAD to verify the public artwork and repository invitation.
 - Run `python scripts/profile_release.py status --compare v09` to see which scenes and repository invitation would change, then use the printed `restore` preview. Artwork restores keep current README prose. The linked Nexus invitation travels with its artwork. Older original artwork commits and newer Git registration commits are recorded separately.
 
