@@ -97,6 +97,13 @@ V16_CLOUD_OWNER = {
 }
 RELEASE_TOOLS.update(V16_CLOUD_OWNER)
 QUALITY_EVALUATORS.update(V16_CLOUD_OWNER)
+
+# Separate V16 renderer entry point. It is artwork/release tooling, not a
+# quality evaluator, and must never be mixed with verifier or README edits.
+V16_RENDERER = {
+    "scripts/render_v16_strips.py",
+}
+PROFILE_ART.update(V16_RENDERER)
 PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
 MEDIA_FILENAME = r"(?:hero\.(?:svg|png)|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"
