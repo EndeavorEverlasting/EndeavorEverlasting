@@ -35,9 +35,7 @@ class ProfileReleaseTests(unittest.TestCase):
         # Carry a genuinely later, committed editorial edit through the restore.
         # Anchor on stable body copy that survives banner/headline migrations.
         original = profile.read_text(encoding="utf-8")
-        marker = "Every request I take on leaves as more than the deliverable:"
-        if marker not in original:
-            marker = "Every request I take on"
+        marker = "I connect people, processes, and technology."
         profile.write_text(original.replace(marker, marker + " New editorial sentence."),
                            encoding="utf-8", newline="\n")
         self.commit("Initialize rollback drill", init=True)
@@ -285,8 +283,11 @@ class ProfileReleaseTests(unittest.TestCase):
         self.assertTrue(restored["history"][-1]["artwork_selection_changed"])
         self.assertEqual(restored["editorial"]["last_commit"], copy)
 
-        readme.write_text(readme.read_text().replace("I care about what happens", "How I think about what happens")
-                          .replace("Every request I take on", "How I think about every request"), newline="\n")
+        text = readme.read_text()
+        for anchor in ("When I collaborate with someone", "Every request I take on",
+                       "I care about what happens"):
+            text = text.replace(anchor, "How I think about collaboration")
+        readme.write_text(text, newline="\n")
         blocked = json.loads(self.command("status", "--compare", version, "--json").stdout)
         self.assertIn("Restore needs exactly one section", blocked["comparison"]["restore_blocker"])
 
