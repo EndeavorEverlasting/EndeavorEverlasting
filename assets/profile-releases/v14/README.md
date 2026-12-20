@@ -1,9 +1,52 @@
-# V14 — Celestial Continuity (operator-authorized live test)
+<!-- EndeavorEverlasting profile README. Keep this public-facing: no client data or unverifiable claims. -->
+<p align="center">
+  <img src="assets/hero.png" width="100%" alt="EndeavorEverlasting. Cyan and orange cosmic filaments converge beneath a spiral galaxy." />
+</p>
 
-These assets are the V14 certified review candidate, deployed to the public profile by explicit operator authorization on 2026-12-19 so the artwork can be evaluated against GitHub's light and dark appearances.
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/stitch-descent.png" />
+  <img src="assets/stitch-descent.gif" width="100%" alt="Light travels downward through blue and orange filaments, gathering into bright clusters along the way." />
+</picture>
 
-- Source: approved V14 source GIFs (convergence-spine, nebula-relay, orbit-nexus) via production_export_v14.py.
-- Format: animated GIF, 480 wide, 34 frames at 25 FPS (40 ms/frame), 64-color shared palette, plus matching first-frame PNG reduced-motion fallbacks, in light and dark variants.
-- The approved V12 banner (`assets/hero.png`) and all immutable V11–V13 archives are unchanged.
-- This is a live aesthetic test, not a completed release-gate certification. The older 21-frame GIF release verification remains pinned to V13.
-- NOTE: GIF file sizes exceed the 250,000-byte per-GIF budget (356 KB – 701 KB). This is a documented HOLD pending operator review. See v14-review-manifest.json for exact sizes and hashes.
+# Threading cohesion through chaos.
+
+I connect people, processes, and technology.
+
+### Practical engineering, with the next person in mind.
+
+I'm the builder behind **EndeavorEverlasting**. My work spans **IT operations, automation, and agent-assisted development**. I pay particular attention to the boundaries between them — who owns each decision, how work moves between tools, and what people need when they inherit a process.
+
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/stitch-resume.png" />
+  <img src="assets/stitch-resume.gif" width="100%" alt="Layers of orange dust and blue filaments continue downward and spread into new clusters." />
+</picture>
+
+Every request I take on leaves as more than the deliverable: work that holds up, imbuing those around me with an indelible mark.
+
+**Explore:** [IT tooling](https://github.com/EndeavorEverlasting/SysAdminSuite) · [Agent workflows](https://github.com/EndeavorEverlasting/Automation) · [All public projects](https://github.com/EndeavorEverlasting?tab=repositories)
+
+### Selected work
+
+| Engineering operations | Workflow integrity |
+| --- | --- |
+| **[Automation](https://github.com/EndeavorEverlasting/Automation)**<br>Reusable cross-repository automation primitives, deterministic agent handoffs, and machine-readable execution contracts. | **[Web-Excel Repair Triage](https://github.com/EndeavorEverlasting/web-excel-repair-triage)**<br>Investigating and repairing workbook-structure problems with inspectable diagnostics and verification. |
+| **[SysAdminSuite](https://github.com/EndeavorEverlasting/SysAdminSuite)**<br>Practical tooling for IT deployment and endpoint workflows, with dry-run and repeatability at the center. | **[FileSteward](https://github.com/EndeavorEverlasting/FileSteward)**<br>Design-stage, human-in-the-loop file triage built around review, safety, and audit trails — not silent deletion. |
+
+### How I approach problems
+
+**Understand the real workflow.** Start with the person, the constraint, and the failure mode.
+
+**Make the next run easier.** Replace fragile one-off instructions with reusable scripts, contracts, and sensible interfaces.
+
+**Treat evidence as part of the product.** Tests, logs, review gates, and honest status reporting belong in the workflow, not in an afterthought.
+
+---
+
+<sub>Building in public where practical. Some operational work stays private to protect people, systems, and organizations.</sub>
+
+<a href="https://github.com/EndeavorEverlasting?tab=repositories">
+<picture>
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/stitch-pulse.png" />
+  <img src="assets/stitch-pulse.gif" width="100%" alt="Explore the projects. Build with me. Browse the public repositories, or open an issue or pull request in a project to collaborate." />
+</picture>
+</a>

@@ -1,16 +1,14 @@
 <!-- EndeavorEverlasting profile README. Keep this public-facing: no client data or unverifiable claims. -->
 <p align="center">
-  <img src="assets/profile-releases/v13/assets/hero.png" width="100%" alt="EndeavorEverlasting. Cyan and orange cosmic filaments converge beneath a spiral galaxy." />
+  <img src="assets/hero.png" width="100%" alt="EndeavorEverlasting. Cyan and orange cosmic filaments converge beneath a spiral galaxy." />
 </p>
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-descent-dark.png" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-descent-dark.gif" />
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/profile-releases/v14/assets/stitch-descent-light.png" />
-  <img src="assets/profile-releases/v14/assets/stitch-descent-light.gif" width="100%" alt="Light travels downward through blue and orange filaments, gathering into bright clusters along the way." />
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/stitch-descent.png" />
+  <img src="assets/stitch-descent.gif" width="100%" alt="Light travels downward through blue and orange filaments, gathering into bright clusters along the way." />
 </picture>
 
-# Making the handoff count.
+# Threading cohesion through chaos.
 
 I connect people, processes, and technology.
 
@@ -19,13 +17,11 @@ I connect people, processes, and technology.
 I'm the builder behind **EndeavorEverlasting**. My work spans **IT operations, automation, and agent-assisted development**. I pay particular attention to the boundaries between them — who owns each decision, how work moves between tools, and what people need when they inherit a process.
 
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-resume-dark.png" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-resume-dark.gif" />
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/profile-releases/v14/assets/stitch-resume-light.png" />
-  <img src="assets/profile-releases/v14/assets/stitch-resume-light.gif" width="100%" alt="Layers of orange dust and blue filaments continue downward and spread into new clusters." />
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/stitch-resume.png" />
+  <img src="assets/stitch-resume.gif" width="100%" alt="Layers of orange dust and blue filaments continue downward and spread into new clusters." />
 </picture>
 
-I care about what happens *after* a promising prototype: whether someone else can run it, recover when it fails, understand what changed, and trust the evidence.
+Every request I take on leaves as more than the deliverable: work that holds up, imbuing those around me with an indelible mark.
 
 **Explore:** [IT tooling](https://github.com/EndeavorEverlasting/SysAdminSuite) · [Agent workflows](https://github.com/EndeavorEverlasting/Automation) · [All public projects](https://github.com/EndeavorEverlasting?tab=repositories)
 
@@ -50,9 +46,7 @@ I care about what happens *after* a promising prototype: whether someone else ca
 
 <a href="https://github.com/EndeavorEverlasting?tab=repositories">
 <picture>
-  <source media="(prefers-reduced-motion: reduce) and (prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-pulse-dark.png" />
-  <source media="(prefers-color-scheme: dark)" srcset="assets/profile-releases/v14/assets/stitch-pulse-dark.gif" />
-  <source media="(prefers-reduced-motion: reduce)" srcset="assets/profile-releases/v14/assets/stitch-pulse-light.png" />
-  <img src="assets/profile-releases/v14/assets/stitch-pulse-light.gif" width="100%" alt="Explore the projects. Build with me. Browse the public repositories, or open an issue or pull request in a project to collaborate." />
+  <source media="(prefers-reduced-motion: reduce)" srcset="assets/stitch-pulse.png" />
+  <img src="assets/stitch-pulse.gif" width="100%" alt="Explore the projects. Build with me. Browse the public repositories, or open an issue or pull request in a project to collaborate." />
 </picture>
 </a>

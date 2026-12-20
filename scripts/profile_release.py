@@ -36,6 +36,9 @@ class ReleaseError(ValueError):
     pass
 
 
+# Copy that opens the section after the intro strip (current, then pre-V15).
+INTRO_ANCHORS = ("Every request I take on", "I care about what happens")
+
 def require(value, message):
     if not value:
         raise ReleaseError(message)
@@ -95,7 +98,7 @@ def layout(text):
         before = re.sub(r"\A(?:\s*<!--[^\n]*-->)*\s*", "", before)
         if not before:
             slot = "top"
-        elif after.startswith("I care about what happens"):
+        elif after.startswith(INTRO_ANCHORS):
             slot = "after_intro"
         elif after.startswith("### Selected work"):
             slot = "before_work"
@@ -208,8 +211,9 @@ def insert_layout(current, blocks):
                 continue
             start = invitation.start()
         else:
-            anchor = {"after_intro": "I care about what happens", "before_work": "### Selected work"}[slot]
-            candidates = list(re.finditer(rf"(?m)^{re.escape(anchor)}", plain))
+            anchors = INTRO_ANCHORS if slot == "after_intro" else ("### Selected work",)
+            candidates = [m for a in anchors for m in re.finditer(rf"(?m)^{re.escape(a)}", plain)]
+            anchor = " or ".join(anchors)
             require(len(candidates) == 1, f"Restore needs exactly one section beginning with {anchor!r}.")
             start = candidates[0].start()
         plain = plain[:start] + rendered + plain[start:]

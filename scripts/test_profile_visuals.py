@@ -382,6 +382,9 @@ class ProfileVisualTests(unittest.TestCase):
 
     def test_bad_motion_bytes(self):
         gif = self.assets[OPENING]
+        from PIL import Image
+        with Image.open(BytesIO(gif)) as probe:  # judge corruption against the fixture's own cadence
+            cadence = (probe.n_frames, probe.info["duration"])
         start_of_blocks = 13 + 3 * (2 << (gif[10] & 7))
         loop = b"\x21\xff\x0bNETSCAPE2.0\x03\x01\x00\x00\x00"
         still = bytes.fromhex(
@@ -399,7 +402,7 @@ class ProfileVisualTests(unittest.TestCase):
                                  (finite, "repeat indefinitely"),
                                  (bytes(250_001), "250 kB budget")):
             with self.subTest(message=message), self.assertRaisesRegex(ProfileCheckError, message):
-                gif_timing(content)
+                gif_timing(content, cadence=cadence)
 
 
 if __name__ == "__main__":
