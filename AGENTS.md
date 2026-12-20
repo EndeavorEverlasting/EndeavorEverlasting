@@ -64,6 +64,10 @@ Adopted from MoonWake on operator instruction (issue #75). These rules apply to 
 - After landing, run `python scripts/verify_profile_visuals.py --live` from the landed commit, or read the hosted `main` run, and record the landed commit and observed result.
 - Keep private data, credentials, sessions, and unapproved account changes out of public Git. No completion claim without proof.
 
+## Provider-grounded mainline terminal gate
+
+Use `python scripts/provider_grounded_mainline.py --repository <owner/name> --path <repo path> --blob-sha <git blob sha> --head-sha <main commit sha>` to read the GitHub main head and file blob through the existing authenticated `gh` CLI. It prints `PROVIDER_MAINLINE_VERIFIED` only from live provider readback. A synthetic or injected fetch returns `SYNTHETIC_PROVIDER_DOUBLE_NO_PROOF`. This gate proves mainline file provenance only. Tests, independent review, host consumption, and mutation authority stay separate. It does not launch agents or authorize changes by itself.
+
 ## Profile release workflow
 
 The accepted v15 floor, its GitHub style match profile, and the sign-off copy prototype are pinned in the [v15 floor-to-finish contract](docs/profile-v15-floor-to-finish.md).
