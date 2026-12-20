@@ -104,7 +104,7 @@ A change reaches the finish line only when all of these are true:
 
 1. A clean checkout passes `python scripts/profile_release.py verify --base <full default-branch SHA>`.
 2. The PR scope check passes, and artwork, copy, and evaluator changes stay in separate changes.
-3. The change is merged to the default branch through the normal PR flow.
+3. The change lands on the default branch through the normal verified flow: a direct mainline commit or, when a review need calls for it, a merged PR.
 4. `python scripts/verify_profile_visuals.py --live` passes from the landed commit.
 5. The public profile page is opened and the media blocks, links, and copy are observed at the landed commit.
 6. A merged commit, a green PR, or a local preview is not reported as live proof.
