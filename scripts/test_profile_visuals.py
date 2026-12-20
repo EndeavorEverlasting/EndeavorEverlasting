@@ -20,7 +20,7 @@ from verify_profile_visuals import (
     REDUCED_MOTION, RENDERER, REPO,
     ProfileCheckError, check_artwork, check_bicolor_density, check_cosmic_density, check_motion_pixels,
     check_nexus_pixels, check_quality_floor, check_quality_measurements, check_review,
-    checked_images, gif_timing, verify_public,
+    checked_images, gif_timing, orb_containment_violations, verify_public,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -379,6 +379,25 @@ class ProfileVisualTests(unittest.TestCase):
             **review, "candidate_evaluation": {"baseline": "another release"},
         })), patch("profile_release.catalog", return_value={"versions": versions}):
             self.assertEqual(check_quality_floor(ROOT, assets, actual, "v12"), evidence)
+
+    def test_v16_orb_containment_inside_outside_and_text_zone(self):
+        blobs = [(100, 100, 20, 20, 2, 1, 0)]
+        inside = [(0, 0, 0, 1, 1, 0, 0)]
+        excursion, margin, violations = orb_containment_violations(
+            blobs, inside, halo=4, text_box=None, frames=12)
+        self.assertEqual(excursion, 0)
+        self.assertEqual(violations, [])
+        self.assertGreaterEqual(margin, 0.20)
+        excursion, _, violations = orb_containment_violations(
+            blobs, [(0, 30, 0, 0, 0, 0, 0)], halo=4, text_box=None, frames=12)
+        self.assertGreater(excursion, 0)
+        self.assertTrue(violations)
+        self.assertEqual(violations[0][0], 0)
+        self.assertEqual(violations[0][2], "cloud")
+        box = (90, 90, 140, 140)
+        _, _, violations = orb_containment_violations(
+            blobs, inside, halo=4, text_box=box, frames=12)
+        self.assertTrue(any(kind == "text" for _, _, kind, _ in violations))
 
     def test_bad_motion_bytes(self):
         gif = self.assets[OPENING]

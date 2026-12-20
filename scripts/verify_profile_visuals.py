@@ -4,6 +4,7 @@ import argparse
 from hashlib import sha256
 from html.parser import HTMLParser
 from io import BytesIO
+import math
 from math import isfinite
 import json
 import os
@@ -58,9 +59,14 @@ FRAME_MS = 130
 NEXUS_CADENCE = (34, 80)
 V13_RELEASE = "v13"
 V15_FLOOR_RELEASE = "v14"  # catalog id that carries the V15 "Convergence seam" artwork
+V16_FLOOR_RELEASE = "v15"  # catalog id reserved for the 2048 px animated-cloud release
 V13_AGGREGATE_BYTES = 500_000
 V13_FRAME_COUNT = 21
 V13_FRAME_MS = 130
+V16_WIDTH = 2048
+V16_DIMENSIONS = {OPENING: (2048, 674), CONTINUATION: (2048, 905), PULSE: (2048, 674)}
+V16_GIF_BYTES = 2_000_000
+V16_AGGREGATE_BYTES = 6_000_000
 # V15 art (catalog v14+): smooth motion, 55 frames x 5 centiseconds (Fibonacci in GIF units; 20 fps, 2.75 s loop).
 SMOOTH_FRAME_COUNT = 55
 SMOOTH_FRAME_MS = 50
@@ -349,9 +355,9 @@ def checked_images(source, *, live=False, invitation=None, nexus=False):
     return images
 
 
-def gif_timing(content, *, cadence=(FRAME_COUNT, FRAME_MS)):
+def gif_timing(content, *, cadence=(FRAME_COUNT, FRAME_MS), max_bytes=MAX_GIF_BYTES):
     """Inspect GIF block framing and timing without image-library dependencies."""
-    require(len(content) <= MAX_GIF_BYTES, "Profile GIF exceeds its 250 kB budget.")
+    require(len(content) <= max_bytes, f"Profile GIF exceeds its {max_bytes // 1000} kB budget.")
     stream = BytesIO(content)
 
     def take(count):
@@ -417,13 +423,96 @@ def read_url(url):
         return response.read()
 
 
+def orb_containment_violations(blobs, orbs, halo, text_box=None, frames=55, cloud_min=0.20):
+    """Deterministic orb-in-cloud and clear-text-zone containment check.
+
+    blobs: iterable of (cx, cy, rx, ry, dx, dy, phase) in base pixels.
+    orbs: iterable of (blob_index, ox, oy, ax, ay, phase, tone).
+    An orb's full halo (1.25 x halo radius) must stay inside its cloud's
+    eroded core (field value >= cloud_min) on every frame. When text_box is
+    given (x0, y0, x1, y1), the orb halo must not touch it.
+    """
+    violations = []
+    min_margin = None
+    max_excursion = 0.0
+    for frame in range(frames):
+        phase = frame / frames
+        blob_states = []
+        for cx, cy, rx, ry, dx, dy, ph in blobs:
+            blob_states.append((cx + dx * math.sin(2 * math.pi * phase + ph),
+                                cy + dy * math.cos(2 * math.pi * phase + ph), rx, ry))
+        for orb_index, (bi, ox, oy, ax, ay, ph, _tone) in enumerate(orbs):
+            cx, cy, rx, ry = blob_states[bi]
+            px = cx + ox + ax * math.cos(2 * math.pi * phase + ph)
+            py = cy + oy + ay * math.sin(2 * math.pi * phase + ph)
+            margin = 1.0
+            for k in range(24):
+                angle = 2 * math.pi * k / 24
+                qx = px + 1.25 * halo * math.cos(angle)
+                qy = py + 1.25 * halo * math.sin(angle)
+                q = 1.0 - ((qx - cx) / rx) ** 2 - ((qy - cy) / ry) ** 2
+                margin = min(margin, q)
+                if q < cloud_min:
+                    excursion = cloud_min - q
+                    max_excursion = max(max_excursion, excursion)
+                    violations.append((frame, orb_index, "cloud", excursion))
+            if min_margin is None or margin < min_margin:
+                min_margin = margin
+            if text_box is not None:
+                x0, y0, x1, y1 = text_box
+                margin_px = 1.25 * halo
+                if not (px + margin_px < x0 or px - margin_px > x1
+                        or py + margin_px < y0 or py - margin_px > y1):
+                    violations.append((frame, orb_index, "text", 0.0))
+    return max_excursion, min_margin, violations
+
+
+def check_v16_containment():
+    """Verify the checked-in cloud/orb geometry for every frame of all strips."""
+    from render_profile_motion import ORB_HALO_BASE, V16_BLOBS, V16_ORBS, V16_TEXT_CLEAR
+
+    margins = {}
+    for name in ("descent", "resume", "pulse"):
+        excursion, margin, violations = orb_containment_violations(
+            V16_BLOBS[name], V16_ORBS[name], ORB_HALO_BASE,
+            text_box=V16_TEXT_CLEAR.get(name), frames=SMOOTH_FRAME_COUNT)
+        if violations:
+            frame, orb_index, kind, amount = violations[0]
+            if kind == "text":
+                raise ProfileCheckError(
+                    f"{name} orb {orb_index} enters the clear text box at frame {frame}.")
+            raise ProfileCheckError(
+                f"{name} orb {orb_index} leaves its cloud at frame {frame}; "
+                f"maximum excursion {excursion:.4f} field units.")
+        require(excursion == 0 and margin is not None and margin >= 0.20,
+                f"{name} orb containment margin is too small.")
+        margins[name] = margin
+    return margins
+
+
+def check_v16_posters(asset_bytes):
+    """The reduced-motion PNG poster must equal frame 1 of its GIF."""
+    from PIL import Image, ImageChops
+
+    for path in MOTION:
+        with Image.open(BytesIO(asset_bytes[path])) as gif:
+            gif.seek(0)
+            first = gif.convert("RGB")
+        with Image.open(BytesIO(asset_bytes[path.removesuffix(".gif") + ".png"])) as still:
+            poster = still.convert("RGB")
+        require(first.size == poster.size and
+                ImageChops.difference(first, poster).getbbox() is None,
+                f"{path} reduced-motion PNG must equal frame 1.")
+
+
 def check_artwork(asset_bytes, *, nexus=False, report=True, release=None):
     from PIL import Image
     banner_paths = [path for path in asset_bytes if path.endswith(("hero.svg", "hero.png"))]
     require(len(banner_paths) == 1, "Profile artwork needs exactly one hero banner asset.")
     check_banner_asset(banner_paths[0], asset_bytes[banner_paths[0]])
     version = release_version(release)
-    aggregate = V13_AGGREGATE_BYTES if version >= 13 else MAX_GIF_BYTES
+    aggregate = V16_AGGREGATE_BYTES if version >= 15 else V13_AGGREGATE_BYTES if version >= 13 else MAX_GIF_BYTES
+    max_bytes = V16_GIF_BYTES if version >= 15 else MAX_GIF_BYTES
     require(sum(len(asset_bytes[path]) for path in MOTION) <= aggregate,
             f"The three GIFs together exceed the {aggregate} byte budget.")
     for path, minimum_aspect in MOTION.items():
@@ -435,13 +524,18 @@ def check_artwork(asset_bytes, *, nexus=False, report=True, release=None):
             expected = strip_cadence(version)
             cadence = observed if path == PULSE and observed in (expected, NEXUS_CADENCE) else (
                 expected if path != PULSE else expected)
-            frames, duration = gif_timing(animation, cadence=cadence)
+            frames, duration = gif_timing(animation, cadence=cadence, max_bytes=max_bytes)
         else:
             cadence = NEXUS_CADENCE if nexus and path == PULSE else (FRAME_COUNT, FRAME_MS)
-            frames, duration = gif_timing(animation, cadence=cadence)
+            frames, duration = gif_timing(animation, cadence=cadence, max_bytes=max_bytes)
         width, height = unpack("<HH", animation[6:10])
-        require(height / width >= minimum_aspect,
-                f"{path} returns to a thin strip at phone widths.")
+        if version >= 15:
+            expected_size = V16_DIMENSIONS[path]
+            require((width, height) == expected_size,
+                    f"{path} must be {expected_size[0]}×{expected_size[1]} for the 2048 px release.")
+        else:
+            require(height / width >= minimum_aspect,
+                    f"{path} returns to a thin strip at phone widths.")
         still = asset_bytes[path.removesuffix(".gif") + ".png"]
         require(still[:16] == b"\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR" and
                 len(still) >= 24 and unpack(">II", still[16:24]) == (width, height),
@@ -449,6 +543,12 @@ def check_artwork(asset_bytes, *, nexus=False, report=True, release=None):
         if report:
             print(f"PASS {path}: {width}×{height}, {frames} frames, {duration} ms, "
                   f"{len(animation)} bytes, infinite loop", flush=True)
+    if version >= 15:
+        check_v16_posters(asset_bytes)
+        margins = check_v16_containment()
+        if report:
+            for name, margin in margins.items():
+                print(f"PASS {name} orb containment: max excursion 0, min cloud margin {margin:.4f}", flush=True)
 
 
 def check_cosmic_density(image, path):
@@ -739,8 +839,9 @@ def check_quality_floor(root, asset_bytes, actual, release=None, *, capturing=Fa
     review = json.loads((root / ARTWORK_REVIEW).read_text(encoding="utf-8"))
     version = release_version(release)
     v13 = version >= 13
-    # V15 art (catalog v14+) is pinned to its own approved floor; V11 and V13 floors stay unchanged.
-    key, expected_release = (("quality_floor_v15", V15_FLOOR_RELEASE) if version >= 14 else
+    # V16 art (catalog v15+) gets its own pinned floor; V11, V13 and V15 floors stay unchanged.
+    key, expected_release = (("quality_floor_v16", V16_FLOOR_RELEASE) if version >= 15 else
+                             ("quality_floor_v15", V15_FLOOR_RELEASE) if version >= 14 else
                              ("quality_floor_v13", V13_RELEASE) if v13 else ("quality_floor", REFERENCE_RELEASE))
     floor = review.get(key)
     require(isinstance(floor, dict) and floor.get("release") == expected_release
