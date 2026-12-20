@@ -222,12 +222,22 @@ class ProfileVisualTests(unittest.TestCase):
     def test_phone_aspect_floor_and_matching_still_dimensions(self):
         gif = self.assets[OPENING]
         thin = gif[:8] + (110).to_bytes(2, "little") + gif[10:]
-        with self.assertRaisesRegex(ProfileCheckError, "thin strip"):
+        message = "2048 px release" if int(self.release[1:]) >= 15 else "thin strip"
+        with self.assertRaisesRegex(ProfileCheckError, message):
             check_artwork({**self.assets, OPENING: thin}, release=self.release)
         opening_still = OPENING.replace(".gif", ".png")
         wrong_still = self.assets[CONTINUATION.replace(".gif", ".png")]
         with self.assertRaisesRegex(ProfileCheckError, "same dimensions"):
             check_artwork({**self.assets, opening_still: wrong_still}, release=self.release)
+
+    def test_v16_exact_dimensions_and_poster_contract(self):
+        check_artwork(self.assets, nexus=self.nexus, report=False, release="v15")
+        for path, size, expected in ((OPENING, (1920, 674), "2048×674"),
+                                     (CONTINUATION, (2048, 904), "2048×905")):
+            gif = self.assets[path]
+            bad = gif[:6] + size[0].to_bytes(2, "little") + size[1].to_bytes(2, "little") + gif[10:]
+            with self.subTest(path=path), self.assertRaisesRegex(ProfileCheckError, expected):
+                check_artwork({**self.assets, path: bad}, nexus=self.nexus, report=False, release="v15")
 
     def test_shared_field_crosses_both_readme_seams(self):
         seams = (0, PANELS[0][1], PANELS[0][1] + PANELS[1][1])
@@ -299,10 +309,12 @@ class ProfileVisualTests(unittest.TestCase):
         assets = {path: (ROOT / path).read_bytes() for path in working_assets(ROOT)}
         release = {**assets, RENDERER: (ROOT / RENDERER).read_bytes()}
         check_review(review, release)
-        # This alteration leaves GIF layout and block timing valid.
+        # This alteration leaves GIF layout and block timing valid for the legacy releases;
+        # the V16 poster equality contract rejects it before decoding, so bind review only.
         gif = bytearray(release[OPENING])
         gif[13] ^= 1
-        check_artwork({**assets, OPENING: bytes(gif)}, nexus=self.nexus, release=self.release)
+        if int(self.release[1:]) < 15:
+            check_artwork({**assets, OPENING: bytes(gif)}, nexus=self.nexus, release=self.release)
         for path, changed in ((OPENING, bytes(gif)), (RENDERER, b"flat line renderer")):
             with self.subTest(path=path), self.assertRaisesRegex(ProfileCheckError, "reviewed version"):
                 check_review(review, {**release, path: changed})
@@ -400,7 +412,7 @@ class ProfileVisualTests(unittest.TestCase):
         self.assertTrue(any(kind == "text" for _, _, kind, _ in violations))
 
     def test_bad_motion_bytes(self):
-        gif = self.assets[OPENING]
+        gif = self.v11_assets[OPENING]
         from PIL import Image
         with Image.open(BytesIO(gif)) as probe:  # judge corruption against the fixture's own cadence
             cadence = (probe.n_frames, probe.info["duration"])
