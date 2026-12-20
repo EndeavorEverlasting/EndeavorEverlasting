@@ -21,7 +21,7 @@ I'm the builder behind **EndeavorEverlasting**. My work spans **IT operations, a
   <img src="assets/profile-releases/v15/assets/stitch-resume.gif" width="100%" alt="Layers of orange dust and blue filaments continue downward and spread into new clusters." />
 </picture>
 
-Every request I take on leaves as more than the deliverable: work that holds up, imbuing those around me with an indelible mark.
+When I collaborate with someone, I leave an indelible mark: a conversation alone lays the foundation. My deliverables leave teams with self-sustaining, holistic systems that support the organization long after I do.
 
 **Explore:** [IT tooling](https://github.com/EndeavorEverlasting/SysAdminSuite) · [Agent workflows](https://github.com/EndeavorEverlasting/Automation) · [All public projects](https://github.com/EndeavorEverlasting?tab=repositories)
 
