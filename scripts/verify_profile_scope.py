@@ -62,6 +62,12 @@ GITHUB_BROWSER_ACCESS = {
 }
 RELEASE_TOOLS.update(GITHUB_BROWSER_ACCESS)
 QUALITY_EVALUATORS.add("scripts/github_browser_access.py")
+# The accepted v15 floor and finish are pinned in one governance contract.
+# Keep it separate from visual artwork so a contract edit cannot alter the release.
+FLOOR_TO_FINISH_CONTRACT = {
+    "docs/profile-v15-floor-to-finish.md",
+}
+RELEASE_TOOLS.update(FLOOR_TO_FINISH_CONTRACT)
 PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
 MEDIA_FILENAME = r"(?:hero\.(?:svg|png)|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"
@@ -184,6 +190,8 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
         raise ProfileScopeError("Land theme provenance and its evaluator separately from visual artwork.")
     if artwork and paths & GITHUB_BROWSER_ACCESS:
         raise ProfileScopeError("Land authenticated browser governance separately from visual artwork.")
+    if (artwork or prototype_files) and paths & FLOOR_TO_FINISH_CONTRACT:
+        raise ProfileScopeError("Land the floor-to-finish contract separately from visual artwork.")
     if "README.md" in paths and prior_readme is None:
         raise ProfileScopeError("The base README is required for scope comparison.")
     if "README.md" in paths and not candidate_readme:
