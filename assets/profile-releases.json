@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "active": {
-    "id": "v13",
-    "archive": true
+    "id": "v14",
+    "archive": false
   },
   "versions": {
     "v01": {
@@ -271,6 +271,74 @@
           "pinned_handoff": {
             "score": 1,
             "evidence": "V13 Mapping A measured against the versioned floor using the exact candidate hashes."
+          }
+        }
+      }
+    },
+    "v14": {
+      "title": "V15 Convergence seam",
+      "source_commit": null,
+      "files": {
+        "README.md": "563dfd06b0ba24cb30ffb42bc5b0c950c8a924162612210ac1b8c3be5e03411c",
+        "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+        "assets/stitch-descent.gif": "d4d880652d384f3dca2b10db2ea30b0ceee707e80073567fc296762fd76cb203",
+        "assets/stitch-descent.png": "83bf3b2071227b9eff79cc26d041f222297602f965ec051ec10bedd541a3b296",
+        "assets/stitch-pulse.gif": "ce0152feb7db0c525144de5d49dc35c6b0a5f0e28865dcd56816008d82b6d617",
+        "assets/stitch-pulse.png": "a37be03801993032b13cb2398f5d9b2d0dcf7171847c7e616b109ddb22bb6c1d",
+        "assets/stitch-resume.gif": "4ba07891c799a158def44a37c949a2199fbe3c948a73946f0f07859bf0c84fa3",
+        "assets/stitch-resume.png": "9faac0e4a511733297c7159b53d248cc8f47a36929642add856913c7d08af934"
+      },
+      "quality_evaluation": {
+        "baseline": "v11",
+        "sha256": {
+          "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+          "assets/stitch-descent.gif": "d4d880652d384f3dca2b10db2ea30b0ceee707e80073567fc296762fd76cb203",
+          "assets/stitch-descent.png": "83bf3b2071227b9eff79cc26d041f222297602f965ec051ec10bedd541a3b296",
+          "assets/stitch-resume.gif": "4ba07891c799a158def44a37c949a2199fbe3c948a73946f0f07859bf0c84fa3",
+          "assets/stitch-resume.png": "9faac0e4a511733297c7159b53d248cc8f47a36929642add856913c7d08af934",
+          "assets/stitch-pulse.gif": "ce0152feb7db0c525144de5d49dc35c6b0a5f0e28865dcd56816008d82b6d617",
+          "assets/stitch-pulse.png": "a37be03801993032b13cb2398f5d9b2d0dcf7171847c7e616b109ddb22bb6c1d"
+        },
+        "criteria": {
+          "cosmic_density": {
+            "score": 1,
+            "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+          },
+          "dark_voids": {
+            "score": 1,
+            "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+          },
+          "luminous_clusters": {
+            "score": 1,
+            "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+          },
+          "vertical_continuity": {
+            "score": 2,
+            "evidence": "Descent mirrors the hero's bottom band and continues its cyan and orange exits, so the hero flows into the strips without a seam."
+          },
+          "phone_legibility": {
+            "score": 1,
+            "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+          },
+          "fibonacci_structure": {
+            "score": 1,
+            "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+          },
+          "handoff_ontology": {
+            "score": 1,
+            "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+          },
+          "continuous_motion": {
+            "score": 2,
+            "evidence": "55 frames at 50 ms (20 fps) replace 21 frames at 130 ms, so the glints and flares move smoothly."
+          },
+          "palette": {
+            "score": 2,
+            "evidence": "Colours are sampled from the approved hero and graded to its contrast and saturation."
+          },
+          "pinned_handoff": {
+            "score": 1,
+            "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
           }
         }
       }

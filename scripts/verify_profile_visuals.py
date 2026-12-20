@@ -35,10 +35,20 @@ ASSETS = (BANNER, *(path for gif in MOTION for path in (gif, gif.removesuffix(".
 MILESTONES = (
     LEGACY_BRAND_HEADLINE,
     "I'm the builder behind",
-    "I care about what happens",
+    "Every request I take on",
     "Selected work",
     "Building in public where practical.",
 )
+# Intro copy after the resume strip: current (V15+) wording, then the archived wording.
+INTRO_MILESTONES = ("Every request I take on", "I care about what happens")
+
+
+def milestones_for(source, headline):
+    """Milestones for a page, accepting archived intro copy so old releases still verify."""
+    intro = next((text for text in INTRO_MILESTONES if text in source), MILESTONES[2])
+    return (headline, MILESTONES[1], intro, *MILESTONES[3:])
+
+
 REDUCED_MOTION = "(prefers-reduced-motion: reduce)"
 VOID_TAGS = {"area", "base", "br", "col", "embed", "hr", "img", "input",
              "link", "meta", "param", "source", "track", "wbr"}
@@ -47,9 +57,18 @@ FRAME_COUNT = 21
 FRAME_MS = 130
 NEXUS_CADENCE = (34, 80)
 V13_RELEASE = "v13"
+V15_FLOOR_RELEASE = "v14"  # catalog id that carries the V15 "Convergence seam" artwork
 V13_AGGREGATE_BYTES = 500_000
 V13_FRAME_COUNT = 21
 V13_FRAME_MS = 130
+# V15 art (catalog v14+): smooth motion, 55 frames x 5 centiseconds (Fibonacci in GIF units; 20 fps, 2.75 s loop).
+SMOOTH_FRAME_COUNT = 55
+SMOOTH_FRAME_MS = 50
+
+
+def strip_cadence(version):
+    """Frame count and delay required of the descent and resume strips for a release."""
+    return (SMOOTH_FRAME_COUNT, SMOOTH_FRAME_MS) if version >= 14 else (V13_FRAME_COUNT, V13_FRAME_MS)
 V13_ASPECT = {OPENING: 0.32, CONTINUATION: 0.30, PULSE: 0.27}
 LOOP_APPLICATIONS = (b"NETSCAPE2.0", b"ANIMEXTS1.0")
 ARTWORK_REVIEW = "assets/profile-artwork-review.json"
@@ -271,7 +290,7 @@ def checked_images(source, *, live=False, invitation=None, nexus=False):
         source = re.sub(r"(?s)<!--.*?-->", "", source)
         source = re.sub(r"(?ms)^ {0,3}(\x60{3,}|~{3,})[^\n]*\n.*?^ {0,3}\1[ \t]*$", "", source)
         source = re.sub(r"(?<!\x60)(\x60+)(?!\x60).*?(?<!\x60)\1(?!\x60)", "", source)
-    milestones = (headline_in(source, live), *MILESTONES[1:])
+    milestones = milestones_for(source, headline_in(source, live))
     page = ProfileImages(source, live, milestones)
     if not live:
         markers = (f"# {milestones[0]}", milestones[1], milestones[2],
@@ -413,8 +432,9 @@ def check_artwork(asset_bytes, *, nexus=False, report=True, release=None):
         if version >= 13:
             with Image.open(BytesIO(animation)) as probe:
                 observed = (probe.n_frames, probe.info.get("duration"))
-            cadence = observed if path == PULSE and observed in ((V13_FRAME_COUNT, V13_FRAME_MS), NEXUS_CADENCE) else (
-                (V13_FRAME_COUNT, V13_FRAME_MS) if path != PULSE else observed)
+            expected = strip_cadence(version)
+            cadence = observed if path == PULSE and observed in (expected, NEXUS_CADENCE) else (
+                expected if path != PULSE else expected)
             frames, duration = gif_timing(animation, cadence=cadence)
         else:
             cadence = NEXUS_CADENCE if nexus and path == PULSE else (FRAME_COUNT, FRAME_MS)
@@ -528,7 +548,7 @@ def check_nexus_pixels(frames, still):
             "loop_seam_ratio": deltas[-1] / typical}
 
 
-def check_motion_pixels_v13(asset_bytes):
+def check_motion_pixels_v13(asset_bytes, version=13):
     """Measure V13 artwork against version-specific gates, not V11 aesthetics."""
     from PIL import Image, ImageChops, ImageSequence
     from statistics import median
@@ -543,10 +563,11 @@ def check_motion_pixels_v13(asset_bytes):
         with Image.open(BytesIO(asset_bytes[path])) as gif:
             frames = [phone(frame.convert("RGB")) for frame in ImageSequence.Iterator(gif)]
             n_frames, delay = gif.n_frames, gif.info["duration"]
-        require(path != PULSE or (n_frames, delay) in ((V13_FRAME_COUNT, V13_FRAME_MS), NEXUS_CADENCE),
+        expected = strip_cadence(version)
+        require(path != PULSE or (n_frames, delay) in (expected, NEXUS_CADENCE),
                 f"{path} must use a version-specific Fibonacci cadence.")
-        require(path == PULSE or (n_frames, delay) == (V13_FRAME_COUNT, V13_FRAME_MS),
-                f"{path} must use the V13 21-frame/130ms cadence.")
+        require(path == PULSE or (n_frames, delay) == expected,
+                f"{path} must use the {expected[0]}-frame/{expected[1]}ms cadence.")
         gray = [frame.convert("L") for frame in frames]
         deltas = [sum(level*count for level, count in enumerate(
             ImageChops.difference(first, second).histogram()))
@@ -599,7 +620,7 @@ def check_motion_pixels_v13(asset_bytes):
 def check_motion_pixels(asset_bytes, *, nexus=False, release=None):
     """Measure the actual GIF frames after browser-like phone-scale resampling."""
     if release_version(release) >= 13:
-        return check_motion_pixels_v13(asset_bytes)
+        return check_motion_pixels_v13(asset_bytes, release_version(release))
     from PIL import Image, ImageChops, ImageSequence
 
     def phone_image(frame):
@@ -718,8 +739,10 @@ def check_quality_floor(root, asset_bytes, actual, release=None, *, capturing=Fa
     review = json.loads((root / ARTWORK_REVIEW).read_text(encoding="utf-8"))
     version = release_version(release)
     v13 = version >= 13
-    floor = review.get("quality_floor_v13" if v13 else "quality_floor")
-    expected_release = V13_RELEASE if v13 else REFERENCE_RELEASE
+    # V15 art (catalog v14+) is pinned to its own approved floor; V11 and V13 floors stay unchanged.
+    key, expected_release = (("quality_floor_v15", V15_FLOOR_RELEASE) if version >= 14 else
+                             ("quality_floor_v13", V13_RELEASE) if v13 else ("quality_floor", REFERENCE_RELEASE))
+    floor = review.get(key)
     require(isinstance(floor, dict) and floor.get("release") == expected_release
             and floor.get("phone_width_px") == PHONE_WIDTH
             and floor.get("review_scale") == {"0": "regression", "1": "matches_v11", "2": "improves_v11"},
@@ -785,7 +808,7 @@ def verify_archived_public(blocks, name, archive_files, invitation=None):
     expected_headline = headline_in((Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8"), False)
     require(headline_in(live_source, True) == expected_headline,
             "Public archived profile brand headline differs from the reviewed README.")
-    actual = ProfileImages(live_source, True, (expected_headline, *MILESTONES[1:]))
+    actual = ProfileImages(live_source, True, milestones_for(live_source, expected_headline))
     expected = [(slot, ProfileImages(block, False).images[0])
                 for slot, group in blocks.items() for block in group]
     require(len(actual.images) == len(expected), "Public profile has the wrong archived layout.")
@@ -798,7 +821,7 @@ def verify_archived_public(blocks, name, archive_files, invitation=None):
             require(actual_source.get("media") == source.get("media"), "Archived media query changed.")
             files.append((actual_source.get("srcset"), source["srcset"]))
         if slot in ("after_intro", "before_work"):
-            marker = MILESTONES[2] if slot == "after_intro" else MILESTONES[3]
+            marker = actual.milestones[2] if slot == "after_intro" else MILESTONES[3]
             next_section = actual.positions[marker]
             require(len(next_section) == 1 and position < next_section[0] and
                     not any(position < p < next_section[0] for p, _ in actual.body_text),

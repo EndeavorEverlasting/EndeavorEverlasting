@@ -13,7 +13,7 @@ class BrandCopyTests(unittest.TestCase):
         self.assertEqual(len(digest), 64)
         self.assertEqual(data["editorial"]["lead_candidate"],
                          "Turning everyday friction into robust systems.")
-        self.assertEqual(data["editorial"]["profile_body_heading"], "Making the handoff count.")
+        self.assertEqual(data["editorial"]["profile_body_heading"], "Threading cohesion through chaos.")
         self.assertNotEqual(data["editorial"]["profile_body_heading"],
                             data["editorial"]["lead_candidate"])
         self.assertEqual(data["editorial"]["previous_supporting_copy"],
