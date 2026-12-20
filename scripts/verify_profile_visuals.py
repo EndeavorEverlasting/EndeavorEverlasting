@@ -505,6 +505,239 @@ def check_v16_posters(asset_bytes):
                 f"{path} reduced-motion PNG must equal frame 1.")
 
 
+def _v16_ordered_layers(layers=None):
+    from profile_cloud_motion import LAYERS
+    selected = LAYERS if layers is None else layers
+    return tuple(sorted(selected, key=lambda name: (selected[name].get("draw_order", 0), name)))
+
+
+def check_v16_cloud_layers(layers=None, offsets=None):
+    """Check the V16 layer fields, order, loop, drift, and visibility."""
+    from profile_cloud_motion import (FRAMES, LAYER_ORDER, LAYERS, MIN_LAYER_OPACITY,
+                                      ORBS, STRIPS, drift_offset, drift_speed, lobe_center)
+    selected = LAYERS if layers is None else layers
+    require(isinstance(selected, dict) and len(selected) >= len(LAYER_ORDER),
+            "V16 cloud layers need at least far, mid, and near layers.")
+    for name in LAYER_ORDER:
+        require(name in selected and isinstance(selected[name], dict),
+                f"V16 cloud layers need a {name} layer.")
+    seen = {key: set() for key in ("seed", "scale", "opacity", "color_mix", "draw_order")}
+    for name, spec in selected.items():
+        require(isinstance(spec, dict), f"V16 cloud layer {name} must be a dictionary.")
+        seed = spec.get("seed")
+        require(isinstance(seed, int) and not isinstance(seed, bool),
+                f"V16 cloud layer {name} needs an integer seed.")
+        scale = spec.get("scale")
+        require(type(scale) in (int, float) and isfinite(scale) and scale > 0,
+                f"V16 cloud layer {name} needs a positive scale.")
+        opacity = spec.get("opacity")
+        require(type(opacity) in (int, float) and isfinite(opacity)
+                and MIN_LAYER_OPACITY <= opacity <= 1.0,
+                f"V16 cloud layer {name} needs visible opacity at least {MIN_LAYER_OPACITY}.")
+        mix = spec.get("color_mix")
+        require(isinstance(mix, (tuple, list)) and len(mix) == 2 and
+                all(type(value) in (int, float) and isfinite(value) and value >= 0 for value in mix)
+                and sum(mix) > 0,
+                f"V16 cloud layer {name} needs a two-channel color mix.")
+        draw_order = spec.get("draw_order")
+        require(isinstance(draw_order, int) and not isinstance(draw_order, bool),
+                f"V16 cloud layer {name} needs an integer draw order.")
+        drift = spec.get("drift_radius")
+        require(isinstance(drift, (tuple, list)) and len(drift) == 2 and
+                all(type(value) in (int, float) and isfinite(value) for value in drift)
+                and math.hypot(*drift) > 0,
+                f"V16 cloud layer {name} is static; drift must be nonzero.")
+        cycles = spec.get("drift_cycles", 1)
+        require(isinstance(cycles, int) and not isinstance(cycles, bool) and cycles > 0,
+                f"V16 cloud layer {name} drift must use whole cycles.")
+        radii = spec.get("radii")
+        require(isinstance(radii, (tuple, list)) and len(radii) == 2 and
+                all(type(value) in (int, float) and isfinite(value) and value > 0 for value in radii),
+                f"V16 cloud layer {name} needs positive lobe radii.")
+        values = (("seed", seed), ("scale", scale), ("opacity", opacity),
+                  ("color_mix", tuple(mix)), ("draw_order", draw_order))
+        for key, value in values:
+            require(value not in seen[key],
+                    f"V16 cloud layer {name} needs a separate {key} from other layers.")
+            seen[key].add(value)
+    require(selected["far"]["draw_order"] < selected["mid"]["draw_order"] <
+            selected["near"]["draw_order"],
+            "V16 cloud layer draw order must put far behind mid behind near.")
+    speeds = {}
+    for name in LAYER_ORDER:
+        for strip in STRIPS:
+            end = drift_offset(name, strip, 1.0, selected)
+            require(math.hypot(end[0], end[1]) <= 1e-9,
+                    f"V16 cloud layer {name} drift does not return at frame 55 on {strip}.")
+        speed = drift_speed(name, selected, FRAMES)
+        require(speed > 0, f"V16 cloud layer {name} is static; drift must be nonzero.")
+        speeds[name] = speed
+    require(speeds["far"] < speeds["mid"] < speeds["near"],
+            "V16 cloud layer drift speed order must satisfy far < mid < near.")
+    for strip in STRIPS:
+        require(ORBS.get(strip), f"V16 strip {strip} has no orbs to bind cloud lobes.")
+        for orb_index in range(len(ORBS[strip])):
+            for name in LAYER_ORDER:
+                lobe_center(strip, name, orb_index, 0.0, selected, offsets)
+                require(selected[name]["opacity"] >= MIN_LAYER_OPACITY,
+                        f"V16 cloud layer {name} is not visible on strip {strip}.")
+    return {"layers": tuple(LAYER_ORDER), "drift_speeds": speeds}
+
+
+def check_v16_orb_tracking(layers=None, offsets=None, measured_centers=None):
+    """Compare measured lobe centers to the full expected path with drift."""
+    from profile_cloud_motion import (FRAMES, LAYERS, MAX_LOBE_LAG_BASE, ORBS, STRIPS,
+                                      lobe_center, measured_lobe_center)
+    selected = LAYERS if layers is None else layers
+    measured = measured_lobe_center if measured_centers is None else measured_centers
+    max_lag = 0.0
+    for strip in STRIPS:
+        for frame in range(FRAMES):
+            phase = frame / FRAMES
+            for layer in _v16_ordered_layers(selected):
+                for orb_index in range(len(ORBS[strip])):
+                    expected = lobe_center(strip, layer, orb_index, phase, selected, offsets)
+                    actual = measured(strip, layer, orb_index, phase)
+                    lag = math.hypot(actual[0] - expected[0], actual[1] - expected[1])
+                    max_lag = max(max_lag, lag)
+                    require(lag <= MAX_LOBE_LAG_BASE,
+                            f"V16 orb tracking failed for strip {strip} frame {frame} "
+                            f"layer {layer} orb {orb_index}: measured lobe center "
+                            f"({actual[0]:.3f}, {actual[1]:.3f}) lags expected "
+                            f"({expected[0]:.3f}, {expected[1]:.3f}) by {lag:.3f} base px; "
+                            f"limit {MAX_LOBE_LAG_BASE:.1f}.")
+    return {"max_lobe_lag_base": max_lag}
+
+
+def check_v16_loop_seam(layers=None, offsets=None, measured_centers=None):
+    """Check that each cloud lobe path repeats at frame 55 and has no seam jump."""
+    from profile_cloud_motion import FRAMES, LAYERS, ORBS, STRIPS, measured_lobe_center
+    selected = LAYERS if layers is None else layers
+    measured = measured_lobe_center if measured_centers is None else measured_centers
+    for strip in STRIPS:
+        for layer in _v16_ordered_layers(selected):
+            for orb_index in range(len(ORBS[strip])):
+                path = [measured(strip, layer, orb_index, frame / FRAMES)
+                        for frame in range(FRAMES)]
+                seam = measured(strip, layer, orb_index, 1.0)
+                gap = math.hypot(seam[0] - path[0][0], seam[1] - path[0][1])
+                require(gap <= 1e-6,
+                        f"V16 loop seam failed for strip {strip} layer {layer} orb {orb_index}: "
+                        f"frame 55 differs from frame 0 by {gap:.4f} base px.")
+                steps = [math.hypot(b[0] - a[0], b[1] - a[1])
+                         for a, b in zip(path, path[1:])]
+                typical = median(steps)
+                wrap = math.hypot(path[0][0] - path[-1][0], path[0][1] - path[-1][1])
+                require(wrap <= max(2 * typical, 1e-6),
+                        f"V16 loop seam failed for strip {strip} layer {layer} orb {orb_index}: "
+                        f"frame 54 to frame 0 jumps {wrap:.4f} base px; typical step {typical:.4f}.")
+    return {"strips": len(STRIPS), "frames": FRAMES}
+
+
+def v16_cloud_containment_violations(strip, *, layers=None, offsets=None, orbs=None,
+                                     center_fn=None, frames=SMOOTH_FRAME_COUNT, cloud_min=None):
+    """Return cloud-core and text-clear-zone violations for one V16 strip."""
+    from profile_cloud_motion import (CLOUD_CORE_MIN, LAYERS, ORBS, TEXT_CLEAR, blob_state,
+                                      halo_radius, lobe_center)
+    selected = LAYERS if layers is None else layers
+    orb_specs = ORBS[strip] if orbs is None else orbs
+    threshold = CLOUD_CORE_MIN if cloud_min is None else cloud_min
+    layer_names = _v16_ordered_layers(selected)
+    radius = halo_radius()
+    box = TEXT_CLEAR.get(strip)
+    violations = []
+    min_margin = None
+    max_excursion = 0.0
+
+    def orb_xy(index, phase):
+        bi, ox, oy, ax, ay, ph, _tone = orb_specs[index]
+        cx, cy, _rx, _ry = blob_state(strip, bi, phase)
+        return (cx + ox + ax * math.cos(2 * math.pi * phase + ph),
+                cy + oy + ay * math.sin(2 * math.pi * phase + ph))
+
+    for frame in range(frames):
+        phase = frame / frames
+        for orb_index in range(len(orb_specs)):
+            ox, oy = orb_xy(orb_index, phase)
+            if box is not None:
+                x0, y0, x1, y1 = box
+                if not (ox + radius < x0 or ox - radius > x1
+                        or oy + radius < y0 or oy - radius > y1):
+                    violations.append((frame, orb_index, "text", "text", 0.0))
+            margin = 1.0
+            for k in range(24):
+                angle = 2 * math.pi * k / 24
+                px = ox + radius * math.cos(angle)
+                py = oy + radius * math.sin(angle)
+                best_q = -1e9
+                best_layer = layer_names[0]
+                for layer in layer_names:
+                    if center_fn is None:
+                        cx, cy = lobe_center(strip, layer, orb_index, phase, selected, offsets)
+                    else:
+                        cx, cy = center_fn(strip, layer, orb_index, phase)
+                    rx, ry = selected[layer]["radii"]
+                    q = 1.0 - ((px - cx) / rx) ** 2 - ((py - cy) / ry) ** 2
+                    if q > best_q:
+                        best_q, best_layer = q, layer
+                margin = min(margin, best_q)
+                if best_q < threshold:
+                    excursion = threshold - best_q
+                    max_excursion = max(max_excursion, excursion)
+                    violations.append((frame, orb_index, best_layer, "cloud", excursion))
+            if min_margin is None or margin < min_margin:
+                min_margin = margin
+    return max_excursion, min_margin, violations
+
+
+def check_v16_cloud_containment(layers=None, offsets=None, orbs=None, center_fn=None):
+    """Verify the V16 cloud core and clear text zone on every strip frame."""
+    from profile_cloud_motion import CLOUD_CORE_MIN, STRIPS
+    margins = {}
+    for strip in STRIPS:
+        strip_orbs = orbs.get(strip) if isinstance(orbs, dict) else orbs
+        excursion, margin, violations = v16_cloud_containment_violations(
+            strip, layers=layers, offsets=offsets, orbs=strip_orbs, center_fn=center_fn)
+        if violations:
+            frame, orb_index, layer, kind, _amount = violations[0]
+            if kind == "text":
+                raise ProfileCheckError(
+                    f"V16 containment failed for strip {strip} frame {frame} layer text "
+                    f"orb {orb_index}: orb halo enters the clear text box "
+                    f"(measured margin {margin:.4f}).")
+            raise ProfileCheckError(
+                f"V16 containment failed for strip {strip} frame {frame} layer {layer} "
+                f"orb {orb_index}: orb halo leaves cloud core, maximum excursion "
+                f"{excursion:.4f} field units (measured margin {margin:.4f}).")
+        require(excursion == 0 and margin is not None and margin >= CLOUD_CORE_MIN,
+                f"V16 {strip} orb containment margin is too small: measured {margin:.4f}.")
+        margins[strip] = margin
+    return margins
+
+
+def check_v16_cloud_motion(*, layers=None, offsets=None, orbs=None,
+                           measured_centers=None, center_fn=None, report=True):
+    """Run all V16 cloud-layer, orb-tracking, loop, and containment checks."""
+    from profile_cloud_motion import LAYERS
+    selected = LAYERS if layers is None else layers
+    layer_info = check_v16_cloud_layers(selected, offsets)
+    tracking = check_v16_orb_tracking(selected, offsets, measured_centers)
+    seam = check_v16_loop_seam(selected, offsets, measured_centers)
+    margins = check_v16_cloud_containment(selected, offsets, orbs, center_fn)
+    if report:
+        speeds = layer_info["drift_speeds"]
+        print(f"PASS V16 cloud layers: {len(layer_info['layers'])} layers; drift speeds "
+              + ", ".join(f"{name} {speeds[name]:.2f}" for name in layer_info["layers"])
+              + " base px per loop", flush=True)
+        print(f"PASS V16 orb tracking: max lobe lag {tracking['max_lobe_lag_base']:.4f} base px "
+              f"on {seam['strips']} strips x {seam['frames']} frames", flush=True)
+        print("PASS V16 cloud containment: "
+              + ", ".join(f"{name} min margin {margin:.4f}" for name, margin in margins.items()),
+              flush=True)
+    return {"layers": layer_info, "orb_tracking": tracking, "loop": seam,
+            "containment": margins}
+
+
 def check_artwork(asset_bytes, *, nexus=False, report=True, release=None):
     from PIL import Image
     banner_paths = [path for path in asset_bytes if path.endswith(("hero.svg", "hero.png"))]
@@ -549,6 +782,8 @@ def check_artwork(asset_bytes, *, nexus=False, report=True, release=None):
         if report:
             for name, margin in margins.items():
                 print(f"PASS {name} orb containment: max excursion 0, min cloud margin {margin:.4f}", flush=True)
+    if version >= 16:
+        check_v16_cloud_motion(report=report)
 
 
 def check_cosmic_density(image, path):
