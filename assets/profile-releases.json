@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "active": {
-    "id": "v14",
+    "id": "v15",
     "archive": true
   },
   "versions": {
@@ -339,6 +339,74 @@
           "pinned_handoff": {
             "score": 1,
             "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+          }
+        }
+      }
+    },
+    "v15": {
+      "title": "V16 Convergence seam — 2048 px strips",
+      "source_commit": null,
+      "files": {
+        "README.md": "563dfd06b0ba24cb30ffb42bc5b0c950c8a924162612210ac1b8c3be5e03411c",
+        "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+        "assets/stitch-descent.gif": "b8ac3cde7628737bc7b92d81f23479b5ebe85e6d6bdd020ab49b3194b92a07ad",
+        "assets/stitch-descent.png": "6b6c352a4cc549a5f51addb2543303d8b2d1b2c4a433e50437d56b51916c0109",
+        "assets/stitch-pulse.gif": "10ee0adf06cdb7515f7d7149154a581bf3f350c037f5c83c01cb9ed80a260c91",
+        "assets/stitch-pulse.png": "5034be1233c810201120cfe40f75b224d0d57a578b6c75c5f3ea7717e04d7ed7",
+        "assets/stitch-resume.gif": "4ec06c2ff8955d79ec1a77a6cf7168eba339be68f22c8a12f9cb365a11f7b70f",
+        "assets/stitch-resume.png": "234b4e54e06bc98407700da4ee3414f7943df27573ea866f4519674f9e3df2c1"
+      },
+      "quality_evaluation": {
+        "baseline": "v11",
+        "sha256": {
+          "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+          "assets/stitch-descent.gif": "b8ac3cde7628737bc7b92d81f23479b5ebe85e6d6bdd020ab49b3194b92a07ad",
+          "assets/stitch-descent.png": "6b6c352a4cc549a5f51addb2543303d8b2d1b2c4a433e50437d56b51916c0109",
+          "assets/stitch-resume.gif": "4ec06c2ff8955d79ec1a77a6cf7168eba339be68f22c8a12f9cb365a11f7b70f",
+          "assets/stitch-resume.png": "234b4e54e06bc98407700da4ee3414f7943df27573ea866f4519674f9e3df2c1",
+          "assets/stitch-pulse.gif": "10ee0adf06cdb7515f7d7149154a581bf3f350c037f5c83c01cb9ed80a260c91",
+          "assets/stitch-pulse.png": "5034be1233c810201120cfe40f75b224d0d57a578b6c75c5f3ea7717e04d7ed7"
+        },
+        "criteria": {
+          "cosmic_density": {
+            "score": 1,
+            "evidence": "V16 2048 px Convergence seam: decoded GIF frames and PNG posters checked at 2048 px, 480 px, and 255 px; filaments and depth remain visible with a 64-colour shared palette."
+          },
+          "dark_voids": {
+            "score": 1,
+            "evidence": "V16 2048 px Convergence seam: decoded GIF frames checked at 2048 px and 255 px; dark pockets between animated cloud banks stay distinct and edges stay subdued."
+          },
+          "luminous_clusters": {
+            "score": 1,
+            "evidence": "V16 2048 px Convergence seam: junctions, contained orb cores, and moving cloud rims stay visible at 2048 px and phone width without harsh flashing."
+          },
+          "vertical_continuity": {
+            "score": 2,
+            "evidence": "Descent mirrors the hero's bottom band and continues its cyan and orange exits, so the hero flows into the strips without a seam."
+          },
+          "phone_legibility": {
+            "score": 1,
+            "evidence": "V16 2048 px Convergence seam: Explore the projects. and Build with me. stay crisp and stationary in the GIF and poster; orb halos stay outside the clear text box."
+          },
+          "fibonacci_structure": {
+            "score": 1,
+            "evidence": "V16 keeps the Fibonacci composition and the 55-frame, 50 ms cadence in all three scenes at 2048 px."
+          },
+          "handoff_ontology": {
+            "score": 1,
+            "evidence": "V16 keeps the banner, opening, continuation, and linked invitation handoff while re-rendering the same sequence at 2048 px."
+          },
+          "continuous_motion": {
+            "score": 2,
+            "evidence": "55 frames at 50 ms (20 fps) with slow cloud drift and contained orb motion replace the 480 px art; glints and flares stay smooth."
+          },
+          "palette": {
+            "score": 2,
+            "evidence": "Colours remain sampled from the approved hero and graded to its contrast and saturation; cyan and ember roles are preserved at 64 shared colours."
+          },
+          "pinned_handoff": {
+            "score": 1,
+            "evidence": "The closing GIF, PNG poster, and repository link keep the two-line invitation readable; contained orbs sit left and right of the clear text box."
           }
         }
       }

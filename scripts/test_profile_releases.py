@@ -161,19 +161,24 @@ class ProfileReleaseTests(unittest.TestCase):
 
     def test_capture_creates_the_next_version_and_keeps_old_archives(self):
         data = catalog(self.root)
-        # Exercise capture on v13 -> v14 so this fixture stays independent of the
-        # current 2048 px release and its V16 gates. Keep v14's working-URL README
-        # as the capture source before removing newer catalog entries.
-        source_bytes = (self.root / ARCHIVES / "v14" / "README.md").read_bytes()
-        for old in [version for version in data["versions"] if int(version[1:]) > 13]:
-            del data["versions"][old]
-            shutil.rmtree(self.root / ARCHIVES / old, ignore_errors=True)
-        current = "v13"
-        next_version = "v14"
-        # Modern capture is based on the reviewed working art, even if this PR
-        # starts at an older selected version.
-        (self.root / "README.md").write_bytes(source_bytes)
-        source = self.root / "README.md"
+        current = max(data["versions"], key=lambda version: int(version[1:]))
+        next_version = f"v{int(current[1:]) + 1:02d}"
+        pixel_width = int.from_bytes((self.root / "assets/stitch-descent.gif").read_bytes()[6:8], "little")
+        if pixel_width < 2048:
+            # Keep legacy 480 px fixtures independent of the 2048 px V16 gates:
+            # exercise capture on v13 -> v14 with v14's working-URL README.
+            source_bytes = (self.root / ARCHIVES / "v14" / "README.md").read_bytes()
+            for old in [version for version in data["versions"] if int(version[1:]) > 13]:
+                del data["versions"][old]
+                shutil.rmtree(self.root / ARCHIVES / old, ignore_errors=True)
+            current = "v13"
+            next_version = "v14"
+            (self.root / "README.md").write_bytes(source_bytes)
+            source = self.root / "README.md"
+        else:
+            # Modern 2048 px fixtures use the current archive's working-URL README.
+            source = self.root / ARCHIVES / current / "README.md"
+            shutil.copyfile(source, self.root / "README.md")
         data["active"] = {"id": current, "archive": False}
         (self.root / CATALOG).write_bytes(encode(data))
         # Catalog edits must be committed before capture; unreviewed working art is rejected.
@@ -209,8 +214,10 @@ class ProfileReleaseTests(unittest.TestCase):
             key: {"v11": value, "unit": "fixture", "direction": "within", "tolerance": 10**6}
             for key, value in measured.items()
         }
-        floor_key, floor_release = (("quality_floor_v15", "v14") if int(next_version[1:]) >= 14
-                                    else ("quality_floor_v13", "v13"))
+        version_number = int(next_version[1:])
+        floor_key, floor_release = (("quality_floor_v16", "v15") if version_number >= 15 else
+                                    ("quality_floor_v15", "v14") if version_number >= 14 else
+                                    ("quality_floor_v13", "v13"))
         review[floor_key] = {
             "release": floor_release, "phone_width_px": 255,
             "review_scale": {"0": "regression", "1": "matches_v11", "2": "improves_v11"},

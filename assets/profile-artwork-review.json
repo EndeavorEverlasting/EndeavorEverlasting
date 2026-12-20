@@ -1,26 +1,26 @@
 {
   "version": 1,
   "observations": {
-    "cosmic_density": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero.",
-    "dark_voids": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero.",
-    "luminous_clusters": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero.",
+    "cosmic_density": "V16 2048 px Convergence seam: decoded GIF frames and PNG posters checked at 2048 px, 480 px, and 255 px; filaments and depth remain visible with a 64-colour shared palette.",
+    "dark_voids": "V16 2048 px Convergence seam: decoded GIF frames checked at 2048 px and 255 px; dark pockets between animated cloud banks stay distinct and edges stay subdued.",
+    "luminous_clusters": "V16 2048 px Convergence seam: junctions, contained orb cores, and moving cloud rims stay visible at 2048 px and phone width without harsh flashing.",
     "vertical_continuity": "Descent mirrors the hero's bottom band and continues its cyan and orange exits, so the hero flows into the strips without a seam.",
-    "phone_legibility": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero.",
-    "fibonacci_structure": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero.",
-    "handoff_ontology": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero.",
-    "continuous_motion": "55 frames at 50 ms (20 fps) replace 21 frames at 130 ms, so the glints and flares move smoothly.",
-    "palette": "Colours are sampled from the approved hero and graded to its contrast and saturation.",
-    "pinned_handoff": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+    "phone_legibility": "V16 2048 px Convergence seam: Explore the projects. and Build with me. stay crisp and stationary in the GIF and poster; orb halos stay outside the clear text box.",
+    "fibonacci_structure": "V16 keeps the Fibonacci composition and the 55-frame, 50 ms cadence in all three scenes at 2048 px.",
+    "handoff_ontology": "V16 keeps the banner, opening, continuation, and linked invitation handoff while re-rendering the same sequence at 2048 px.",
+    "continuous_motion": "55 frames at 50 ms (20 fps) with slow cloud drift and contained orb motion replace the 480 px art; glints and flares stay smooth.",
+    "palette": "Colours remain sampled from the approved hero and graded to its contrast and saturation; cyan and ember roles are preserved at 64 shared colours.",
+    "pinned_handoff": "The closing GIF, PNG poster, and repository link keep the two-line invitation readable; contained orbs sit left and right of the clear text box."
   },
   "sha256": {
     "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
-    "assets/stitch-descent.gif": "d4d880652d384f3dca2b10db2ea30b0ceee707e80073567fc296762fd76cb203",
-    "assets/stitch-descent.png": "83bf3b2071227b9eff79cc26d041f222297602f965ec051ec10bedd541a3b296",
-    "assets/stitch-resume.gif": "4ba07891c799a158def44a37c949a2199fbe3c948a73946f0f07859bf0c84fa3",
-    "assets/stitch-resume.png": "9faac0e4a511733297c7159b53d248cc8f47a36929642add856913c7d08af934",
-    "assets/stitch-pulse.gif": "ce0152feb7db0c525144de5d49dc35c6b0a5f0e28865dcd56816008d82b6d617",
-    "assets/stitch-pulse.png": "a37be03801993032b13cb2398f5d9b2d0dcf7171847c7e616b109ddb22bb6c1d",
-    "scripts/render_profile_motion.py": "ed59f0b78f0dcbb704a5791f1ccaa22b622dc8d7fc684d3b59cabce329e6943d"
+    "assets/stitch-descent.gif": "b8ac3cde7628737bc7b92d81f23479b5ebe85e6d6bdd020ab49b3194b92a07ad",
+    "assets/stitch-descent.png": "6b6c352a4cc549a5f51addb2543303d8b2d1b2c4a433e50437d56b51916c0109",
+    "assets/stitch-resume.gif": "4ec06c2ff8955d79ec1a77a6cf7168eba339be68f22c8a12f9cb365a11f7b70f",
+    "assets/stitch-resume.png": "234b4e54e06bc98407700da4ee3414f7943df27573ea866f4519674f9e3df2c1",
+    "assets/stitch-pulse.gif": "10ee0adf06cdb7515f7d7149154a581bf3f350c037f5c83c01cb9ed80a260c91",
+    "assets/stitch-pulse.png": "5034be1233c810201120cfe40f75b224d0d57a578b6c75c5f3ea7717e04d7ed7",
+    "scripts/render_profile_motion.py": "365f8aa09c1f51354a3f410a33297704dc235806156bdfc407308b525d408881"
   },
   "quality_floor": {
     "release": "v11",
@@ -673,25 +673,25 @@
     "baseline": "v11",
     "sha256": {
       "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
-      "assets/stitch-descent.gif": "d4d880652d384f3dca2b10db2ea30b0ceee707e80073567fc296762fd76cb203",
-      "assets/stitch-descent.png": "83bf3b2071227b9eff79cc26d041f222297602f965ec051ec10bedd541a3b296",
-      "assets/stitch-resume.gif": "4ba07891c799a158def44a37c949a2199fbe3c948a73946f0f07859bf0c84fa3",
-      "assets/stitch-resume.png": "9faac0e4a511733297c7159b53d248cc8f47a36929642add856913c7d08af934",
-      "assets/stitch-pulse.gif": "ce0152feb7db0c525144de5d49dc35c6b0a5f0e28865dcd56816008d82b6d617",
-      "assets/stitch-pulse.png": "a37be03801993032b13cb2398f5d9b2d0dcf7171847c7e616b109ddb22bb6c1d"
+      "assets/stitch-descent.gif": "b8ac3cde7628737bc7b92d81f23479b5ebe85e6d6bdd020ab49b3194b92a07ad",
+      "assets/stitch-descent.png": "6b6c352a4cc549a5f51addb2543303d8b2d1b2c4a433e50437d56b51916c0109",
+      "assets/stitch-resume.gif": "4ec06c2ff8955d79ec1a77a6cf7168eba339be68f22c8a12f9cb365a11f7b70f",
+      "assets/stitch-resume.png": "234b4e54e06bc98407700da4ee3414f7943df27573ea866f4519674f9e3df2c1",
+      "assets/stitch-pulse.gif": "10ee0adf06cdb7515f7d7149154a581bf3f350c037f5c83c01cb9ed80a260c91",
+      "assets/stitch-pulse.png": "5034be1233c810201120cfe40f75b224d0d57a578b6c75c5f3ea7717e04d7ed7"
     },
     "criteria": {
       "cosmic_density": {
         "score": 1,
-        "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+        "evidence": "V16 2048 px Convergence seam: decoded GIF frames and PNG posters checked at 2048 px, 480 px, and 255 px; filaments and depth remain visible with a 64-colour shared palette."
       },
       "dark_voids": {
         "score": 1,
-        "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+        "evidence": "V16 2048 px Convergence seam: decoded GIF frames checked at 2048 px and 255 px; dark pockets between animated cloud banks stay distinct and edges stay subdued."
       },
       "luminous_clusters": {
         "score": 1,
-        "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+        "evidence": "V16 2048 px Convergence seam: junctions, contained orb cores, and moving cloud rims stay visible at 2048 px and phone width without harsh flashing."
       },
       "vertical_continuity": {
         "score": 2,
@@ -699,27 +699,27 @@
       },
       "phone_legibility": {
         "score": 1,
-        "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+        "evidence": "V16 2048 px Convergence seam: Explore the projects. and Build with me. stay crisp and stationary in the GIF and poster; orb halos stay outside the clear text box."
       },
       "fibonacci_structure": {
         "score": 1,
-        "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+        "evidence": "V16 keeps the Fibonacci composition and the 55-frame, 50 ms cadence in all three scenes at 2048 px."
       },
       "handoff_ontology": {
         "score": 1,
-        "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+        "evidence": "V16 keeps the banner, opening, continuation, and linked invitation handoff while re-rendering the same sequence at 2048 px."
       },
       "continuous_motion": {
         "score": 2,
-        "evidence": "55 frames at 50 ms (20 fps) replace 21 frames at 130 ms, so the glints and flares move smoothly."
+        "evidence": "55 frames at 50 ms (20 fps) with slow cloud drift and contained orb motion replace the 480 px art; glints and flares stay smooth."
       },
       "palette": {
         "score": 2,
-        "evidence": "Colours are sampled from the approved hero and graded to its contrast and saturation."
+        "evidence": "Colours remain sampled from the approved hero and graded to its contrast and saturation; cyan and ember roles are preserved at 64 shared colours."
       },
       "pinned_handoff": {
         "score": 1,
-        "evidence": "V15 Convergence seam: owner-approved on 2026-12-19 after side-by-side review of decoded GIF frames at 480 px and 255 px, stacked under the hero."
+        "evidence": "The closing GIF, PNG poster, and repository link keep the two-line invitation readable; contained orbs sit left and right of the clear text box."
       }
     }
   },
@@ -998,5 +998,299 @@
       }
     },
     "note": "V15 Convergence seam, approved by the owner on 2026-12-19. Values are the measured approved art; tolerances and directions copied from the V13 floor. Matches the hero's slate field, so dark-void fractions are far lower than V11/V13."
+  },
+  "quality_floor_v16": {
+    "release": "v15",
+    "phone_width_px": 255,
+    "decoder": "Pillow 13.0.0; RGB Lanczos downsampling followed by luminance measurements",
+    "review_scale": {
+      "0": "regression",
+      "1": "matches_v11",
+      "2": "improves_v11"
+    },
+    "gate_summary": {
+      "width_px": 2048,
+      "dimensions": {
+        "opening": [
+          2048,
+          674
+        ],
+        "continuation": [
+          2048,
+          905
+        ],
+        "pulse": [
+          2048,
+          674
+        ]
+      },
+      "gif_bytes_per_file_max": 2000000,
+      "gif_aggregate_bytes_max": 6000000,
+      "frame_count": 55,
+      "frame_ms": 50,
+      "colors": 64,
+      "version_specific": true,
+      "v11_floor_unchanged": true,
+      "contained_orb_gate": true,
+      "poster_equals_frame_1": true
+    },
+    "criteria": {
+      "cosmic_density": {
+        "matches": "The approved illustrations retain their fine interlaced filaments at 255 px.",
+        "improves": "The filaments stay distinct without a denser replacement field.",
+        "measurements": {
+          "opening.first_frame.filament_fraction": {
+            "v11": 0.8425770308123249,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.03
+          },
+          "opening.still.filament_fraction": {
+            "v11": 0.8425770308123249,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.03
+          },
+          "continuation.first_frame.filament_fraction": {
+            "v11": 0.8555266354329343,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.03
+          },
+          "continuation.still.filament_fraction": {
+            "v11": 0.8555266354329343,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.03
+          }
+        }
+      },
+      "dark_voids": {
+        "matches": "The approved dark negative space remains visible between filaments.",
+        "improves": "The voids keep the prose and banner readable without flattening the art.",
+        "measurements": {
+          "opening.first_frame.dark_void_fraction": {
+            "v11": 0.11830065359477124,
+            "unit": "pixel_fraction",
+            "direction": "within",
+            "tolerance": 0.06
+          },
+          "opening.still.dark_void_fraction": {
+            "v11": 0.11830065359477124,
+            "unit": "pixel_fraction",
+            "direction": "within",
+            "tolerance": 0.06
+          },
+          "continuation.first_frame.dark_void_fraction": {
+            "v11": 0.12361617213256984,
+            "unit": "pixel_fraction",
+            "direction": "within",
+            "tolerance": 0.06
+          },
+          "continuation.still.dark_void_fraction": {
+            "v11": 0.12361617213256984,
+            "unit": "pixel_fraction",
+            "direction": "within",
+            "tolerance": 0.06
+          }
+        }
+      },
+      "luminous_clusters": {
+        "matches": "Approved luminous junctions remain the focal points of each scene.",
+        "improves": "The junctions read more clearly against the retained dark field.",
+        "measurements": {}
+      },
+      "vertical_continuity": {
+        "matches": "The outgoing and incoming light profiles meet across each text break.",
+        "improves": "The handoff reads as one page-wide composition.",
+        "measurements": {
+          "handoff.edge_light_profile_distance": {
+            "v11": 0.7591968134771774,
+            "unit": "normalized_profile_distance",
+            "direction": "maximum",
+            "tolerance": 0.1
+          }
+        }
+      },
+      "phone_legibility": {
+        "matches": "All three scenes and the baked closing invitation remain readable at 255 px.",
+        "improves": "The two-line invitation reads without wrapping at phone width.",
+        "measurements": {
+          "opening.height_at_phone_px": {
+            "v11": 84,
+            "unit": "pixels",
+            "direction": "minimum",
+            "tolerance": 0
+          },
+          "continuation.height_at_phone_px": {
+            "v11": 113,
+            "unit": "pixels",
+            "direction": "minimum",
+            "tolerance": 0
+          },
+          "nexus.height_at_phone_px": {
+            "v11": 84,
+            "unit": "pixels",
+            "direction": "minimum",
+            "tolerance": 0
+          },
+          "nexus.text_bright_fraction_min": {
+            "v11": 2.0520184544405997,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.02
+          }
+        }
+      },
+      "fibonacci_structure": {
+        "matches": "V13 uses the version-specific 21-frame 130ms cadence in all three scenes.",
+        "improves": "The shared rhythm reads consistently across the full page.",
+        "measurements": {
+          "opening.frames": {
+            "v11": 55,
+            "unit": "frames",
+            "direction": "within",
+            "tolerance": 0
+          },
+          "opening.frame_delay_ms": {
+            "v11": 50,
+            "unit": "milliseconds",
+            "direction": "within",
+            "tolerance": 0
+          },
+          "continuation.frames": {
+            "v11": 55,
+            "unit": "frames",
+            "direction": "within",
+            "tolerance": 0
+          },
+          "continuation.frame_delay_ms": {
+            "v11": 50,
+            "unit": "milliseconds",
+            "direction": "within",
+            "tolerance": 0
+          },
+          "nexus.frames": {
+            "v11": 55,
+            "unit": "frames",
+            "direction": "within",
+            "tolerance": 0
+          },
+          "nexus.frame_delay_ms": {
+            "v11": 50,
+            "unit": "milliseconds",
+            "direction": "within",
+            "tolerance": 0
+          }
+        }
+      },
+      "handoff_ontology": {
+        "matches": "The banner feeds the opener, the relay continues beneath the introduction, and the nexus leads to public work.",
+        "improves": "The sequence states that progression more clearly.",
+        "measurements": {}
+      },
+      "continuous_motion": {
+        "matches": "All three scenes carry visible motion and repeat without a jump.",
+        "improves": "The motion stays fluid at phone width.",
+        "measurements": {
+          "opening.frame_delta_median": {
+            "v11": 6623.0,
+            "unit": "luminance_delta_sum",
+            "direction": "minimum",
+            "tolerance": 2
+          },
+          "opening.loop_seam_ratio": {
+            "v11": 1.1218481050883287,
+            "unit": "ratio",
+            "direction": "maximum",
+            "tolerance": 0.05
+          },
+          "continuation.frame_delta_median": {
+            "v11": 8786.0,
+            "unit": "luminance_delta_sum",
+            "direction": "minimum",
+            "tolerance": 2
+          },
+          "continuation.loop_seam_ratio": {
+            "v11": 0.5055770544047348,
+            "unit": "ratio",
+            "direction": "maximum",
+            "tolerance": 0.05
+          },
+          "nexus.frame_delta_median": {
+            "v11": 7907.5,
+            "unit": "luminance_delta_sum",
+            "direction": "minimum",
+            "tolerance": 2
+          },
+          "nexus.loop_seam_ratio": {
+            "v11": 0.9100221308883971,
+            "unit": "ratio",
+            "direction": "maximum",
+            "tolerance": 0.05
+          }
+        }
+      },
+      "palette": {
+        "matches": "Cyan and ember accents remain distinguishable in the approved muted field.",
+        "improves": "The accents separate more clearly against the dark voids.",
+        "measurements": {
+          "opening.first_frame.blue_fraction": {
+            "v11": 0.7211951447245565,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.02
+          },
+          "opening.still.blue_fraction": {
+            "v11": 0.7211951447245565,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.02
+          },
+          "continuation.first_frame.blue_fraction": {
+            "v11": 0.7381225056394239,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.02
+          },
+          "continuation.still.blue_fraction": {
+            "v11": 0.7381225056394239,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.02
+          },
+          "opening.first_frame.ember_fraction": {
+            "v11": 0.03207282913165266,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.02
+          },
+          "opening.still.ember_fraction": {
+            "v11": 0.03207282913165266,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.02
+          },
+          "continuation.first_frame.ember_fraction": {
+            "v11": 0.020544855110185667,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.02
+          },
+          "continuation.still.ember_fraction": {
+            "v11": 0.020544855110185667,
+            "unit": "pixel_fraction",
+            "direction": "minimum",
+            "tolerance": 0.02
+          }
+        }
+      },
+      "pinned_handoff": {
+        "matches": "The closing GIF, still and repository link keep the invitation accessible.",
+        "improves": "The invitation reads more immediately at phone width.",
+        "measurements": {}
+      }
+    },
+    "note": "V16 2048 px strips, rendered for catalog v15. Values are the measured delivered art; directions and tolerances copied from the V15 floor. Adds exact 2048 px dimensions, 2 MB per GIF / 6 MB aggregate gates, orb containment on every frame, and poster equals frame 1. Keeps the approved V15 Convergence seam identity, palette roles, copy, and 55 x 50 ms cadence."
   }
 }

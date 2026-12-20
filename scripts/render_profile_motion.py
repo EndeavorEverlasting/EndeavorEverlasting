@@ -2,7 +2,9 @@
 """Render one cosmic-web density field in three slices for the profile README."""
 import argparse
 from dataclasses import dataclass
+import math
 from math import pi, tau
+import os
 from pathlib import Path
 
 ASSETS = Path(__file__).resolve().parents[1] / "assets"
@@ -468,6 +470,528 @@ def render_nexus_footer(output):
                     duration=NEXUS_FRAME_MS, loop=0, disposal=1, optimize=True)
 
 
+# --- V16: 2048 px Convergence seam strips, animated clouds and contained orbs ---
+# Base drawing coordinates keep the approved 480 px composition; V16_TARGET_WIDTH
+# re-renders the procedural scene at 2048 px and scales legacy blur constants by
+# V16_LEG. The static PNG poster is saved from frame 1 of the encoded GIF.
+PHI = (1 + math.sqrt(5)) / 2
+V16_TARGET_WIDTH = 2048
+V16_BASE_WIDTH = 480
+V16_K = V16_TARGET_WIDTH / V16_BASE_WIDTH
+V16_LEG = V16_K / 3.0
+V16_C = lambda *v: __import__("numpy").array(v) / 255
+V16_FRAMES = 55
+V16_FRAME_MS = 50
+V16_COLORS = 64
+V16_DITHER = 6.0
+V16_FONTS = (
+    os.environ.get("MOONWAKE_V16_FONTS"),
+    "C:/Users/CheeksMcClappeth/dev/design-references/anthropic-skills/skills/canvas-design/canvas-fonts/",
+    "/usr/share/fonts/truetype/liberation/",
+    "/usr/share/fonts/truetype/dejavu/",
+)
+ORB_HALO_BASE = 4.6
+ORB_CORE_BASE = 1.8
+V16_BLOBS = {
+    "descent": [
+        (150, 55, 70, 42, 5, 3, 0.10), (300, 95, 66, 38, 4, 3, 1.20),
+        (105, 115, 54, 36, 4, 2, 2.40), (240, 138, 58, 30, 5, 2, 3.10),
+    ],
+    "resume": [
+        (165, 65, 66, 52, 5, 4, 0.20), (340, 150, 62, 48, 5, 3, 1.40),
+        (255, 45, 58, 36, 4, 3, 2.60), (408, 100, 50, 44, 4, 3, 3.50),
+        (82, 160, 48, 44, 4, 3, 4.10),
+    ],
+    "pulse": [
+        (45, 56, 40, 40, 3, 3, 0.30), (435, 58, 40, 40, 3, 3, 1.60),
+        (52, 112, 36, 34, 3, 2, 2.90), (428, 112, 36, 34, 3, 2, 4.00),
+    ],
+}
+V16_ORBS = {
+    "descent": [
+        (0, 12, 3, 2.0, 1.2, 0.0, 0), (1, -10, 4, 1.8, 1.4, 1.7, 1),
+        (2, 8, -5, 1.5, 1.1, 3.1, 0), (3, -6, 2, 1.6, 1.0, 4.4, 1),
+    ],
+    "resume": [
+        (0, 10, 4, 2.0, 1.5, 0.2, 0), (1, -8, -4, 2.0, 1.3, 1.4, 1),
+        (2, 6, 3, 1.7, 1.2, 2.7, 0), (3, -5, 4, 1.8, 1.2, 3.8, 1),
+    ],
+    "pulse": [
+        (0, 3, 4, 1.4, 1.2, 0.0, 0), (1, -3, 4, 1.4, 1.2, 1.6, 1),
+        (2, 3, -3, 1.2, 1.0, 3.0, 0), (3, -3, -3, 1.2, 1.0, 4.2, 1),
+    ],
+}
+V16_TEXT_CLEAR = {"pulse": (0.18 * 480, 0.22 * 158, 0.82 * 480, 0.78 * 158)}
+_V16_HB = None
+_V16_HB_SOURCE = None
+
+
+def v16_font_path(filename, bold=False):
+    names = [filename]
+    names += (["LiberationSans-Bold.ttf", "DejaVuSans-Bold.ttf", "arialbd.ttf"] if bold
+              else ["LiberationSans-Regular.ttf", "DejaVuSans.ttf", "arial.ttf"])
+    for directory in V16_FONTS:
+        if not directory:
+            continue
+        for name in names:
+            candidate = Path(directory) / name
+            if candidate.is_file():
+                return str(candidate)
+    fallback = Path("C:/Windows/Fonts") / ("arialbd.ttf" if bold else "arial.ttf")
+    if fallback.is_file():
+        return str(fallback)
+    raise FileNotFoundError(
+        "No V16 text font found. Set MOONWAKE_V16_FONTS to the canvas-fonts directory.")
+
+
+def blob_state(blob, phase):
+    cx, cy, rx, ry, dx, dy, ph = blob
+    return (cx + dx * math.sin(2 * math.pi * phase + ph),
+            cy + dy * math.cos(2 * math.pi * phase + ph), rx, ry)
+
+
+def orb_state(name, index, phase):
+    bi, ox, oy, ax, ay, ph, tone = V16_ORBS[name][index]
+    cx, cy, rx, ry = blob_state(V16_BLOBS[name][bi], phase)
+    return (cx + ox + ax * math.cos(2 * math.pi * phase + ph),
+            cy + oy + ay * math.sin(2 * math.pi * phase + ph), tone)
+
+
+def containment_violations(name, halo=ORB_HALO_BASE, text_box=None, frames=55,
+                           blob_override=None, orb_override=None):
+    """Measure cloud/orb containment with the shared verifier geometry."""
+    from verify_profile_visuals import orb_containment_violations
+
+    blobs = V16_BLOBS[name] if blob_override is None else blob_override
+    orbs = V16_ORBS[name] if orb_override is None else orb_override
+    box = V16_TEXT_CLEAR.get(name) if text_box is None else text_box
+    return orb_containment_violations(blobs, orbs, halo, text_box=box, frames=frames)
+
+
+def v16_fbm(h, w, seed, scale, octaves=5):
+    import numpy as np
+    from scipy.ndimage import gaussian_filter
+    rng = np.random.default_rng(seed)
+    out = np.zeros((h, w))
+    amp = 1.0
+    for o in range(octaves):
+        s = scale / (PHI ** o)
+        n = gaussian_filter(rng.standard_normal((h, w)), max(s, 0.6), mode="wrap")
+        out += amp * n / (n.std() + 1e-9)
+        amp /= PHI
+    return out / out.std()
+
+
+def v16_splat(buf, xs, ys, wts):
+    import numpy as np
+    h, w = buf.shape
+    m = (xs >= 0) & (xs < w - 1) & (ys >= 0) & (ys < h - 1)
+    xi = xs[m].astype(int)
+    yi = ys[m].astype(int)
+    np.add.at(buf, (yi, xi), wts[m])
+
+
+def v16_ribbon(w, h, curve, seed, strands=1300, spread=10.0):
+    import numpy as np
+    rng = np.random.default_rng(seed)
+    warp = v16_fbm(h, w, seed + 1, 18 * V16_LEG)
+    t = np.linspace(0, 1, int(1400 * V16_LEG))
+    cx, cy = curve(t)
+    dx = np.gradient(cx)
+    dy = np.gradient(cy)
+    L = np.hypot(dx, dy) + 1e-9
+    nx, ny = -dy / L, dx / L
+    acc = np.zeros((h, w))
+    for _ in range(int(strands * V16_LEG)):
+        off = rng.normal(0, spread) * V16_K
+        wob = rng.uniform(1.5, 5) * V16_K
+        ph = rng.uniform(0, 6.28)
+        fr = rng.uniform(2, 9)
+        o = (off * (0.35 + 0.65 * np.abs(np.sin(t * math.pi * PHI * 2 + ph)))
+             + wob * np.sin(t * fr * 6.28 + ph))
+        x = cx + nx * o
+        y = cy + ny * o
+        xi = np.clip(x.astype(int), 0, w - 1)
+        yi = np.clip(y.astype(int), 0, h - 1)
+        x = x + 6 * V16_K * warp[yi, xi]
+        v16_splat(acc, x, y, np.full(t.shape, rng.uniform(0.2, 1.0) / (1 + abs(off) / (spread * V16_K))))
+    return acc
+
+
+def v16_grade(x):
+    import numpy as np
+    x = x / (1 + 0.35 * np.clip(x - 0.75, 0, None))
+    l = x.mean(2, keepdims=True) + 1e-6
+    sat = 1 + 0.6 * np.clip((l - 0.25) / 0.35, 0, 1)
+    x = l + (x - l) * sat
+    x = x * (np.clip(l, 0, 1) ** 0.3) * 1.25
+    return np.clip(x, 0, 1)
+
+
+def v16_tone(a, k):
+    import numpy as np
+    return 1 - np.exp(-k * a)
+
+
+def v16_hero_blend(im, out_dir):
+    import numpy as np
+    from PIL import Image
+    global _V16_HB, _V16_HB_SOURCE
+    hero_path = Path(out_dir) / "hero.png"
+    if not hero_path.is_file():
+        hero_path = ASSETS / "hero.png"
+    key = str(hero_path)
+    if _V16_HB is None or _V16_HB_SOURCE != key:
+        with Image.open(hero_path) as hr:
+            hr = hr.convert("RGB")
+            hs = np.asarray(hr.resize((V16_TARGET_WIDTH, round(hr.height * V16_TARGET_WIDTH / hr.width)),
+                                      Image.Resampling.LANCZOS), float)
+        n = round(20 * V16_K)
+        _V16_HB = hs[::-1][:n]
+        _V16_HB_SOURCE = key
+    a = np.asarray(im, float)
+    n = _V16_HB.shape[0]
+    fade = (1 - np.linspace(0, 1, n)) ** 2.2
+    a[:n] = a[:n] * (1 - fade[:, None, None]) + _V16_HB * fade[:, None, None]
+    return Image.fromarray(np.clip(a, 0, 255).astype("uint8"))
+
+
+def v16_draw_text(img, text, w, h):
+    import numpy as np
+    from PIL import Image, ImageDraw, ImageFont
+    from scipy.ndimage import gaussian_filter
+    im = Image.fromarray((np.clip(img, 0, 1) * 255).astype("uint8"))
+    d = ImageDraw.Draw(im)
+    f1 = ImageFont.truetype(v16_font_path("InstrumentSans-Regular.ttf"), round(25 * V16_K))
+    f2 = ImageFont.truetype(v16_font_path("InstrumentSans-Bold.ttf", bold=True), round(32 * V16_K))
+    sc = np.zeros((h, w))
+    sc[int(h * 0.22):int(h * 0.78), int(w * 0.18):int(w * 0.82)] = 1
+    sc = gaussian_filter(sc, 16 * V16_K)
+    a = np.asarray(im, float) / 255
+    field = V16_C(25, 53, 69)
+    a = a * (1 - 0.55 * sc[..., None]) + field * 0.55 * sc[..., None]
+    im = Image.fromarray((a * 255).astype("uint8"))
+    d = ImageDraw.Draw(im)
+    for s, f, col, y in ((text[0], f1, (226, 236, 248), 0.30), (text[1], f2, (255, 232, 205), 0.52)):
+        tw = d.textlength(s, font=f)
+        d.text(((w - tw) / 2, h * y), s, font=f, fill=col)
+    return np.asarray(im, float) / 255
+
+
+def v16_save_gif(frames, png_path, path, colors=V16_COLORS, dither=None):
+    import numpy as np
+    from PIL import Image
+    from scipy.cluster.vq import kmeans2
+    rng = np.random.default_rng(1)
+    idxs = [i for i in (0, 1, 5, 12, 22, 33, 44, 54) if i < len(frames)]
+    parts = [np.asarray(frames[i])[::4, ::4].reshape(-1, 3) for i in idxs]
+    px = np.vstack(parts).astype(np.float32)
+    lum = px.max(1)
+    warm = (px[:, 0] > px[:, 2] + 10) & (px[:, 0] >= 60)
+    bright = lum > 110
+    samples = [px[rng.integers(0, len(px), min(120000, len(px)))]]
+    if warm.any():
+        w = px[warm]
+        samples.append(w[rng.integers(0, len(w), min(60000, len(w) * 10))])
+    if bright.any():
+        b = px[bright]
+        samples.append(b[rng.integers(0, len(b), min(80000, len(b) * 10))])
+    cent, _ = kmeans2(np.vstack(samples), colors, seed=1, minit="++", iter=25)
+    cent = np.clip(cent, 0, 255).astype(np.uint8)
+    pal = Image.new("P", (1, 1))
+    flat = cent.flatten().tolist()
+    flat += cent[0].tolist() * (256 - colors)
+    pal.putpalette(flat)
+    bayer = np.array([[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]],
+                     dtype=np.float32)
+    bayer = bayer / 15.0 - 0.5
+    out = []
+    for frame in frames:
+        a = np.asarray(frame, dtype=np.float32)
+        h, w = a.shape[:2]
+        amplitude = V16_DITHER if dither is None else dither
+        offset = np.tile(bayer, (h // 4 + 1, w // 4 + 1))[:h, :w, None] * amplitude
+        a = np.clip(a + offset, 0, 255).astype(np.uint8)
+        ti = Image.fromarray(a).quantize(palette=pal, dither=Image.Dither.NONE)
+        ti.putpalette(pal.getpalette())
+        out.append(ti)
+    out[0].save(path, save_all=True, append_images=out[1:], duration=V16_FRAME_MS,
+                loop=0, optimize=True, disposal=1)
+    with Image.open(path) as gif:
+        gif.seek(0)
+        gif.convert("RGB").save(png_path, optimize=True)
+    return os.path.getsize(path)
+
+
+def v16_bez(p):
+    import numpy as np
+    p = [np.array(v, float) * V16_K for v in p]
+    def c(t):
+        t = t[:, None] if t.ndim == 1 else t
+        b = ((1 - t) ** 3 * p[0] + 3 * (1 - t) ** 2 * t * p[1]
+             + 3 * (1 - t) * t ** 2 * p[2] + t ** 3 * p[3])
+        return b[:, 0], b[:, 1]
+    return c
+
+
+def v16_render_cloud_and_orbs(img, name, text, w, h, phase, cloud_noise):
+    import numpy as np
+    from scipy.ndimage import gaussian_filter
+    C = V16_C
+    CYAN_R = (C(37, 77, 100), C(48, 130, 163), C(51, 216, 236))
+    EMBER_R = (C(119, 68, 56), C(172, 100, 76), C(240, 157, 98))
+    CYAN = CYAN_R[2]
+    EMBER = EMBER_R[2]
+    WHITE = C(247, 247, 246)
+    FIELD_HI = C(36, 66, 86)
+    tex = cloud_noise
+    f = img.copy()
+    cloud_light = np.zeros((h, w))
+    for blob in V16_BLOBS[name]:
+        cx, cy, rx, ry = blob_state(blob, 0.0)
+        x0 = max(0, int((cx - 2.8 * rx) * V16_K))
+        x1 = min(w, int((cx + 2.8 * rx) * V16_K) + 1)
+        y0 = max(0, int((cy - 2.8 * ry) * V16_K))
+        y1 = min(h, int((cy + 2.8 * ry) * V16_K) + 1)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        yy_, xx_ = np.mgrid[y0:y1, x0:x1]
+        gx = xx_ / V16_K
+        gy = yy_ / V16_K
+        g = np.exp(-2.2 * (((gx - cx) / rx) ** 2 + ((gy - cy) / ry) ** 2))
+        cloud_light[y0:y1, x0:x1] = np.maximum(cloud_light[y0:y1, x0:x1], g)
+    cl = np.clip(cloud_light * (0.45 + 0.35 * np.clip(tex, 0, 1.4)), 0, 1)
+    warm = np.clip(0.30 + 0.25 * tex, 0, 1)[..., None]
+    tint = CYAN_R[1] * (1 - warm) + EMBER_R[1] * warm
+    f = f + (0.11 * cl)[..., None] * (tint * 0.85 + FIELD_HI * 0.15)
+    for oi in range(len(V16_ORBS[name])):
+        px, py, tone = orb_state(name, oi, phase)
+        bi = V16_ORBS[name][oi][0]
+        cx, cy, rx, ry = blob_state(V16_BLOBS[name][bi], phase)
+        hrad = ORB_HALO_BASE * V16_K
+        x0 = max(0, int(px * V16_K - 2.6 * hrad))
+        x1 = min(w, int(px * V16_K + 2.6 * hrad) + 1)
+        y0 = max(0, int(py * V16_K - 2.6 * hrad))
+        y1 = min(h, int(py * V16_K + 2.6 * hrad) + 1)
+        if x1 <= x0 or y1 <= y0:
+            continue
+        yy_, xx_ = np.mgrid[y0:y1, x0:x1]
+        gx = xx_ / V16_K - px
+        gy = yy_ / V16_K - py
+        r2 = gx * gx + gy * gy
+        q = 1.0 - ((xx_ / V16_K - cx) / rx) ** 2 - ((yy_ / V16_K - cy) / ry) ** 2
+        cmask = np.clip((q - 0.12) / 0.20, 0, 1)
+        core = np.exp(-r2 / (2 * (ORB_CORE_BASE * 0.65) ** 2))
+        halo = np.exp(-r2 / (2 * (ORB_CORE_BASE * 1.9) ** 2))
+        wisp = np.exp(-r2 / (2 * (ORB_HALO_BASE * 1.15) ** 2))
+        col = CYAN if tone == 0 else EMBER
+        cm = cmask[..., None]
+        glow = (core[..., None] * 0.85 + halo[..., None] * 0.18 * col) * cm
+        region = f[y0:y1, x0:x1]
+        wisp_tint = CYAN_R[1] if tone == 0 else EMBER_R[1]
+        wisp_col = (0.11 * wisp[..., None]
+                    * (0.45 + 0.35 * tex[y0:y1, x0:x1][..., None]) * cm * wisp_tint)
+        region += glow * (0.85 * col + 0.15 * WHITE) + wisp_col
+        f[y0:y1, x0:x1] = np.clip(region, 0, 4)
+    if text:
+        f = v16_draw_text(np.clip(f, 0, 1), text, w, h)
+    return f
+
+
+def v16_strip(name, BW, BH, curves, junction_t, out_dir, text=None, seed=7):
+    import numpy as np
+    from PIL import Image, ImageFilter
+    from scipy.ndimage import gaussian_filter
+    C = V16_C
+    CYAN_R = (C(37, 77, 100), C(48, 130, 163), C(51, 216, 236))
+    EMBER_R = (C(119, 68, 56), C(172, 100, 76), C(240, 157, 98))
+    CYAN = CYAN_R[2]
+    EMBER = EMBER_R[2]
+    WHITE = C(247, 247, 246)
+    FIELD_TOP = C(80, 128, 154)
+    FIELD = C(25, 53, 69)
+    FIELD_HI = C(36, 66, 86)
+    W, H = V16_TARGET_WIDTH, round(BH * V16_K)
+    w, h = W, H
+    yy = np.linspace(0, 1, h)[:, None, None]
+    base = FIELD + (FIELD_TOP - FIELD) * np.exp(-yy * 7) * (0.75 if name == "descent" else 0.0)
+    neb = v16_fbm(h, w, seed, 40 * V16_LEG)
+    img = base + np.clip(neb * 0.5 + 0.3, 0, 1)[..., None] * (FIELD_HI - FIELD)
+    cyan_f = v16_ribbon(w, h, curves[0], seed + 10)
+    ember_f = v16_ribbon(w, h, curves[1], seed + 20)
+    rng = np.random.default_rng(seed + 50)
+    for k in range(7):
+        x0 = rng.uniform(0, BW)
+        x3 = rng.uniform(0, BW)
+        y0s = -10
+        if name == "descent":
+            if k == 0:
+                x0 = 292
+            else:
+                y0s = BH * 0.3
+        side = v16_bez([(x0, y0s), (rng.uniform(0, BW), max(y0s, 0) + BH * 0.3),
+                        (rng.uniform(0, BW), BH * 0.7), (x3, BH + 10)])
+        f = v16_ribbon(w, h, side, seed + 60 + k, strands=300,
+                       spread=rng.uniform(10, 22)) * rng.uniform(0.35, 0.6)
+        if k % 2:
+            ember_f = ember_f + f
+        else:
+            cyan_f = cyan_f + f
+    cl = np.clip(v16_fbm(h, w, seed + 70, 30 * V16_LEG) + 0.6, 0, None)
+    dust = v16_fbm(h, w, seed + 30, 3 * V16_LEG, 2)
+    dmask = np.clip(v16_fbm(h, w, seed + 31, 25 * V16_LEG), 0, None)
+    hgt = np.zeros((h, w))
+    crng = np.random.default_rng(seed + 80)
+    ero = v16_fbm(h, w, seed + 81, 2.5 * V16_LEG, 3)
+
+    def dome(ox, oy, R, depth, tgt=None):
+        tgt = hgt if tgt is None else tgt
+        x0, x1 = int(max(ox - R, 0)), int(min(ox + R + 1, w))
+        y0, y1 = int(max(oy - R, 0)), int(min(oy + R + 1, h))
+        if x1 <= x0 or y1 <= y0:
+            return
+        yy_, xx_ = np.mgrid[y0:y1, x0:x1]
+        r2 = ((xx_ - ox) ** 2 + (yy_ - oy) ** 2) / R ** 2
+        d = np.sqrt(np.clip(1 - r2, 0, None)) * (R / (34 * V16_K)) ** 0.6
+        tgt[y0:y1, x0:x1] = np.maximum(tgt[y0:y1, x0:x1], d)
+        if depth < 2:
+            for _ in range(crng.integers(3, 6)):
+                th = crng.uniform(-math.pi, 0)
+                r = R / PHI ** crng.uniform(1, 1.6)
+                dome(ox + math.cos(th) * R * 0.8, oy + math.sin(th) * R * 0.8, r, depth + 1, tgt)
+
+    for ci, c in enumerate(curves):
+        for t0 in np.linspace(0.03, 0.97, 9):
+            px_, py_ = c(np.array([t0]))
+            px_, py_ = px_[0], py_[0]
+            for _ in range(2):
+                side = crng.choice([-1, 1])
+                R = crng.choice([13, 21, 21, 34]) * V16_K * crng.uniform(0.85, 1.15)
+                dome(px_ + side * (R * 0.6 + crng.uniform(10, 30) * V16_K), py_ + R * 0.5, R, 0)
+    hgt = np.clip(hgt + 0.06 * ero * (hgt > 0), 0, None)
+    alpha = np.clip((hgt - 0.03) / 0.05, 0, 1)
+    gy_, gx_ = np.gradient(gaussian_filter(hgt, 1.0 * V16_LEG))
+    lightc = gaussian_filter(cyan_f, 16 * V16_K)
+    lighte = gaussian_filter(ember_f, 16 * V16_K)
+    lc = v16_tone(lightc, 0.05)
+    le = v16_tone(lighte, 0.05)
+    lit = np.clip(lc + le, 0, 1)
+    ly, lx = np.gradient(gaussian_filter(lightc + lighte, 4 * V16_K))
+    nrm = np.hypot(lx, ly) + 1e-9
+    facing = np.clip((-(gx_ * lx + gy_ * ly)) / nrm * 30 * V16_K, 0, 1)
+    tops = np.clip(-gy_ * 25 * V16_K, 0, 1)
+    edge = np.clip(1 - hgt / 0.3, 0, 1) * alpha
+    rim = np.clip(edge * np.maximum(facing, tops) * (0.35 + 2.0 * lit), 0, 1)
+    warmth = (le / (lc + le + 1e-6))[..., None]
+    body_col = C(18, 36, 50) * (1 - warmth) + C(40, 32, 42) * warmth
+    lit_col = CYAN_R[1] * (1 - warmth) + EMBER_R[1] * warmth
+    rim_col = CYAN_R[2] * (1 - warmth) + EMBER_R[2] * warmth
+    shade = np.clip(lit * (0.3 + 0.7 * np.maximum(facing, tops)), 0, 1)[..., None]
+    cloud = body_col * (1 - shade) + lit_col * shade
+    far = np.zeros((h, w))
+    for _ in range(10):
+        dome(crng.uniform(0, w), crng.uniform(0.25, 1.1) * h,
+             crng.choice([13, 21, 21]) * V16_K, 0, far)
+    fa = np.clip((far - 0.03) / 0.05, 0, 1) * 0.3
+    fgy, fgx = np.gradient(gaussian_filter(far, 1.0 * V16_LEG))
+    ftop = np.clip(-fgy * 25 * V16_K, 0, 1)
+    far_col = (FIELD_HI * 1.25 + lit_col * 0.35 * lit[..., None]
+               + (ftop * np.clip(1 - far / 0.3, 0, 1) * (0.2 + lit))[..., None] * rim_col * 0.35)
+    img = img * (1 - fa[..., None]) + far_col * fa[..., None]
+    ridge = (1 - np.abs(v16_fbm(h, w, seed + 90, 2 * V16_K, 4))) ** 5
+    for f, R in ((cyan_f, CYAN_R), (ember_f, EMBER_R)):
+        gas = v16_tone(gaussian_filter(f, 9 * V16_K), 0.03) * np.clip(ridge * 1.6, 0, 1)
+        img = img * (1 - 0.7 * gas[..., None]) + (R[1] * 0.6 + R[2] * 0.4) * 0.7 * gas[..., None]
+    img = img * (1 - alpha[..., None]) + cloud * alpha[..., None]
+    img = img * (1 - 0.85 * rim[..., None]) + rim[..., None] * rim_col * 0.85 + (rim ** 3)[..., None] * WHITE * 0.35
+    for f, R, k, wc in ((cyan_f, CYAN_R, 0.018, 0.5), (ember_f, EMBER_R, 0.014, 0.18)):
+        fine = v16_tone(f, k)
+        mid = v16_tone(gaussian_filter(f, 1.5 * V16_K), k * 1.2)
+        wide = v16_tone(gaussian_filter(f, 14 * V16_K), k * 1.6)
+        bank = v16_tone(gaussian_filter(f, 40 * V16_K), k * 2.5) * np.clip(cl * 0.8, 0, 1.2)
+        over = lambda im, al, col: im * (1 - al[..., None]) + col * al[..., None]
+        img = over(img, 0.18 * wide, R[1] * 0.8)
+        img = over(img, 0.35 * mid, R[1])
+        img = over(img, np.clip(1.25 * fine, 0, 1), R[2])
+        img = over(img, wc * fine ** 3, WHITE)
+        img = img + (0.10 * v16_tone(gaussian_filter(f, 2.5 * V16_K), k * 2.2))[..., None] * R[2]
+    star_thresh = 1 - 0.0007 * (682000 / (h * w))
+    stars = (np.random.default_rng(seed + 40).random((h, w)) > star_thresh) * 0.8
+    img = img + gaussian_filter(stars, 0.7 * V16_LEG)[..., None] * 16
+    edge = np.minimum(np.linspace(0, 1, w) * 9, 1)[None, :] * np.minimum(np.linspace(1, 0, w) * 9, 1)[None, :]
+    img = base + (img - base) * edge[..., None]
+    cloud_noise = np.clip(0.5 + 0.35 * v16_fbm(h, w, seed + 120, 22 * V16_LEG), 0, 1.4)
+    tt = np.linspace(0, 1, 800)
+    ax, ay = curves[0](tt)
+    bx, by = curves[1](tt)
+    D = np.hypot(ax[:, None] - bx[None, :], ay[:, None] - by[None, :])
+    dmin = D.min(1)
+    jb = D.argmin(1)
+    jpts = []
+    for i in range(1, len(tt) - 1):
+        if dmin[i] <= dmin[i - 1] and dmin[i] <= dmin[i + 1] and dmin[i] < 8 * V16_K and 0 < ay[i] < h:
+            jpts.append(((ax[i] + bx[jb[i]]) / 2, (ay[i] + by[jb[i]]) / 2))
+    if not jpts:
+        jpts = [(curves[0](np.array([t]))[0][0], curves[0](np.array([t]))[1][0]) for t in junction_t]
+    jpts.sort(key=lambda p: p[1])
+    print(name, "junctions", len(jpts), flush=True)
+    frames = []
+    n = V16_FRAMES
+    gy, gx = np.mgrid[0:h, 0:w]
+    for i in range(n):
+        f = img.copy()
+        ph = i / n
+        for j, (jx, jy) in enumerate(jpts):
+            d = (ph - j / len(jpts)) % 1.0
+            inten = math.exp(-d * 5.5) + math.exp(-(1 - d) * 20)
+            r2 = (gx - jx) ** 2 + (gy - jy) ** 2
+            core = np.exp(-r2 / (2 * (2.2 * V16_K) ** 2))
+            halo = np.exp(-r2 / (2 * (7 * V16_K) ** 2))
+            col = CYAN if j % 2 == 0 else EMBER
+            f = f + inten * (core[..., None] * 1.1 + halo[..., None] * 0.35 * col)
+        for c, col, off in ((curves[0], CYAN, 0.0), (curves[1], EMBER, 0.5)):
+            tt2 = (ph + off) % 1.0
+            sx, sy = c(np.array([tt2]))
+            r2 = (gx - sx[0]) ** 2 + (gy - sy[0]) ** 2
+            f = f + (np.exp(-r2 / (2 * (1.8 * V16_K) ** 2)) * 0.9)[..., None]
+            f = f + (np.exp(-r2 / (2 * (5 * V16_K) ** 2)) * 0.3)[..., None] * col
+        f = v16_render_cloud_and_orbs(f, name, text, w, h, ph, cloud_noise)
+        im = Image.fromarray((v16_grade(f) * 255).astype("uint8")).filter(
+            ImageFilter.UnsharpMask(0.7 * V16_K, 140, 2))
+        frames.append(v16_hero_blend(im, out_dir) if name == "descent" else im)
+        if i == 0 or i == n - 1:
+            print(name, "frame", i, flush=True)
+    return frames
+
+
+def render_v16(output):
+    """Render the 2048 px Convergence seam strips with moving clouds and contained orbs."""
+    curves = {
+        "descent": (480, 158, [v16_bez([(183, -14), (196, 50), (20, 110), (160, 168)]),
+                               v16_bez([(130, -14), (74, 26), (340, 110), (190, 168)])], [0.34, 0.62, 0.9]),
+        "resume": (480, 212, [v16_bez([(160, -10), (40, 90), (460, 120), (300, 222)]),
+                              v16_bez([(190, -10), (430, 70), (60, 150), (320, 222)])], [0.25, 0.5, 0.78]),
+        "pulse": (480, 158, [v16_bez([(300, -10), (520, 40), (520, 150), (420, 170)]),
+                             v16_bez([(320, -10), (-40, 40), (-40, 150), (60, 170)])], [0.12, 0.88]),
+    }
+    total = 0
+    output = Path(output)
+    output.mkdir(parents=True, exist_ok=True)
+    for name in ("descent", "resume", "pulse"):
+        BW, BH, specs, junctions = curves[name]
+        seed = {"descent": 11, "resume": 23, "pulse": 37}[name]
+        text = ("Explore the projects.", "Build with me.") if name == "pulse" else None
+        frames = v16_strip(name, BW, BH, specs, junctions, output, text=text, seed=seed)
+        gif_path = output / f"stitch-{name}.gif"
+        png_path = output / f"stitch-{name}.png"
+        size = v16_save_gif(frames, png_path, gif_path, colors=64,
+                            dither=4 if name == "resume" else V16_DITHER)
+        total += size
+        print(f"{name}: {frames[0].size[0]}x{frames[0].size[1]}, {len(frames)} frames, {size} bytes", flush=True)
+    print(f"total GIF bytes: {total}", flush=True)
+    return total
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--output", type=Path, default=ASSETS)
@@ -476,12 +1000,16 @@ def main():
                       help="Animate only the Nexus GIF from stitch-pulse.png in the output directory.")
     mode.add_argument("--nexus-upper", action="store_true",
                       help="Render both upper GIFs and their PNG stills using the v10 Nexus texture.")
+    mode.add_argument("--v16", action="store_true",
+                      help="Render the 2048 px Convergence seam strips with animated clouds and orbs.")
     args = parser.parse_args()
     args.output.mkdir(parents=True, exist_ok=True)
     if args.nexus_footer:
         render_nexus_footer(args.output)
     elif args.nexus_upper:
         render_nexus_upper(args.output, ASSETS / "profile-releases/v10/assets/stitch-pulse.png")
+    elif args.v16:
+        render_v16(args.output)
     else:
         render(args.output)
 
