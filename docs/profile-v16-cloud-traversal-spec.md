@@ -90,8 +90,11 @@ orb center from `orb_state()`.
 
   `offset` is a constant in base pixels. `drift` is periodic over the loop.
 - The lobe center must track the orb path on every frame. The maximum lag
-  between the measured lobe center and `o(s, i, phase) + offset` is 2 base
-  pixels (8.5 px at 2048 px wide). A lobe that stays at frame-0 while the orb
+  between the measured lobe center and the full expected path
+  `lobe_center(layer, orb, phase)` is 2 base pixels (8.5 px at 2048 px wide).
+  The full expected path includes the orb center, the constant offset, and
+  the layer drift term. Comparing only to `o(s, i, phase) + offset` without
+  layer drift fails the check. A lobe that stays at frame-0 while the orb
   moves past 2 base pixels fails.
 - The mid layer must carry the cloud light for the paired orb. The cloud light
   uses the same phase as the orb. Evaluating the cloud light at phase 0 for
@@ -166,7 +169,9 @@ Run these checks on every strip and all 55 frames:
 3. **Layer visibility:** each layer adds a visible contribution in every
    strip. A hidden or zero-opacity layer fails.
 4. **Orb tracking:** each orb has a bound lobe in every required layer. The
-   measured lobe center lag is at most 2 base pixels on every frame.
+   measured lobe center compares to the full expected
+   `lobe_center(layer, orb, phase)` path, including the layer drift term.
+   The lag is at most 2 base pixels on every frame.
 5. **Phase lock:** the cloud light for each orb uses the current frame phase.
 6. **Containment:** maximum cloud excursion is 0 and minimum cloud margin is
    at least 0.20 for every orb on every frame.
@@ -183,6 +188,9 @@ failure. A check that looks at only one strip fails the specification.
 Unit tests must cover at least these cases:
 
 - A lobe that stays at frame-0 center fails when its orb moves more than
+  2 base pixels.
+- A measured lobe center that matches `o(s, i, phase) + offset` but omits
+  the layer drift term fails when the drift moves the center more than
   2 base pixels.
 - A static layer or a zero-opacity layer fails.
 - A wrong drift order (`near <= far`) fails.
@@ -224,6 +232,8 @@ Reject a candidate when any of these is true:
 - A cloud layer is static or invisible.
 - The cloud motion does not follow the orb traversal, or the cloud light stays
   at frame 0.
+- The orb-tracking check compares only to the orb center and offset, without
+  the layer drift term.
 - An orb halo leaves its cloud core or enters the clear text box.
 - The loop jumps at the strip boundary.
 - The strips look softer, more banded, or less clear than V15.
