@@ -36,9 +36,11 @@ When I collaborate with someone, I leave an indelible mark: a conversation alone
 
 **Understand the real workflow.** Start with the person, the constraint, and the failure mode.
 
-**Make the next run easier.** Replace fragile one-off instructions with reusable scripts, contracts, and sensible interfaces.
+**Make the next run easier.** Replace fragile one-off instructions with reusable scripts, reliable contracts, and sensible interfaces. Each cycle should cost less and return more than the one before it.
 
-**Treat evidence as part of the product.** Tests, logs, review gates, and honest status reporting belong in the workflow, not in an afterthought.
+**Treat evidence as part of the product.** Tests, logs, review gates, and honest benchmarks belong in the workflow from the start. Deliverables are never an afterthought.
+
+The result is work that keeps paying off. Teams get systems they can run without me, and improvements that keep returning value after the handoff. If a process still depends on one person or one fragile step, let's build the system that replaces it.
 
 ---
 
