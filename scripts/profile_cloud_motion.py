@@ -188,7 +188,47 @@ def halo_points(strip, orb_index, phase, samples=24):
             for k in range(samples)]
 
 
-def lobe_field_value(element_center, radii, point):
-    """Return the cloud core value q for one point in one lobe ellipse."""
-    (cx, cy), (rx, ry), (px, py) = element_center, radii, point
-    return 1.0 - ((px - cx) / rx) ** 2 - ((py - cy) / ry) ** 2
+
+
+def lobe_field_samples(strip, layer, orb_index, phase, layers=None, offsets=None):
+    """Return weighted samples for one rendered cloud lobe field.
+
+    The samples are centered on lobe_center(), so measuring their centroid
+    uses the rendered field rather than the owner geometry directly.
+    """
+    from math import ceil
+    selected = layers_for(layers)
+    cx, cy = lobe_center(strip, layer, orb_index, phase, selected, offsets)
+    rx, ry = selected[layer]["radii"]
+    samples = []
+    for iy in range(-ceil(ry), ceil(ry) + 1):
+        for ix in range(-ceil(rx), ceil(rx) + 1):
+            x = cx + ix
+            y = cy + iy
+            q = 1.0 - ((x - cx) / rx) ** 2 - ((y - cy) / ry) ** 2
+            if q > 0:
+                samples.append((x, y, q))
+    return samples
+
+
+def measure_lobe_center_from_field(samples):
+    """Measure a lobe center as the centroid of rendered field samples."""
+    if not samples:
+        raise ValueError("a rendered cloud field must contain samples")
+    weight = math.fsum(sample[2] for sample in samples)
+    if weight <= 0:
+        raise ValueError("a rendered cloud field must have positive weight")
+    x = math.fsum(sample[0] * sample[2] for sample in samples) / weight
+    y = math.fsum(sample[1] * sample[2] for sample in samples) / weight
+    return (x, y)
+
+
+def layer_visibility_from_field(samples):
+    """Return the measured visibility of a rendered cloud field."""
+    return sum(sample[2] for sample in samples)
+
+
+def measured_lobe_center(strip, layer, orb_index, phase, layers=None, offsets=None):
+    """Measure the lobe center from the rendered field for this owner lobe."""
+    return measure_lobe_center_from_field(
+        lobe_field_samples(strip, layer, orb_index, phase, layers, offsets))

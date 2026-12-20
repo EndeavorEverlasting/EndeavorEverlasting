@@ -511,11 +511,33 @@ def _v16_ordered_layers(layers=None):
     return tuple(sorted(selected, key=lambda name: (selected[name].get("draw_order", 0), name)))
 
 
-def check_v16_cloud_layers(layers=None, offsets=None):
+def _v16_resolve_visibility(visibility=None, rendered_visibility=None,
+                                measured_visibility=None, layer_visibility=None,
+                                layers=None):
+    """Resolve a rendered/measured layer-visibility mapping, if one is given."""
+    selected_visibility = (visibility if visibility is not None else
+                           rendered_visibility if rendered_visibility is not None else
+                           measured_visibility if measured_visibility is not None else
+                           layer_visibility)
+    if selected_visibility is None:
+        return None
+    if callable(selected_visibility):
+        result = {}
+        for name in (LAYERS if layers is None else layers):
+            result[name] = selected_visibility(name, layers)
+        return result
+    return selected_visibility
+
+
+def check_v16_cloud_layers(layers=None, offsets=None, visibility=None,
+                           rendered_visibility=None, measured_visibility=None,
+                           layer_visibility=None):
     """Check the V16 layer fields, order, loop, drift, and visibility."""
     from profile_cloud_motion import (FRAMES, LAYER_ORDER, LAYERS, MIN_LAYER_OPACITY,
                                       ORBS, STRIPS, drift_offset, drift_speed, lobe_center)
     selected = LAYERS if layers is None else layers
+    resolved_visibility = _v16_resolve_visibility(
+        visibility, rendered_visibility, measured_visibility, layer_visibility, selected)
     require(isinstance(selected, dict) and len(selected) >= len(LAYER_ORDER),
             "V16 cloud layers need at least far, mid, and near layers.")
     for name in LAYER_ORDER:
@@ -531,9 +553,15 @@ def check_v16_cloud_layers(layers=None, offsets=None):
         require(type(scale) in (int, float) and isfinite(scale) and scale > 0,
                 f"V16 cloud layer {name} needs a positive scale.")
         opacity = spec.get("opacity")
+        measured_opacity = opacity
+        if resolved_visibility is not None and isinstance(resolved_visibility, dict):
+            measured_opacity = resolved_visibility.get(name, opacity)
         require(type(opacity) in (int, float) and isfinite(opacity)
                 and MIN_LAYER_OPACITY <= opacity <= 1.0,
                 f"V16 cloud layer {name} needs visible opacity at least {MIN_LAYER_OPACITY}.")
+        require(type(measured_opacity) in (int, float) and isfinite(measured_opacity)
+                and MIN_LAYER_OPACITY <= measured_opacity <= 1.0,
+                f"V16 cloud layer {name} rendered visibility is below {MIN_LAYER_OPACITY}.")
         mix = spec.get("color_mix")
         require(isinstance(mix, (tuple, list)) and len(mix) == 2 and
                 all(type(value) in (int, float) and isfinite(value) and value >= 0 for value in mix)
@@ -579,17 +607,65 @@ def check_v16_cloud_layers(layers=None, offsets=None):
         for orb_index in range(len(ORBS[strip])):
             for name in LAYER_ORDER:
                 lobe_center(strip, name, orb_index, 0.0, selected, offsets)
-                require(selected[name]["opacity"] >= MIN_LAYER_OPACITY,
+                visible_opacity = selected[name]["opacity"]
+                if resolved_visibility is not None and isinstance(resolved_visibility, dict):
+                    visible_opacity = resolved_visibility.get(name, visible_opacity)
+                require(visible_opacity >= MIN_LAYER_OPACITY,
                         f"V16 cloud layer {name} is not visible on strip {strip}.")
     return {"layers": tuple(LAYER_ORDER), "drift_speeds": speeds}
 
 
-def check_v16_orb_tracking(layers=None, offsets=None, measured_centers=None):
+def _v16_resolve_measured_centers(measured_centers=None, rendered_fields=None,
+                                 rendered_centers=None, field_centers=None,
+                                 measured_lobe_centers=None):
+    """Resolve a callback or rendered-field mapping into a center callback."""
+    selected = (measured_centers if measured_centers is not None else
+                rendered_fields if rendered_fields is not None else
+                rendered_centers if rendered_centers is not None else
+                field_centers if field_centers is not None else
+                measured_lobe_centers)
+    if selected is None:
+        from profile_cloud_motion import measured_lobe_center
+        return measured_lobe_center
+    if callable(selected):
+        return selected
+    if isinstance(selected, dict):
+        def lookup(strip, layer, orb_index, phase):
+            frame = int(round(phase * 55))
+            keys = (
+                (strip, layer, orb_index, phase),
+                (strip, layer, orb_index, frame),
+                f"{strip}:{layer}:{orb_index}:{phase}",
+                f"{strip}:{layer}:{orb_index}:{frame}",
+            )
+            for key in keys:
+                if key in selected:
+                    return selected[key]
+            # Support mappings keyed by strip and layer with per-orb lists.
+            nested = selected.get(strip) if isinstance(selected, dict) else None
+            if isinstance(nested, dict):
+                layer_values = nested.get(layer)
+                if isinstance(layer_values, (list, tuple)) and orb_index < len(layer_values):
+                    value = layer_values[orb_index]
+                    if isinstance(value, (list, tuple)) and frame < len(value):
+                        return value[frame]
+                    return value
+            raise KeyError(
+                f"no rendered lobe center for {strip} {layer} orb {orb_index} frame {frame}")
+        return lookup
+    raise TypeError("measured V16 lobe centers must be a callback or mapping")
+
+
+def check_v16_orb_tracking(layers=None, offsets=None, measured_centers=None,
+                           rendered_fields=None, rendered_centers=None,
+                           field_centers=None, measured_lobe_centers=None):
     """Compare measured lobe centers to the full expected path with drift."""
     from profile_cloud_motion import (FRAMES, LAYERS, MAX_LOBE_LAG_BASE, ORBS, STRIPS,
                                       lobe_center, measured_lobe_center)
     selected = LAYERS if layers is None else layers
-    measured = measured_lobe_center if measured_centers is None else measured_centers
+    measured = _v16_resolve_measured_centers(
+        measured_centers, rendered_fields, rendered_centers, field_centers,
+        measured_lobe_centers)
     max_lag = 0.0
     for strip in STRIPS:
         for frame in range(FRAMES):
@@ -609,11 +685,15 @@ def check_v16_orb_tracking(layers=None, offsets=None, measured_centers=None):
     return {"max_lobe_lag_base": max_lag}
 
 
-def check_v16_loop_seam(layers=None, offsets=None, measured_centers=None):
+def check_v16_loop_seam(layers=None, offsets=None, measured_centers=None,
+                        rendered_fields=None, rendered_centers=None,
+                        field_centers=None, measured_lobe_centers=None):
     """Check that each cloud lobe path repeats at frame 55 and has no seam jump."""
     from profile_cloud_motion import FRAMES, LAYERS, ORBS, STRIPS, measured_lobe_center
     selected = LAYERS if layers is None else layers
-    measured = measured_lobe_center if measured_centers is None else measured_centers
+    measured = _v16_resolve_measured_centers(
+        measured_centers, rendered_fields, rendered_centers, field_centers,
+        measured_lobe_centers)
     for strip in STRIPS:
         for layer in _v16_ordered_layers(selected):
             for orb_index in range(len(ORBS[strip])):
@@ -635,13 +715,22 @@ def check_v16_loop_seam(layers=None, offsets=None, measured_centers=None):
 
 
 def v16_cloud_containment_violations(strip, *, layers=None, offsets=None, orbs=None,
-                                     center_fn=None, frames=SMOOTH_FRAME_COUNT, cloud_min=None):
+                                     center_fn=None, measured_centers=None,
+                                     rendered_fields=None, rendered_centers=None,
+                                     field_centers=None, measured_lobe_centers=None,
+                                     frames=SMOOTH_FRAME_COUNT, cloud_min=None):
     """Return cloud-core and text-clear-zone violations for one V16 strip."""
     from profile_cloud_motion import (CLOUD_CORE_MIN, LAYERS, ORBS, TEXT_CLEAR, blob_state,
                                       halo_radius, lobe_center)
     selected = LAYERS if layers is None else layers
     orb_specs = ORBS[strip] if orbs is None else orbs
     threshold = CLOUD_CORE_MIN if cloud_min is None else cloud_min
+    if center_fn is None and any(value is not None for value in
+                                 (measured_centers, rendered_fields, rendered_centers,
+                                  field_centers, measured_lobe_centers)):
+        center_fn = _v16_resolve_measured_centers(
+            measured_centers, rendered_fields, rendered_centers, field_centers,
+            measured_lobe_centers)
     layer_names = _v16_ordered_layers(selected)
     radius = halo_radius()
     box = TEXT_CLEAR.get(strip)
@@ -690,14 +779,20 @@ def v16_cloud_containment_violations(strip, *, layers=None, offsets=None, orbs=N
     return max_excursion, min_margin, violations
 
 
-def check_v16_cloud_containment(layers=None, offsets=None, orbs=None, center_fn=None):
+def check_v16_cloud_containment(layers=None, offsets=None, orbs=None, center_fn=None,
+                                 measured_centers=None, rendered_fields=None,
+                                 rendered_centers=None, field_centers=None,
+                                 measured_lobe_centers=None):
     """Verify the V16 cloud core and clear text zone on every strip frame."""
     from profile_cloud_motion import CLOUD_CORE_MIN, STRIPS
     margins = {}
     for strip in STRIPS:
         strip_orbs = orbs.get(strip) if isinstance(orbs, dict) else orbs
         excursion, margin, violations = v16_cloud_containment_violations(
-            strip, layers=layers, offsets=offsets, orbs=strip_orbs, center_fn=center_fn)
+            strip, layers=layers, offsets=offsets, orbs=strip_orbs, center_fn=center_fn,
+            measured_centers=measured_centers, rendered_fields=rendered_fields,
+            rendered_centers=rendered_centers, field_centers=field_centers,
+            measured_lobe_centers=measured_lobe_centers)
         if violations:
             frame, orb_index, layer, kind, _amount = violations[0]
             if kind == "text":
@@ -716,14 +811,33 @@ def check_v16_cloud_containment(layers=None, offsets=None, orbs=None, center_fn=
 
 
 def check_v16_cloud_motion(*, layers=None, offsets=None, orbs=None,
-                           measured_centers=None, center_fn=None, report=True):
+                           measured_centers=None, rendered_fields=None,
+                           rendered_centers=None, field_centers=None,
+                           measured_lobe_centers=None, center_fn=None,
+                           visibility=None, rendered_visibility=None,
+                           measured_visibility=None, layer_visibility=None,
+                           report=True):
     """Run all V16 cloud-layer, orb-tracking, loop, and containment checks."""
     from profile_cloud_motion import LAYERS
     selected = LAYERS if layers is None else layers
-    layer_info = check_v16_cloud_layers(selected, offsets)
-    tracking = check_v16_orb_tracking(selected, offsets, measured_centers)
-    seam = check_v16_loop_seam(selected, offsets, measured_centers)
-    margins = check_v16_cloud_containment(selected, offsets, orbs, center_fn)
+    layer_info = check_v16_cloud_layers(
+        selected, offsets, visibility=visibility,
+        rendered_visibility=rendered_visibility,
+        measured_visibility=measured_visibility,
+        layer_visibility=layer_visibility)
+    tracking = check_v16_orb_tracking(
+        selected, offsets, measured_centers=measured_centers,
+        rendered_fields=rendered_fields, rendered_centers=rendered_centers,
+        field_centers=field_centers, measured_lobe_centers=measured_lobe_centers)
+    seam = check_v16_loop_seam(
+        selected, offsets, measured_centers=measured_centers,
+        rendered_fields=rendered_fields, rendered_centers=rendered_centers,
+        field_centers=field_centers, measured_lobe_centers=measured_lobe_centers)
+    margins = check_v16_cloud_containment(
+        selected, offsets, orbs, center_fn=center_fn,
+        measured_centers=measured_centers, rendered_fields=rendered_fields,
+        rendered_centers=rendered_centers, field_centers=field_centers,
+        measured_lobe_centers=measured_lobe_centers)
     if report:
         speeds = layer_info["drift_speeds"]
         print(f"PASS V16 cloud layers: {len(layer_info['layers'])} layers; drift speeds "

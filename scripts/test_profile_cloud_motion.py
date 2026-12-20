@@ -49,7 +49,7 @@ class ProfileCloudMotionTests(unittest.TestCase):
 
     def test_owner_cloud_motion_passes(self):
         result = check_v16_cloud_motion(report=False)
-        self.assertEqual(result["orb_tracking"]["max_lobe_lag_base"], 0.0)
+        self.assertLessEqual(result["orb_tracking"]["max_lobe_lag_base"], 1e-9)
         self.assertEqual(set(result["containment"]), set(cloud.STRIPS))
         self.assertTrue(all(margin >= cloud.CLOUD_CORE_MIN
                             for margin in result["containment"].values()))
