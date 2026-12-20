@@ -3,9 +3,9 @@
 **Release:** v15 -- V16 Convergence seam, 2048 px strips
 **Catalog:** `assets/profile-releases.json` (active `v15`, archive URLs)
 **Artwork floor commit:** `aa41cf0f71815c480da024be188e7ada7229bfd3`
-**Profile copy floor commit:** `d1fdaedb05812c3c014284a1a61cf29b38494278`
+**Profile copy floor commit:** `13b7832053fe91f3c2e1f593f7434fe2e9aa3458`
 **Live profile:** <https://github.com/EndeavorEverlasting>
-**Contract state:** Floor accepted and live-observed on 20 Dec 2026. The sign-off copy below is a prototype and is not published.
+**Contract state:** Floor accepted and live-observed on 20 Dec 2026. The operator approved the sign-off copy below on 20 Dec 2026, and it is published in `README.md`.
 
 ## Purpose
 
@@ -96,7 +96,7 @@ These facts must stay true until a later approved release replaces them:
 - It adds a clear reason to collaborate: a process that still depends on one person or one fragile step.
 - It keeps the operator's plain, direct voice and avoids repeating the approved closing sentence.
 
-**Approval state:** PROTOTYPE. The proposed text is not in `README.md` and is not live. Publish it only after the operator approves the exact wording. Land that edit as a README-only change through the normal PR and live verification flow.
+**Approval state:** APPROVED by the operator on 20 Dec 2026. Published in `README.md` through README-only PR #73 (merge `13b7832053fe91f3c2e1f593f7434fe2e9aa3458`) and live-observed.
 
 ## Finish line
 
@@ -114,4 +114,4 @@ A change reaches the finish line only when all of these are true:
 - Keep v01 through v15 immutable. A new visual release uses the next version ID and its own archive.
 - Keep the v15 floor hashes and the approved closing sentence unchanged unless a new approved release says otherwise.
 - Treat the style scores and intervals as dated operator evidence. Update them with a new review or measured browser evidence; do not silently tighten them to make a claim pass.
-- Keep the sign-off prototype in this contract until the operator approves it. Do not let a contract-only update change the live README.
+- The approved sign-off text is pinned in `README.md` and in this contract. Change it only through a new approved copy change. Do not let a contract-only update change the live README.
