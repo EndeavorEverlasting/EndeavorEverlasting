@@ -191,6 +191,18 @@ class ProfileScopeTests(unittest.TestCase):
                     ProfileScopeError, "floor-to-finish contract"):
                 verify_changes(FLOOR_TO_FINISH_CONTRACT | {path})
 
+    def test_v16_cloud_traversal_spec_is_admitted_but_separate_from_artwork(self):
+        from verify_profile_scope import V16_CLOUD_SPEC
+        self.assertEqual(V16_CLOUD_SPEC, {"docs/profile-v16-cloud-traversal-spec.md"})
+        verify_changes(V16_CLOUD_SPEC | {
+            "docs/profile-v15-floor-to-finish.md",
+            "scripts/verify_profile_scope.py", "scripts/test_profile_scope.py"})
+        for path in ("assets/hero.png", "assets/profile-releases/v15/assets/hero.png",
+                     "assets/profile-prototypes/approved-gif-orchestration-20261203/README.md"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                    ProfileScopeError, "V16 cloud-traversal specification"):
+                verify_changes(V16_CLOUD_SPEC | {path})
+
     def test_theme_provenance_is_admitted_but_separate_from_artwork(self):
         from verify_profile_scope import THEME_PROVENANCE
         self.assertEqual(len(THEME_PROVENANCE), 4)

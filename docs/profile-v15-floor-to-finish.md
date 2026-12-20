@@ -1,7 +1,9 @@
 # Profile v15 floor-to-finish contract
 
-**Release:** v15 -- V16 Convergence seam, 2048 px strips
+**Release:** catalog `v15` -- artwork title "V16 Convergence seam — 2048 px strips"
 **Catalog:** `assets/profile-releases.json` (active `v15`, archive URLs)
+**Renderer:** `scripts/render_profile_motion.py --v16`
+**Verifier:** `scripts/verify_profile_visuals.py`
 **Artwork floor commit:** `aa41cf0f71815c480da024be188e7ada7229bfd3`
 **Profile copy floor commit:** `13b7832053fe91f3c2e1f593f7434fe2e9aa3458`
 **Live profile:** <https://github.com/EndeavorEverlasting>
@@ -9,7 +11,7 @@
 
 ## Purpose
 
-This contract states the floor that v15 must keep and the finish line that a change must reach before it counts as live. It adds two operator-requested parts for v15: the GitHub style match profile with confidence intervals, and a stronger sign-off paragraph for the bottom of the profile.
+This contract states the floor that v15 must keep and the finish line that a change must reach before it counts as live. It records the accepted v15 technical floor, the cloud and orb baseline, the GitHub style match profile with confidence intervals, and the approved sign-off paragraph. The next visual release uses catalog id `v16`, not this release.
 
 The contract does not authorize a README, artwork, or account change by itself. Artwork releases, editorial copy, and governance changes keep their separate review and approval gates.
 
@@ -19,21 +21,34 @@ These facts must stay true until a later approved release replaces them:
 
 - v15 is the active archived release. Releases v01 through v15 stay immutable.
 - The README media blocks use the v15 archive URLs. The top hero, opening strip, continuation strip, and linked closing invitation keep their order.
-- Each animated strip keeps 55 frames at 50 ms (20 fps), and each picture keeps its reduced-motion PNG fallback.
-- The hero, three GIFs, and three PNG stills match these exact SHA-256 digests:
+- Each animated strip is 2048 px wide with these exact dimensions: `stitch-descent.gif`/`.png` 2048 x 674, `stitch-resume.gif`/`.png` 2048 x 905, and `stitch-pulse.gif`/`.png` 2048 x 674.
+- Each animated strip keeps 55 frames at 50 ms (20 fps), an infinite loop, and a 64-color shared palette. Each picture keeps its reduced-motion PNG fallback. The PNG poster equals frame 1 of its GIF.
+- Each GIF is at most 2,000,000 bytes. The three GIFs together are at most 6,000,000 bytes.
+- The hero, three GIFs, and three PNG stills in `assets/profile-releases/v15/assets/` match these exact SHA-256 digests. The working copies under `assets/` match the same bytes:
 
 | Asset | SHA-256 |
 | --- | --- |
-| `assets/hero.png` | `76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987` |
-| `assets/stitch-descent.gif` | `b8ac3cde7628737bc7b92d81f23479b5ebe85e6d6bdd020ab49b3194b92a07ad` |
-| `assets/stitch-descent.png` | `6b6c352a4cc549a5f51addb2543303d8b2d1b2c4a433e50437d56b51916c0109` |
-| `assets/stitch-resume.gif` | `4ec06c2ff8955d79ec1a77a6cf7168eba339be68f22c8a12f9cb365a11f7b70f` |
-| `assets/stitch-resume.png` | `234b4e54e06bc98407700da4ee3414f7943df27573ea866f4519674f9e3df2c1` |
-| `assets/stitch-pulse.gif` | `10ee0adf06cdb7515f7d7149154a581bf3f350c037f5c83c01cb9ed80a260c91` |
-| `assets/stitch-pulse.png` | `5034be1233c810201120cfe40f75b224d0d57a578b6c75c5f3ea7717e04d7ed7` |
+| `assets/profile-releases/v15/assets/hero.png` | `76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987` |
+| `assets/profile-releases/v15/assets/stitch-descent.gif` | `b8ac3cde7628737bc7b92d81f23479b5ebe85e6d6bdd020ab49b3194b92a07ad` |
+| `assets/profile-releases/v15/assets/stitch-descent.png` | `6b6c352a4cc549a5f51addb2543303d8b2d1b2c4a433e50437d56b51916c0109` |
+| `assets/profile-releases/v15/assets/stitch-resume.gif` | `4ec06c2ff8955d79ec1a77a6cf7168eba339be68f22c8a12f9cb365a11f7b70f` |
+| `assets/profile-releases/v15/assets/stitch-resume.png` | `234b4e54e06bc98407700da4ee3414f7943df27573ea866f4519674f9e3df2c1` |
+| `assets/profile-releases/v15/assets/stitch-pulse.gif` | `10ee0adf06cdb7515f7d7149154a581bf3f350c037f5c83c01cb9ed80a260c91` |
+| `assets/profile-releases/v15/assets/stitch-pulse.png` | `5034be1233c810201120cfe40f75b224d0d57a578b6c75c5f3ea7717e04d7ed7` |
 
+- Every orb keeps its full halo (1.25 x `ORB_HALO_BASE`) inside its paired cloud core on every frame. The cloud-field margin is at least 0.20 and the maximum excursion is 0. `check_v16_containment()` enforces this for all three strips. On `pulse`, no orb halo enters `V16_TEXT_CLEAR`, the clear box around the invitation text.
+- `scripts/verify_profile_visuals.py` enforces these technical facts. `assets/profile-artwork-review.json` records them in `quality_floor_v16`.
 - The approved closing sentence stays the same: "When I collaborate with someone, I leave an indelible mark: a conversation alone lays the foundation. My deliverables leave teams with self-sustaining, holistic systems that support the organization long after I do."
 - No private data, credentials, browser sessions, or private source images enter public Git.
+
+### Cloud and orb baseline in v15
+
+The v15 strips have one cloud system. It is the baseline for the next release, not a new free choice.
+
+- The strip renderer builds one fractal noise cloud texture (`cloud_noise`) and one fixed dome field for the cloud banks. The texture and the dome field do not move between frames.
+- Each orb center follows a periodic path around a moving cloud blob. `orb_state()` adds the orb's own offset path to `blob_state(blob, phase)`. The containment check keeps the orb halo inside the blob core and outside the pulse text box for every frame.
+- The cloud light around each blob uses `blob_state(blob, 0.0)`. The lit cloud core stays at the frame-0 blob position while the orb and its blob move. The clouds therefore do not track the full orb traversal, and v15 has one cloud depth field, not several moving layers.
+- v15 fixes its accepted bytes and gates. The enhanced cloud traversal and the added moving cloud layers belong to the next release, catalog id `v16`. That release needs its own accepted specification before any new artwork is rendered.
 
 ## Aesthetic profile: v15 against the GitHub styles
 
@@ -112,7 +127,7 @@ A change reaches the finish line only when all of these are true:
 
 ## Change control
 
-- Keep v01 through v15 immutable. A new visual release uses the next version ID and its own archive.
-- Keep the v15 floor hashes and the approved closing sentence unchanged unless a new approved release says otherwise.
+- Keep v01 through v15 immutable. The next visual release uses catalog id `v16` and its own `assets/profile-releases/v16/` archive. Catalog id and artwork title are separate: catalog `v15` carries the title "V16 Convergence seam — 2048 px strips". Do not change v15 or reuse its id.
+- Keep the v15 floor hashes, technical floor facts, and approved closing sentence unchanged unless a new approved release says otherwise.
 - Treat the style scores and intervals as dated operator evidence. Update them with a new review or measured browser evidence; do not silently tighten them to make a claim pass.
 - The approved sign-off text is pinned in `README.md` and in this contract. Change it only through a new approved copy change. Do not let a contract-only update change the live README.

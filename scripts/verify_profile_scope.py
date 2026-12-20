@@ -83,6 +83,12 @@ FLOOR_TO_FINISH_CONTRACT = {
     "docs/profile-v15-floor-to-finish.md",
 }
 RELEASE_TOOLS.update(FLOOR_TO_FINISH_CONTRACT)
+# Specification for the next visual release. Documentation only; it grants no
+# rendering or release authority and stays separate from artwork changes.
+V16_CLOUD_SPEC = {
+    "docs/profile-v16-cloud-traversal-spec.md",
+}
+RELEASE_TOOLS.update(V16_CLOUD_SPEC)
 PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
 MEDIA_FILENAME = r"(?:hero\.(?:svg|png)|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"
@@ -211,6 +217,8 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
         raise ProfileScopeError("Land authenticated browser governance separately from visual artwork.")
     if (artwork or prototype_files) and paths & FLOOR_TO_FINISH_CONTRACT:
         raise ProfileScopeError("Land the floor-to-finish contract separately from visual artwork.")
+    if (artwork or prototype_files) and paths & V16_CLOUD_SPEC:
+        raise ProfileScopeError("Land the V16 cloud-traversal specification separately from visual artwork.")
     if "README.md" in paths and prior_readme is None:
         raise ProfileScopeError("The base README is required for scope comparison.")
     if "README.md" in paths and not candidate_readme:
