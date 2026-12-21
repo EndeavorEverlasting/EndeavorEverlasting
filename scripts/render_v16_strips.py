@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Render the V16 Convergence seam strips with animated cloud layers.
+"""Render the V16 Convergence seam strips with a drifting cloud bank chain.
 
 This script is artwork tooling only. It does not change the accepted V15
 release, catalog, or README. Candidate GIF and PNG bytes are written to the
 private review workspace passed with --output; they are not published.
 
-The cloud layer fields, drift, lobe paths, orb paths, and containment geometry
-come from scripts/profile_cloud_motion.py. The renderer and verifier therefore
-share one deterministic owner. The reviewed V15 renderer stays unchanged.
+The far cloud bank chain follows the owner lobe paths and drift from
+scripts/profile_cloud_motion.py; the small mid and near puffs sit at their
+owner frame-0 centers. Orb paths and containment geometry come from the same
+owner. The reviewed V15 renderer stays unchanged.
 """
 
 import argparse
@@ -64,7 +65,8 @@ STRIP_DARK = {"descent": 0.94, "resume": 0.65, "pulse": 0.38}
 STRIP_COVER = {"descent": 1.0, "resume": 1.18, "pulse": 1.12}
 STRIP_FAR_SCALE = {"descent": 1.0, "resume": 1.02, "pulse": 0.88}
 # Grid phases keep the last frame to frame 0 transition free of silhouette
-# jumps; every offset stays inside the 3 px grid cell.
+# jumps for the static ambient mist and the bridge outline phase seeds; every
+# offset stays inside the 3 px grid cell.
 SNAP_OFFSETS = {
     "descent": {
         "far": ((2.25, 0.25), (0.0, 0.65), (0.0, 0.0), (1.25, 0.0)),
@@ -85,8 +87,9 @@ SNAP_OFFSETS = {
 
 # V15-style banks: each bound lobe is a cluster of overlapping domes, and
 # neighbouring banks are joined by bridge domes so the mass reads as one
-# connected, eroded cloud bank instead of an isolated ellipse. All dome
-# centres follow the owner lobe paths; the static detail fields below only
+# connected, eroded cloud bank instead of an isolated ellipse. The far dome
+# centres follow the owner lobe paths and drift over the loop; the mid and
+# near puffs sit at their frame-0 centres. The static detail fields below only
 # change surface lighting, so moving silhouettes and rims carry the motion.
 # Dense dome clusters: V15 packs many small domes into each bank so the
 # outline is scalloped and the lit dome tops read as relief texture. Each
@@ -96,6 +99,15 @@ BANK_SATELLITES = {"far": 0, "mid": 0, "near": 0}
 BANK_SAT_DIST = {"far": (0.55, 0.85), "mid": (0.50, 0.72), "near": (0.4, 0.6)}
 BANK_SAT_RADIUS = {"far": (0.36, 0.55), "mid": (0.34, 0.48), "near": (0.4, 0.55)}
 BANK_HARMONIC = {"far": 0.090, "mid": 0.085, "near": 0.055}
+# Bridge domes follow their two anchor banks by this fraction of the anchor
+# motion, so the joined far bank chain visibly drifts with its lobes.
+BRIDGE_MOTION = 0.55
+# Centre grid in target pixels: a 2 px step is a quarter phone pixel and keeps
+# the GIF delta under the byte cap while the chain still glides smoothly.
+BANK_SNAP_PX = 2.0
+# Cloud motion per layer. The far bank chain drifts on the owner paths; the
+# small mid and near puffs stay fixed (some clouds stay still, by design).
+LAYER_MOTION = {"far": 1.0, "mid": 0.0, "near": 0.0}
 BANK_BRIDGE_DIST = 165.0
 BANK_BRIDGE_WIDTH = {"far": 0.72, "mid": 0.76, "near": 0.64}
 BANK_SOFT = {"far": 0.030, "mid": 0.030, "near": 0.032}
@@ -340,10 +352,10 @@ def _build_bank_layouts(strip, seed):
                 anchor_px.append((
                     round((bx_ * K + ox) / SNAP_PX) * SNAP_PX - ox,
                     round((by_ * K + oy) / SNAP_PX) * SNAP_PX - oy))
-        # Bridges are static filler domes at their phase-0 anchor positions.
-        # They join the moving banks into one bank chain without adding a
-        # moving bridge perimeter to every frame.
-        snapped_bridges = []
+        # Bridges follow their two anchor banks on every frame, so the
+        # joined bank chain drifts and breathes with the moving lobes. The
+        # phase seed keeps each bridge's outline stable across the loop.
+        moving_bridges = []
         for a, b, t, perp, rf in bridges:
             ax_, ay_ = anchor_px[a]
             bx_, by_ = anchor_px[b]
@@ -353,9 +365,8 @@ def _build_bank_layouts(strip, seed):
             cy0 = ay_ + vy_ * t + (vx_ / length) * perp * K
             off_x = (-cx0) % SNAP_PX
             off_y = (-cy0) % SNAP_PX
-            cx = round((cx0 + off_x) / SNAP_PX) * SNAP_PX - off_x
-            cy = round((cy0 + off_y) / SNAP_PX) * SNAP_PX - off_y
-            snapped_bridges.append((cx, cy, rf, off_x + off_y))
+            moving_bridges.append((a, b, t, perp, rf, off_x + off_y,
+                                   cx0, cy0))
         snapped_ambient = []
         for bx_, by_, rr in ambient:
             cx0 = bx_ * K
@@ -363,8 +374,38 @@ def _build_bank_layouts(strip, seed):
             off_x = (-cx0) % SNAP_PX
             off_y = (-cy0) % SNAP_PX
             snapped_ambient.append((bx_, by_, rr, off_x, off_y))
-        layouts[layer] = {"rx": rx_b, "ry": ry_b, "banks": banks,
-                           "bridges": snapped_bridges, "ambient": snapped_ambient}
+        snap = BANK_SNAP_PX
+        grid_off = []
+        for bank in banks:
+            if bank["orb"] is not None:
+                gx0, gy0 = cloud.lobe_center(strip, layer, bank["orb"], 0.0)
+            else:
+                gx0, gy0, _b1, _b2 = cloud.blob_state(strip, bank["bi"], 0.0)
+            if snap <= 1.0:
+                grid_off.append((0.0, 0.0))
+            else:
+                # Put frame 0 at a cell centre so the loop seam (frame 54 to
+                # frame 0) takes the smallest grid step.
+                half = snap * 0.5 + 0.001
+                grid_off.append(((gx0 * K) % snap + half,
+                                 (gy0 * K) % snap + half))
+        layout = {"rx": rx_b, "ry": ry_b, "banks": banks,
+                  "bridges": moving_bridges, "ambient": snapped_ambient,
+                  "grid_off": grid_off}
+        anchors0 = _bank_centers(strip, layer, 0.0, layout)
+        if snap > 1.0:
+            # Put each bridge on its own snap grid through its frame-0 centre,
+            # so the loop seam takes the smallest grid step.
+            grid_bridges = []
+            half = snap * 0.5 + 0.001
+            for a, b, t, perp, rf, phase_seed, cx0, cy0 in moving_bridges:
+                grid_bridges.append((a, b, t, perp, rf, phase_seed,
+                                     cx0 % snap + half, cy0 % snap + half))
+            layout["bridges"] = grid_bridges
+        else:
+            layout["bridges"] = [(*row[:6], 0.0, 0.0) for row in moving_bridges]
+        layout["anchors0"] = anchors0
+        layouts[layer] = layout
     return layouts
 
 
@@ -372,23 +413,20 @@ def _bank_centers(strip, layer, phase, layout):
     """Return snapped target-pixel centres for every bank in one layer."""
     K = V16_K
     out = []
+    p = phase if LAYER_MOTION[layer] else 0.0
     for bank in layout["banks"]:
         bi = bank["bi"]
         if bank["orb"] is not None:
             oi = bank["orb"]
-            bx, by = cloud.lobe_center(strip, layer, oi, phase)
-            off_x, off_y = SNAP_OFFSETS[strip][layer][oi]
-            cx = round((bx * K + off_x) / SNAP_PX) * SNAP_PX - off_x
-            cy = round((by * K + off_y) / SNAP_PX) * SNAP_PX - off_y
+            bx, by = cloud.lobe_center(strip, layer, oi, p)
         else:
-            bx0, by0, _brx, _bry = cloud.blob_state(strip, bi, 0.0)
-            bx, by, _brx, _bry = cloud.blob_state(strip, bi, phase)
-            dx, dy = cloud.drift_offset(layer, strip, phase)
-            off_x = (-bx0 * K) % SNAP_PX
-            off_y = (-by0 * K) % SNAP_PX
-            cx = round(((bx + dx) * K + off_x) / SNAP_PX) * SNAP_PX - off_x
-            cy = round(((by + dy) * K + off_y) / SNAP_PX) * SNAP_PX - off_y
-        out.append((cx, cy))
+            bx, by, _brx, _bry = cloud.blob_state(strip, bi, p)
+            dx, dy = cloud.drift_offset(layer, strip, p)
+            bx, by = bx + dx, by + dy
+        snap = BANK_SNAP_PX
+        ox, oy = layout["grid_off"][len(out)]
+        out.append((round((bx * K - ox) / snap) * snap + ox,
+                    round((by * K - oy) / snap) * snap + oy))
     return out
 
 
@@ -426,7 +464,17 @@ def _cloud_layer(frame, strip, layer, phase, ctx):
             _stamp_blob(hgt, scx, scy, sr, sr * 0.9,
                         _dome_amp(rf * mean_r),
                         bank["angle"] + 1.3 + rf * 5.0, harm * 0.6)
-    for cx, cy, rf, phase_seed in layout["bridges"]:
+    anchors0 = layout["anchors0"]
+    snap = BANK_SNAP_PX
+    for a, b, t, perp, rf, phase_seed, off_x, off_y in layout["bridges"]:
+        ax_ = anchors0[a][0] + BRIDGE_MOTION * (centers[a][0] - anchors0[a][0])
+        ay_ = anchors0[a][1] + BRIDGE_MOTION * (centers[a][1] - anchors0[a][1])
+        bx_ = anchors0[b][0] + BRIDGE_MOTION * (centers[b][0] - anchors0[b][0])
+        by_ = anchors0[b][1] + BRIDGE_MOTION * (centers[b][1] - anchors0[b][1])
+        vx_, vy_ = bx_ - ax_, by_ - ay_
+        length = math.hypot(vx_, vy_) + 1e-6
+        cx = round((ax_ + vx_ * t - (vy_ / length) * perp * K - off_x) / snap) * snap + off_x
+        cy = round((ay_ + vy_ * t + (vx_ / length) * perp * K - off_y) / snap) * snap + off_y
         sr = rf * mean_r * K
         _stamp_blob(hgt, cx, cy, sr, sr * 0.88, _dome_amp(rf * mean_r),
                     phase_seed, harm * 0.6)
