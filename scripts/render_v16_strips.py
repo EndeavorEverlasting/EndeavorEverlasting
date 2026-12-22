@@ -803,7 +803,9 @@ def _add_junction_and_glints(frame, strip, phase, ctx):
     h, w = ctx["h"], ctx["w"]
     jpts = ctx["junctions"]
     for j, (jx, jy) in enumerate(jpts):
-        d = (phase - j / len(jpts)) % 1.0
+        # Peak the flash between seams, not on phase 0, so the loop wrap falls
+        # on the quiet tail of the sequence.
+        d = (phase - j / len(jpts) + 0.5 / len(jpts)) % 1.0
         inten = math.exp(-d * 5.5) + math.exp(-(1 - d) * 20)
         pulse_glow = strip == "pulse"
         radius = int(math.ceil(4 * (4.6 if pulse_glow else 3.8) * K))
@@ -812,13 +814,22 @@ def _add_junction_and_glints(frame, strip, phase, ctx):
         if x1 <= x0 or y1 <= y0:
             continue
         yy_, xx_ = np.mgrid[y0:y1, x0:x1]
-        r2 = (xx_ - jx) ** 2 + (yy_ - jy) ** 2
-        core = np.exp(-r2 / (2 * (2.2 * K) ** 2))
-        halo = np.exp(-r2 / (2 * ((5.0 if pulse_glow else 2.9) * K) ** 2))
+        gx = xx_ - jx
+        gy = yy_ - jy
+        r = np.sqrt(gx * gx + gy * gy) + 1e-6
+        th = np.arctan2(gy, gx)
+        tw = 2.0 * math.pi * phase
         col = CYAN if j % 2 == 0 else EMBER
+        # Irregular flare: a bright knot whose reach varies with direction,
+        # so it reads as a living spark, not a round disc with a round halo.
+        wob = (1.0 + 0.34 * np.sin(2.0 * th + tw + 1.9 * j)
+               + 0.22 * np.sin(3.0 * th - tw + 2.7 * j))
+        rc = r / wob
+        core = np.exp(-rc * rc / (2.0 * (2.2 * K) ** 2))
+        halo = np.exp(-rc * rc / (2.0 * ((5.4 if pulse_glow else 3.5) * K) ** 2))
         frame[y0:y1, x0:x1] += inten * (
-            core[..., None] * (2.6 if pulse_glow else 1.9)
-            + halo[..., None] * (0.36 if pulse_glow else 0.30) * col)
+            core[..., None] * (2.4 if pulse_glow else 2.2) * (0.86 * col + 0.14 * WHITE)
+            + halo[..., None] * (0.60 if pulse_glow else 0.58) * col)
 
     for curve, col, offset in ((ctx["curves"][0], CYAN, 0.0),
                                (ctx["curves"][1], EMBER, 0.5)):
@@ -832,14 +843,41 @@ def _add_junction_and_glints(frame, strip, phase, ctx):
         if x1 <= x0 or y1 <= y0:
             continue
         yy_, xx_ = np.mgrid[y0:y1, x0:x1]
-        r2 = (xx_ - sx) ** 2 + (yy_ - sy) ** 2
-        frame[y0:y1, x0:x1] += (
-            (np.exp(-r2 / (2 * (1.8 * K) ** 2)) * (2.6 if pulse_glow else 1.55))[..., None]
-            + (np.exp(-r2 / (2 * ((3.8 if pulse_glow else 2.2) * K) ** 2))
-               * (0.36 if pulse_glow else 0.30))[..., None] * col
+        gx = xx_ - sx
+        gy = yy_ - sy
+        r = np.sqrt(gx * gx + gy * gy) + 1e-6
+        th = np.arctan2(gy, gx)
+        _t0, _t1 = curve(np.array([tt2 - 0.004, tt2 + 0.004]))
+        ta = math.atan2(float(_t1[1] - _t0[1]), float(_t1[0] - _t0[0]))
+        # Tapered comet glint: a lens stretched along the ribbon with a soft
+        # trailing tail and an elliptical halo, instead of a round dot.
+        dpar = gx * math.cos(ta) + gy * math.sin(ta)
+        dper = -gx * math.sin(ta) + gy * math.cos(ta)
+        wpar = 2.4 if pulse_glow else 1.7
+        wper = 1.00 if pulse_glow else 0.75
+        core = np.exp(-(dpar * dpar / (2.0 * (wpar * K) ** 2)
+                        + dper * dper / (2.0 * (wper * K) ** 2)))
+        tail = np.exp(-((dpar + 2.4 * K) ** 2 / (2.0 * (2.2 * K) ** 2)
+                        + dper * dper / (2.0 * (1.0 * K) ** 2)))
+        hpar = 4.6 if pulse_glow else 3.0
+        hper = 3.0 if pulse_glow else 2.1
+        halo = np.exp(-(dpar * dpar / (2.0 * (hpar * K) ** 2)
+                        + dper * dper / (2.0 * (hper * K) ** 2)))
+        # Fade the glint in and out at the curve ends so its wrap at the loop
+        # seam does not show, and ease its light down near phase 0.
+        fade = float(np.clip(min(tt2, 1.0 - tt2) / 0.05, 0.0, 1.0))
+        w_g = min(phase, 1.0 - phase)
+        env = 1.0 - 0.62 * math.exp(-(w_g / 0.08) ** 2)
+        frame[y0:y1, x0:x1] += fade * env * (
+            core[..., None] * (2.8 if pulse_glow else 2.3) * (0.86 * col + 0.14 * WHITE)
+            + tail[..., None] * (0.70 if pulse_glow else 0.55) * (0.7 * col + 0.3 * WHITE)
+            + halo[..., None] * (0.62 if pulse_glow else 0.60) * col
         )
 
 
+# Orbs are drawn as condensed light knots: a wobbled bright core that drifts
+# with the loop, an eccentric hot spark, and a soft plume, clipped by the
+# cloud lobe mask.
 def _composite_orbs(frame, strip, phase, ctx):
     K = V16_K
     h, w = ctx["h"], ctx["w"]
@@ -869,17 +907,50 @@ def _composite_orbs(frame, strip, phase, ctx):
             q = 1.0 - ((xx_ / K - lx) / rx) ** 2 - ((yy_ / K - ly) / ry) ** 2
             q_best = np.maximum(q_best, q)
         cmask = np.clip((q_best - 0.12) / 0.20, 0, 1)
-        core = np.exp(-r2 / (2 * (ORB_CORE_BASE * 0.65) ** 2))
-        halo = np.exp(-r2 / (2 * (ORB_CORE_BASE * 1.40) ** 2))
-        wisp = np.exp(-r2 / (2 * (cloud.ORB_HALO_BASE * 0.66) ** 2))
         col = CYAN if tone == 0 else EMBER
+        r = np.sqrt(r2) + 1e-6
+        th = np.arctan2(gy, gx)
+        tw = 2.0 * math.pi * phase
+        oi = float(orb_index)
+        # Organic outline: the knot's reach varies with direction and drifts
+        # with the loop, so the orb reads as an elongated light pocket, not a
+        # disc with a halo.
+        # Shape motion eases off around phase 0 so the loop wrap is the
+        # quietest transition of the cycle.
+        rot = tw - 0.6 * math.sin(tw)
+        wob = (1.0 + 0.30 * np.sin(2.0 * th + rot + 1.7 * oi)
+               + 0.18 * np.sin(3.0 * th - rot + 2.3 * oi))
+        rc = r / wob
+        core = np.exp(-rc * rc / (2.0 * (ORB_CORE_BASE * 0.75) ** 2))
+        # Eccentric hot spark inside the knot.
+        sxp = 0.40 * math.cos(2.0 * rot + 1.3 * oi)
+        syp = 0.40 * math.sin(2.0 * rot + 1.3 * oi)
+        spark = np.exp(-((gx - sxp) ** 2 + (gy - syp) ** 2)
+                       / (2.0 * (ORB_CORE_BASE * 0.45) ** 2))
+        # Soft light plume: one wide tail that drifts around the knot.
+        ang = 1.1 * oi + rot + (0.9 if tone else 0.0)
+        ux, uy = math.cos(ang), math.sin(ang)
+        al = gx * ux + gy * uy
+        al_p = np.maximum(al, 0.0)
+        pe = -gx * uy + gy * ux + 0.40 * np.sin(al_p * 1.0 + rot + oi)
+        sig_p = 1.10 + 0.38 * al_p
+        plume = np.where(al > 0.0,
+                         np.exp(-pe * pe / (2.0 * sig_p * sig_p))
+                         * np.exp(-al_p / 3.2), 0.0)
+        halo = np.exp(-rc * rc / (2.0 * (ORB_CORE_BASE * 2.40) ** 2))
         cm = cmask[..., None]
-        glow = (core[..., None] * 1.25 + halo[..., None] * 0.28 * col) * cm
+        hot = 0.86 * col + 0.14 * WHITE
+        breath = 0.62 + 0.40 * math.sin(2.0 * rot + 0.7 * oi)
+        # Ease the orb light down in a narrow dip at phase 0 so the loop wrap
+        # is the quietest transition of the cycle.
+        w_o = min(phase, 1.0 - phase)
+        env = 1.0 - 0.62 * math.exp(-(w_o / 0.08) ** 2)
+        lit = env * breath * (core[..., None] * 2.30 * hot
+               + spark[..., None] * 1.70 * WHITE
+               + plume[..., None] * 1.25 * col
+               + halo[..., None] * 0.92 * col)
         region = frame[y0:y1, x0:x1]
-        tex_p = np.clip(_sample_texture(tex, xx_, yy_, 0, 0), 0, 1.4)
-        wisp_tint = CYAN_R[1] if tone == 0 else EMBER_R[1]
-        wisp_col = (0.095 * wisp[..., None] * (0.45 + 0.35 * tex_p)[..., None] * cm * wisp_tint)
-        region += glow * (0.85 * col + 0.15 * WHITE) + wisp_col
+        region += lit * cm
         np.clip(region, 0, 4, out=region)
 
 
