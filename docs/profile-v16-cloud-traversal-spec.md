@@ -1,14 +1,19 @@
 # Profile v16 cloud-traversal specification
 
-**Status:** PROPOSED. Documentation only. This document does not render art,
-change the README, register a catalog release, or approve a visual.
+**Status:** ACCEPTED AND REALIZED on 2026-12-22. The operator approved the
+rendered V16 artwork on 2026-12-22, and it is live as catalog release `v16`
+at main commit `f4a1b9bfabcc4d74d7b9f87fbbad2caaba3fb132`. The accepted floor
+is pinned in [the v16 floor-to-finish contract](profile-v16-floor-to-finish.md);
+the reusable process is in [the v16 floor-to-finish specification](profile-v16-floor-to-finish-spec.md).
+This document keeps its original design requirements and adds the realization
+record in section 13.
 **Owner:** EndeavorEverlasting/EndeavorEverlasting.
-**Target catalog id:** `v16` (new immutable archive under
+**Target catalog id:** `v16` (immutable archive under
 `assets/profile-releases/v16/`).
-**Baseline:** active catalog `v15`, artwork title "V16 Convergence seam —
+**Baseline:** accepted catalog `v15`, artwork title "V16 Convergence seam —
 2048 px strips", pinned in
 [the v15 floor-to-finish contract](profile-v15-floor-to-finish.md).
-**Date:** 2026-12-20.
+**Date:** 2026-12-20 (proposed); 2026-12-22 (accepted and realized).
 
 ## 1. Operator direction and goal
 
@@ -250,5 +255,48 @@ Reject a candidate when any of these is true:
 - Change these gates only by a reviewed update to this document. Do not
   weaken a gate to make a candidate pass.
 - The v01 through v15 releases stay immutable. The next archive is `v16`.
-- When V16 is accepted and published, it gets its own floor-to-finish contract
-  using the V15 contract as the pattern.
+- V16 was accepted and published on 2026-12-22. Its floor-to-finish contract
+  is [profile-v16-floor-to-finish.md](profile-v16-floor-to-finish.md), and its
+  reusable process specification is
+  [profile-v16-floor-to-finish-spec.md](profile-v16-floor-to-finish-spec.md).
+  See section 13.
+
+## 13. Acceptance and realization (2026-12-22)
+
+- **Operator acceptance:** the operator approved the rendered V16 layered cloud
+  strips and irregular light-knot orbs on 2026-12-22 ("those are visuals I can
+  deploy") and confirmed the released result as the accepted floor on the same
+  day. The operator also asked that the floor never regress and noted one
+  visual tweak for the next release: the third strip (`pulse`) orbs still read
+  like discs.
+- **Gate change:** the 3 MB per GIF / 9 MB total gate in section 8 was approved
+  by the operator on 2026-12-22. The accepted v15 floor (2 MB / 6 MB) and its
+  archive stay unchanged.
+- **Realized artifacts:** the deterministic cloud and orb owner is
+  `scripts/profile_cloud_motion.py`; the separate renderer is
+  `scripts/render_v16_strips.py`, reusing helpers from the reviewed
+  `scripts/render_profile_motion.py`; the verifier is
+  `scripts/verify_profile_visuals.py`; the reusable generator is
+  `scripts/profile_art_generator.py`; the accepted floor and process are the
+  v16 floor-to-finish contract and specification.
+- **Measured results on the delivered bytes:** three layers (`far`, `mid`,
+  `near`) in draw order; drift speeds 5.67, 14.17, and 22.09 base px per loop;
+  maximum orb-tracking lobe lag 0.0000 base px over 3 strips x 55 frames; cloud
+  containment minimum margin 0.5773 on every strip; orb containment margins
+  descent 0.8614, resume 0.9083, pulse 0.8994 with maximum excursion 0; GIF
+  sizes descent 2,611,458, resume 2,882,702, pulse 2,672,744 bytes, total
+  8,166,904 bytes; 55 frames at 50 ms and 64 colors on all three strips.
+- **Realized cloud and orb treatment:** layered diffusion clouds (haze, body,
+  core) with fractal dome banks and bridge domes in the haze and body layers;
+  orbs as wobbled bright light knots with a white-hot spark and plume; glints
+  as tapered comet lenses; junction flares as wobbled blooms peaking mid-loop;
+  orb and glint light dipping about 62% at phase 0 with ease-off shape motion;
+  64-color palette sampling unchanged.
+- **Release record:** working bytes captured as catalog `v16` (title "V16
+  orbiting cloud drift and light knots — 2048 px strips") in commit `c76980f`,
+  selected from immutable archive URLs in commit `f4a1b9b`, live-observed with
+  `scripts/verify_profile_visuals.py --live`, and backed by
+  `scripts/provider_grounded_mainline.py`.
+- **Known gap for v17:** the `pulse` orb shape stays as accepted in v16. A fix
+  needs its own v17 specification starting from the v16 floor; it must never
+  modify v16 bytes or lower a v16 gate.

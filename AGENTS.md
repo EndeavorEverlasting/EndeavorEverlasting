@@ -70,7 +70,9 @@ Use `python scripts/provider_grounded_mainline.py --repository <owner/name> --pa
 
 ## Profile release workflow
 
-The accepted v15 floor, its GitHub style match profile, and the sign-off copy prototype are pinned in the [v15 floor-to-finish contract](docs/profile-v15-floor-to-finish.md).
+The accepted v15 floor, its GitHub style match profile, and the sign-off copy prototype are pinned in the [v15 floor-to-finish contract](docs/profile-v15-floor-to-finish.md). The accepted v16 floor (active archived release `v16`, layered cloud strips, light-knot orbs, 3 MB per GIF / 9 MB total gate) is pinned in the [v16 floor-to-finish contract](docs/profile-v16-floor-to-finish.md). The repeatable process from an accepted floor to live proof is in the [v16 floor-to-finish specification](docs/profile-v16-floor-to-finish-spec.md). Never regress: every later release must pass the v16 floor as its minimum, keep releases v01 through v16 immutable, and add new floor keys instead of editing old floor records.
+
+- Rebuild or check accepted artwork outside the checkout with `python scripts/profile_art_generator.py verify --release v16 --input <private-dir>` (or `render --release v16 --output <private-dir>`). The output digests must match the archived release. Candidate and rebuilt bytes stay outside public Git; a later release registers its own renderer and never edits an accepted one.
 
 - Start with `python scripts/profile_release.py status --history` for the checked-out artwork, populated scenes, independent editorial revision, and commit history. Use `--json` when another tool consumes the results. The last fetched default reference can be stale; use `status --live` from a clean checkout of GitHub's default HEAD to verify the public artwork and repository invitation.
 - Run `python scripts/profile_release.py status --compare v09` to see which scenes and repository invitation would change, then use the printed `restore` preview. Artwork restores keep current README prose. The linked Nexus invitation travels with its artwork. Older original artwork commits and newer Git registration commits are recorded separately.
