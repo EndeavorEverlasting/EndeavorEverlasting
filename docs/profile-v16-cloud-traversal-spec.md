@@ -139,7 +139,10 @@ this document:
 - Width 2048 px. Exact sizes: `descent` 2048 x 674, `resume` 2048 x 905,
   `pulse` 2048 x 674.
 - 55 frames at 50 ms, infinite loop, 64 shared colors.
-- At most 2,000,000 bytes per GIF and 6,000,000 bytes for the three GIFs.
+- At most 3,000,000 bytes per GIF and 9,000,000 bytes for the three GIFs.
+  Operator approval 2026-12-22: the V16 gate moves from the V15 2 MB / 6 MB
+  values to 3 MB / 9 MB so the clouds can use several soft diffusion layers
+  with real depth. The accepted V15 floor and its archives stay unchanged.
 - The reduced-motion PNG poster equals frame 1 of its GIF.
 - GIF remains the delivery format.
 
