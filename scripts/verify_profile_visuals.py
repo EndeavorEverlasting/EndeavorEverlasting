@@ -1182,16 +1182,28 @@ def check_quality_measurements(criteria, actual):
     require(assessed == set(actual), "V11 floor must evaluate every exported measurement.")
 
 
+def quality_floor_for(release):
+    """Return (floor key, release label) for a catalog release.
+
+    Never regress: the V16 floor is the minimum for catalog v15 and every
+    later release until a newer floor is deliberately registered here with
+    its own contract and tests. V11, V13 and V15 floors stay unchanged.
+    """
+    version = release_version(release)
+    if version >= 15:
+        return "quality_floor_v16", V16_FLOOR_RELEASE
+    if version >= 14:
+        return "quality_floor_v15", V15_FLOOR_RELEASE
+    if version >= 13:
+        return "quality_floor_v13", V13_RELEASE
+    return "quality_floor", REFERENCE_RELEASE
+
+
 def check_quality_floor(root, asset_bytes, actual, release=None, *, capturing=False):
     from profile_release import catalog
 
     review = json.loads((root / ARTWORK_REVIEW).read_text(encoding="utf-8"))
-    version = release_version(release)
-    v13 = version >= 13
-    # V16 art (catalog v15+) gets its own pinned floor; V11, V13 and V15 floors stay unchanged.
-    key, expected_release = (("quality_floor_v16", V16_FLOOR_RELEASE) if version >= 15 else
-                             ("quality_floor_v15", V15_FLOOR_RELEASE) if version >= 14 else
-                             ("quality_floor_v13", V13_RELEASE) if v13 else ("quality_floor", REFERENCE_RELEASE))
+    key, expected_release = quality_floor_for(release)
     floor = review.get(key)
     require(isinstance(floor, dict) and floor.get("release") == expected_release
             and floor.get("phone_width_px") == PHONE_WIDTH
