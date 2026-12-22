@@ -1,25 +1,25 @@
 {
   "version": 1,
   "observations": {
-    "cosmic_density": "V16 2048 px Convergence seam: decoded GIF frames and PNG posters checked at 2048 px, 480 px, and 255 px; filaments and depth remain visible with a 64-colour shared palette.",
-    "dark_voids": "V16 2048 px Convergence seam: decoded GIF frames checked at 2048 px and 255 px; dark pockets between animated cloud banks stay distinct and edges stay subdued.",
-    "luminous_clusters": "V16 2048 px Convergence seam: junctions, contained orb cores, and moving cloud rims stay visible at 2048 px and phone width without harsh flashing.",
+    "cosmic_density": "V16 layered clouds: decoded GIF frames and PNG posters checked at 2048 px, 480 px, and 255 px; three diffusion layers (wide slate haze, feathered body, dense core) give the cloud banks depth beside the filament braid with a 64-colour shared palette.",
+    "dark_voids": "V16 layered clouds: decoded GIF frames checked at 2048 px and 255 px; dark pockets between animated cloud banks stay distinct and edges stay soft and subdued.",
+    "luminous_clusters": "V16 light knots: junctions, irregular orb knots with an eccentric white-hot spark and soft plume, and moving cloud rims stay visible at 2048 px and phone width without harsh flashing.",
     "vertical_continuity": "Descent mirrors the hero's bottom band and continues its cyan and orange exits, so the hero flows into the strips without a seam.",
-    "phone_legibility": "V16 2048 px Convergence seam: Explore the projects. and Build with me. stay crisp and stationary in the GIF and poster; orb halos stay outside the clear text box.",
+    "phone_legibility": "V16: Explore the projects. and Build with me. stay crisp and stationary in the GIF and poster; orb halos and light knots stay outside the clear text box.",
     "fibonacci_structure": "V16 keeps the Fibonacci composition and the 55-frame, 50 ms cadence in all three scenes at 2048 px.",
-    "handoff_ontology": "V16 keeps the banner, opening, continuation, and linked invitation handoff while re-rendering the same sequence at 2048 px.",
-    "continuous_motion": "55 frames at 50 ms (20 fps) with slow cloud drift and contained orb motion replace the 480 px art; glints and flares stay smooth.",
+    "handoff_ontology": "V16 keeps the banner, opening, continuation, and linked invitation handoff while re-rendering the same sequence with layered cloud banks at 2048 px.",
+    "continuous_motion": "55 frames at 50 ms (20 fps) with layered cloud drift, fractal cloud banks and contained light knots; glints are tapered comet streaks and junction flares drift smoothly.",
     "palette": "Colours remain sampled from the approved hero and graded to its contrast and saturation; cyan and ember roles are preserved at 64 shared colours.",
-    "pinned_handoff": "The closing GIF, PNG poster, and repository link keep the two-line invitation readable; contained orbs sit left and right of the clear text box."
+    "pinned_handoff": "The closing GIF, PNG poster, and repository link keep the two-line invitation readable; contained light knots sit left and right of the clear text box."
   },
   "sha256": {
     "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
-    "assets/stitch-descent.gif": "b8ac3cde7628737bc7b92d81f23479b5ebe85e6d6bdd020ab49b3194b92a07ad",
-    "assets/stitch-descent.png": "6b6c352a4cc549a5f51addb2543303d8b2d1b2c4a433e50437d56b51916c0109",
-    "assets/stitch-resume.gif": "4ec06c2ff8955d79ec1a77a6cf7168eba339be68f22c8a12f9cb365a11f7b70f",
-    "assets/stitch-resume.png": "234b4e54e06bc98407700da4ee3414f7943df27573ea866f4519674f9e3df2c1",
-    "assets/stitch-pulse.gif": "10ee0adf06cdb7515f7d7149154a581bf3f350c037f5c83c01cb9ed80a260c91",
-    "assets/stitch-pulse.png": "5034be1233c810201120cfe40f75b224d0d57a578b6c75c5f3ea7717e04d7ed7",
+    "assets/stitch-descent.gif": "64940aba1d504b7f751df07cda87efaaf185029f3c5712d68dabaf6422307b53",
+    "assets/stitch-descent.png": "8e4b8497cc721a5508e5597fe93c996ee9f041a4c40fc687a484deddd50f4c9c",
+    "assets/stitch-resume.gif": "23aaae32c8510dbc83cbb82ae2218e7ba3361e35a6241aa463a2a0cc4f32750a",
+    "assets/stitch-resume.png": "ef139d89daddc796419ac73b18b754564cba91b4e073d53e4d16ae9eba6ebeef",
+    "assets/stitch-pulse.gif": "c911849cd3ac8d74f0633bded14051d759600b4d0bc9278af566f76d7c4c1c62",
+    "assets/stitch-pulse.png": "cb13795dabf0030b1caaa22eb097ec7b4543f6e9b6be745665794617c59e0c97",
     "scripts/render_profile_motion.py": "365f8aa09c1f51354a3f410a33297704dc235806156bdfc407308b525d408881"
   },
   "quality_floor": {
@@ -673,25 +673,25 @@
     "baseline": "v11",
     "sha256": {
       "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
-      "assets/stitch-descent.gif": "b8ac3cde7628737bc7b92d81f23479b5ebe85e6d6bdd020ab49b3194b92a07ad",
-      "assets/stitch-descent.png": "6b6c352a4cc549a5f51addb2543303d8b2d1b2c4a433e50437d56b51916c0109",
-      "assets/stitch-resume.gif": "4ec06c2ff8955d79ec1a77a6cf7168eba339be68f22c8a12f9cb365a11f7b70f",
-      "assets/stitch-resume.png": "234b4e54e06bc98407700da4ee3414f7943df27573ea866f4519674f9e3df2c1",
-      "assets/stitch-pulse.gif": "10ee0adf06cdb7515f7d7149154a581bf3f350c037f5c83c01cb9ed80a260c91",
-      "assets/stitch-pulse.png": "5034be1233c810201120cfe40f75b224d0d57a578b6c75c5f3ea7717e04d7ed7"
+      "assets/stitch-descent.gif": "64940aba1d504b7f751df07cda87efaaf185029f3c5712d68dabaf6422307b53",
+      "assets/stitch-descent.png": "8e4b8497cc721a5508e5597fe93c996ee9f041a4c40fc687a484deddd50f4c9c",
+      "assets/stitch-resume.gif": "23aaae32c8510dbc83cbb82ae2218e7ba3361e35a6241aa463a2a0cc4f32750a",
+      "assets/stitch-resume.png": "ef139d89daddc796419ac73b18b754564cba91b4e073d53e4d16ae9eba6ebeef",
+      "assets/stitch-pulse.gif": "c911849cd3ac8d74f0633bded14051d759600b4d0bc9278af566f76d7c4c1c62",
+      "assets/stitch-pulse.png": "cb13795dabf0030b1caaa22eb097ec7b4543f6e9b6be745665794617c59e0c97"
     },
     "criteria": {
       "cosmic_density": {
         "score": 1,
-        "evidence": "V16 2048 px Convergence seam: decoded GIF frames and PNG posters checked at 2048 px, 480 px, and 255 px; filaments and depth remain visible with a 64-colour shared palette."
+        "evidence": "V16 2048 px layered cloud strips: decoded GIF frames and PNG posters checked at 2048 px, 480 px, and 255 px; three diffusion layers per cloud bank add depth behind the filament braid with a 64-colour shared palette."
       },
       "dark_voids": {
         "score": 1,
-        "evidence": "V16 2048 px Convergence seam: decoded GIF frames checked at 2048 px and 255 px; dark pockets between animated cloud banks stay distinct and edges stay subdued."
+        "evidence": "V16 2048 px layered cloud strips: decoded GIF frames checked at 2048 px and 255 px; dark pockets between moving cloud banks stay distinct with soft edges."
       },
       "luminous_clusters": {
         "score": 1,
-        "evidence": "V16 2048 px Convergence seam: junctions, contained orb cores, and moving cloud rims stay visible at 2048 px and phone width without harsh flashing."
+        "evidence": "V16 2048 px layered cloud strips: junction flares, irregular light-knot orbs with a white-hot spark, and moving cloud rims stay visible at 2048 px and phone width without harsh flashing."
       },
       "vertical_continuity": {
         "score": 2,
@@ -699,7 +699,7 @@
       },
       "phone_legibility": {
         "score": 1,
-        "evidence": "V16 2048 px Convergence seam: Explore the projects. and Build with me. stay crisp and stationary in the GIF and poster; orb halos stay outside the clear text box."
+        "evidence": "V16 2048 px layered cloud strips: Explore the projects. and Build with me. stay crisp and stationary in the GIF and poster; light knots stay outside the clear text box."
       },
       "fibonacci_structure": {
         "score": 1,
@@ -707,11 +707,11 @@
       },
       "handoff_ontology": {
         "score": 1,
-        "evidence": "V16 keeps the banner, opening, continuation, and linked invitation handoff while re-rendering the same sequence at 2048 px."
+        "evidence": "V16 keeps the banner, opening, continuation, and linked invitation handoff with layered cloud banks on the same sequence at 2048 px."
       },
       "continuous_motion": {
         "score": 2,
-        "evidence": "55 frames at 50 ms (20 fps) with slow cloud drift and contained orb motion replace the 480 px art; glints and flares stay smooth."
+        "evidence": "55 frames at 50 ms (20 fps) with layered cloud drift, fractal cloud banks and contained light knots; ribbon glints are tapered comet streaks and the loop wrap stays quiet."
       },
       "palette": {
         "score": 2,
@@ -719,7 +719,7 @@
       },
       "pinned_handoff": {
         "score": 1,
-        "evidence": "The closing GIF, PNG poster, and repository link keep the two-line invitation readable; contained orbs sit left and right of the clear text box."
+        "evidence": "The closing GIF, PNG poster, and repository link keep the two-line invitation readable; contained light knots sit left and right of the clear text box."
       }
     }
   },

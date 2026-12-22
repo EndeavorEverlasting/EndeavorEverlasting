@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "active": {
-    "id": "v15",
-    "archive": true
+    "id": "v16",
+    "archive": false
   },
   "versions": {
     "v01": {
@@ -407,6 +407,74 @@
           "pinned_handoff": {
             "score": 1,
             "evidence": "The closing GIF, PNG poster, and repository link keep the two-line invitation readable; contained orbs sit left and right of the clear text box."
+          }
+        }
+      }
+    },
+    "v16": {
+      "title": "V16 orbiting cloud drift and light knots — 2048 px strips",
+      "source_commit": null,
+      "files": {
+        "README.md": "cafd64ceb20be18aa27c77e11e518af687ceff6afbbdb729e8db17b54c5a9111",
+        "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+        "assets/stitch-descent.gif": "64940aba1d504b7f751df07cda87efaaf185029f3c5712d68dabaf6422307b53",
+        "assets/stitch-descent.png": "8e4b8497cc721a5508e5597fe93c996ee9f041a4c40fc687a484deddd50f4c9c",
+        "assets/stitch-pulse.gif": "c911849cd3ac8d74f0633bded14051d759600b4d0bc9278af566f76d7c4c1c62",
+        "assets/stitch-pulse.png": "cb13795dabf0030b1caaa22eb097ec7b4543f6e9b6be745665794617c59e0c97",
+        "assets/stitch-resume.gif": "23aaae32c8510dbc83cbb82ae2218e7ba3361e35a6241aa463a2a0cc4f32750a",
+        "assets/stitch-resume.png": "ef139d89daddc796419ac73b18b754564cba91b4e073d53e4d16ae9eba6ebeef"
+      },
+      "quality_evaluation": {
+        "baseline": "v11",
+        "sha256": {
+          "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+          "assets/stitch-descent.gif": "64940aba1d504b7f751df07cda87efaaf185029f3c5712d68dabaf6422307b53",
+          "assets/stitch-descent.png": "8e4b8497cc721a5508e5597fe93c996ee9f041a4c40fc687a484deddd50f4c9c",
+          "assets/stitch-resume.gif": "23aaae32c8510dbc83cbb82ae2218e7ba3361e35a6241aa463a2a0cc4f32750a",
+          "assets/stitch-resume.png": "ef139d89daddc796419ac73b18b754564cba91b4e073d53e4d16ae9eba6ebeef",
+          "assets/stitch-pulse.gif": "c911849cd3ac8d74f0633bded14051d759600b4d0bc9278af566f76d7c4c1c62",
+          "assets/stitch-pulse.png": "cb13795dabf0030b1caaa22eb097ec7b4543f6e9b6be745665794617c59e0c97"
+        },
+        "criteria": {
+          "cosmic_density": {
+            "score": 1,
+            "evidence": "V16 2048 px layered cloud strips: decoded GIF frames and PNG posters checked at 2048 px, 480 px, and 255 px; three diffusion layers per cloud bank add depth behind the filament braid with a 64-colour shared palette."
+          },
+          "dark_voids": {
+            "score": 1,
+            "evidence": "V16 2048 px layered cloud strips: decoded GIF frames checked at 2048 px and 255 px; dark pockets between moving cloud banks stay distinct with soft edges."
+          },
+          "luminous_clusters": {
+            "score": 1,
+            "evidence": "V16 2048 px layered cloud strips: junction flares, irregular light-knot orbs with a white-hot spark, and moving cloud rims stay visible at 2048 px and phone width without harsh flashing."
+          },
+          "vertical_continuity": {
+            "score": 2,
+            "evidence": "Descent mirrors the hero's bottom band and continues its cyan and orange exits, so the hero flows into the strips without a seam."
+          },
+          "phone_legibility": {
+            "score": 1,
+            "evidence": "V16 2048 px layered cloud strips: Explore the projects. and Build with me. stay crisp and stationary in the GIF and poster; light knots stay outside the clear text box."
+          },
+          "fibonacci_structure": {
+            "score": 1,
+            "evidence": "V16 keeps the Fibonacci composition and the 55-frame, 50 ms cadence in all three scenes at 2048 px."
+          },
+          "handoff_ontology": {
+            "score": 1,
+            "evidence": "V16 keeps the banner, opening, continuation, and linked invitation handoff with layered cloud banks on the same sequence at 2048 px."
+          },
+          "continuous_motion": {
+            "score": 2,
+            "evidence": "55 frames at 50 ms (20 fps) with layered cloud drift, fractal cloud banks and contained light knots; ribbon glints are tapered comet streaks and the loop wrap stays quiet."
+          },
+          "palette": {
+            "score": 2,
+            "evidence": "Colours remain sampled from the approved hero and graded to its contrast and saturation; cyan and ember roles are preserved at 64 shared colours."
+          },
+          "pinned_handoff": {
+            "score": 1,
+            "evidence": "The closing GIF, PNG poster, and repository link keep the two-line invitation readable; contained light knots sit left and right of the clear text box."
           }
         }
       }
