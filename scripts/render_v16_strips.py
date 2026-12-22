@@ -5,10 +5,12 @@ This script is artwork tooling only. It does not change the accepted V15
 release, catalog, or README. Candidate GIF and PNG bytes are written to the
 private review workspace passed with --output; they are not published.
 
-The far cloud bank chain follows the owner lobe paths and drift from
-scripts/profile_cloud_motion.py; the small mid and near puffs sit at their
-owner frame-0 centers. Orb paths and containment geometry come from the same
-owner. The reviewed V15 renderer stays unchanged.
+The far cloud banks follow the owner lobe paths and drift from
+scripts/profile_cloud_motion.py as merged, irregular dark cloud masses joined
+by fused necks; the mid and near puffs and the broad V15-style slate cloud
+field sit at fixed frame-0 positions (some clouds stay stationary). Orb paths
+and containment geometry come from the same owner. The reviewed V15 renderer
+stays unchanged.
 """
 
 import argparse
@@ -32,6 +34,7 @@ from render_profile_motion import (
     V16_TEXT_CLEAR,
     V16_BLOBS,
     V16_ORBS,
+    PHI,
     v16_bez,
     v16_draw_text,
     v16_fbm,
@@ -55,7 +58,7 @@ FIELD_HI = C(36, 66, 86)
 # Visual bank size relative to the owner's containment radii. The owner radii
 # stay the containment core; these larger envelopes give the accepted V15
 # cloud-bank depth while every lobe still tracks the owner center path.
-VISUAL_SCALE = {"far": 1.55, "mid": 1.35, "near": 1.00}
+VISUAL_SCALE = {"far": 1.72, "mid": 1.35, "near": 1.00}
 # Lobe centers snap to a small pixel grid. The step stays below the owner's
 # 2 base-pixel tracking tolerance and is sub-pixel at phone width; it keeps
 # silhouette edges stable between grid crossings, which cuts GIF delta cost.
@@ -95,24 +98,36 @@ SNAP_OFFSETS = {
 # outline is scalloped and the lit dome tops read as relief texture. Each
 # entry is (dome count, min radius factor, max radius factor) against the
 # layer lobe's mean base radius.
-BANK_SATELLITES = {"far": 0, "mid": 0, "near": 0}
-BANK_SAT_DIST = {"far": (0.55, 0.85), "mid": (0.50, 0.72), "near": (0.4, 0.6)}
-BANK_SAT_RADIUS = {"far": (0.36, 0.55), "mid": (0.34, 0.48), "near": (0.4, 0.55)}
-BANK_HARMONIC = {"far": 0.090, "mid": 0.085, "near": 0.055}
+BANK_SATELLITES = {"far": 4, "mid": 6, "near": 4}
+BANK_SAT_DIST = {"far": (0.32, 0.92), "mid": (0.28, 0.72), "near": (0.28, 0.66)}
+BANK_SAT_RADIUS = {"far": (0.34, 0.66), "mid": (0.32, 0.56), "near": (0.34, 0.56)}
+BANK_HARMONIC = {"far": 0.160, "mid": 0.095, "near": 0.075}
 # Bridge domes follow their two anchor banks by this fraction of the anchor
 # motion, so the joined far bank chain visibly drifts with its lobes.
-BRIDGE_MOTION = 0.55
+BRIDGE_MOTION = 0.46
 # Centre grid in target pixels: a 2 px step is a quarter phone pixel and keeps
 # the GIF delta under the byte cap while the chain still glides smoothly.
 BANK_SNAP_PX = 2.0
 # Cloud motion per layer. The far bank chain drifts on the owner paths; the
 # small mid and near puffs stay fixed (some clouds stay still, by design).
 LAYER_MOTION = {"far": 1.0, "mid": 0.0, "near": 0.0}
+# Per-strip amplitude for the drifting far chain. Resume and pulse sit close to
+# the 2 MB GIF cap, so their far chain travels slightly less per loop.
+FAR_MOTION_GAIN = {"descent": 1.0, "resume": 0.84, "pulse": 0.88}
 BANK_BRIDGE_DIST = 165.0
-BANK_BRIDGE_WIDTH = {"far": 0.72, "mid": 0.76, "near": 0.64}
-BANK_SOFT = {"far": 0.030, "mid": 0.030, "near": 0.032}
-BANK_SHELL = {"far": 0.026, "mid": 0.028, "near": 0.028}
-BANK_RIM_GAIN = {"far": 0.25, "mid": 0.88, "near": 0.0}
+BANK_BRIDGE_WIDTH = {"far": 1.02, "mid": 0.76, "near": 0.64}
+# Bridge domes sit close enough to overlap into one continuous cloud neck
+# instead of a string of separate beads; the neck stays thinner than the
+# bank clusters so the masses read as lobes joined by cloud wisps.
+BANK_BRIDGE_STEP = 2.2
+# V15-style ragged, soft cloud edge: fractal erosion with a wide alpha ramp.
+BANK_ERODE = 0.050
+BANK_SOFT = {"far": 0.050, "mid": 0.050, "near": 0.050}
+# Narrower soft edge on the moving far chain trims GIF delta bytes on the two
+# strips that sit close to the 2 MB cap; descent keeps the wider soft edge.
+FAR_SOFT = {"descent": 0.048, "resume": 0.032, "pulse": 0.032}
+BANK_SHELL = {"far": 0.13, "mid": 0.24, "near": 0.24}
+BANK_RIM_GAIN = {"far": 0.34, "mid": 0.88, "near": 0.0}
 # Soft V15-style far mist domes: (count, min radius, max radius) in base px.
 FAR_MIST = {"descent": (6, 16.0, 28.0), "resume": (7, 18.0, 32.0), "pulse": (5, 16.0, 26.0)}
 FAR_MIST_ALPHA = {"descent": 0.30, "resume": 0.34, "pulse": 0.26}
@@ -163,10 +178,10 @@ def _stamp_dome(hgt, cx, cy, rx, ry, amp):
 def _stamp_blob(hgt, cx, cy, rx, ry, amp, phase, harm):
     """Union one organic, harmonic-ridged ellipse into a bank height field."""
     h, w = hgt.shape
-    x0 = max(0, int(math.floor(cx - rx * 1.16)))
-    x1 = min(w, int(math.ceil(cx + rx * 1.16)) + 1)
-    y0 = max(0, int(math.floor(cy - ry * 1.16)))
-    y1 = min(h, int(math.ceil(cy + ry * 1.16)) + 1)
+    x0 = max(0, int(math.floor(cx - rx * 1.30)))
+    x1 = min(w, int(math.ceil(cx + rx * 1.30)) + 1)
+    y0 = max(0, int(math.floor(cy - ry * 1.30)))
+    y1 = min(h, int(math.ceil(cy + ry * 1.30)) + 1)
     if x1 <= x0 or y1 <= y0:
         return
     xs = (np.arange(x0, x1, dtype=np.float32)[None, :] - cx) / rx
@@ -296,27 +311,28 @@ def _build_bank_layouts(strip, seed):
                     continue
             rng = np.random.default_rng(
                 seed * 2017 + spec["seed"] * 8111 + strip_code * 197 + a * 53 + b * 29)
-            bend = rng.uniform(-0.10, 0.10) * dist
+            bend = rng.uniform(-0.05, 0.05) * dist
             rf_base = BANK_BRIDGE_WIDTH[layer]
-            count = min(3, max(2, int(round(
-                dist / max(1.0, 1.55 * rf_base * mean_r)))))
+            count = max(2, min(5, int(round(
+                dist / max(1.0, BANK_BRIDGE_STEP * mean_r)))))
             for k in range(1, count + 1):
-                t = k / (count + 1)
-                perp = bend * math.sin(math.pi * t) + rng.uniform(-2.5, 2.5)
-                rf = rng.uniform(0.95, 1.20) * rf_base
-                bridges.append((a, b, t, perp, rf))
+                t = (k + rng.uniform(-0.16, 0.16)) / (count + 1)
+                perp = (bend * math.sin(math.pi * t)
+                        + rng.uniform(-0.36, 0.36) * mean_r)
+                rf = rng.uniform(0.86, 1.16) * rf_base
+                bridges.append((a, b, t, perp, rf, rng.uniform(0.0, 2.0 * math.pi)))
 
         # Pulse keeps V15's sweeping top bank arc. Far and mid arcs sit
         # behind the text scrim; near stays clear of the text box.
         if strip == "pulse" and layer == "far":
-            count, rf_scale = 5, 1.60
+            count, rf_scale = 10, 1.02
             rng = np.random.default_rng(
                 seed * 4111 + spec["seed"] * 733 + strip_code * 17 + 7)
             for k in range(1, count + 1):
-                t = (k + rng.uniform(-0.10, 0.10)) / (count + 1)
-                perp = -50.0 * math.sin(math.pi * t) + rng.uniform(-3.0, 3.0)
-                rf = rf_scale * rng.uniform(0.92, 1.08)
-                bridges.append((0, 1, t, perp, rf))
+                t = (k + rng.uniform(-0.42, 0.42)) / (count + 1)
+                perp = -50.0 * math.sin(math.pi * t) + rng.uniform(-13.0, 15.0)
+                rf = rf_scale * rng.uniform(0.70, 1.55)
+                bridges.append((0, 1, t, perp, rf, rng.uniform(0.0, 2.0 * math.pi)))
         ambient = []
         if layer == "far":
             count, ra0, ra1 = FAR_MIST[strip]
@@ -356,7 +372,7 @@ def _build_bank_layouts(strip, seed):
         # joined bank chain drifts and breathes with the moving lobes. The
         # phase seed keeps each bridge's outline stable across the loop.
         moving_bridges = []
-        for a, b, t, perp, rf in bridges:
+        for a, b, t, perp, rf, phase_seed in bridges:
             ax_, ay_ = anchor_px[a]
             bx_, by_ = anchor_px[b]
             vx_, vy_ = bx_ - ax_, by_ - ay_
@@ -365,7 +381,7 @@ def _build_bank_layouts(strip, seed):
             cy0 = ay_ + vy_ * t + (vx_ / length) * perp * K
             off_x = (-cx0) % SNAP_PX
             off_y = (-cy0) % SNAP_PX
-            moving_bridges.append((a, b, t, perp, rf, off_x + off_y,
+            moving_bridges.append((a, b, t, perp, rf, phase_seed,
                                    cx0, cy0))
         snapped_ambient = []
         for bx_, by_, rr in ambient:
@@ -423,6 +439,16 @@ def _bank_centers(strip, layer, phase, layout):
             bx, by, _brx, _bry = cloud.blob_state(strip, bi, p)
             dx, dy = cloud.drift_offset(layer, strip, p)
             bx, by = bx + dx, by + dy
+        gain = FAR_MOTION_GAIN[strip] if layer == "far" else 1.0
+        if gain != 1.0 and p != 0.0:
+            # Scale the travel around the frame-0 centre so the loop and the
+            # frame-0 poster geometry stay exact.
+            if bank["orb"] is not None:
+                x0_, y0_ = cloud.lobe_center(strip, layer, bank["orb"], 0.0)
+            else:
+                x0_, y0_, _b1, _b2 = cloud.blob_state(strip, bi, 0.0)
+            bx = x0_ + gain * (bx - x0_)
+            by = y0_ + gain * (by - y0_)
         snap = BANK_SNAP_PX
         ox, oy = layout["grid_off"][len(out)]
         out.append((round((bx * K - ox) / snap) * snap + ox,
@@ -482,9 +508,9 @@ def _cloud_layer(frame, strip, layer, phase, ctx):
     if not np.any(hgt > 0):
         return
 
-    soft = BANK_SOFT[layer]
+    soft = FAR_SOFT[strip] if layer == "far" else BANK_SOFT[layer]
     ero = ctx["ero"][layer]
-    hgt = np.clip(hgt + 0.008 * ero * (hgt > 0.0), 0.0, None)
+    hgt = np.clip(hgt + BANK_ERODE * ero * (hgt > 0.0), 0.0, None)
     alpha = np.clip((hgt - 0.03) / soft, 0, 1).astype(np.float32)
 
     sm = gaussian_filter(hgt, 1.0 * V16_LEG)
@@ -528,6 +554,10 @@ def _cloud_layer(frame, strip, layer, phase, ctx):
     opacity = spec["opacity"]
     warmth = np.clip(0.22 * mix_warm + 0.78 * warm_all, 0, 1)[..., None]
     coverage = min(1.0, (0.68 + 0.42 * opacity) * STRIP_COVER[strip])
+    if layer == "far":
+        # Opaque moving cores: the interior stays constant as the chain
+        # drifts over the fixed clouds, so only its silhouette changes.
+        coverage = 1.0
     dark = STRIP_DARK[strip]
     grain = ctx["grain"][layer]
     mottle = ctx["mottle"][layer]
@@ -542,7 +572,8 @@ def _cloud_layer(frame, strip, layer, phase, ctx):
         mist = layout.get("ambient", [])
         if mist:
             amb = np.zeros((h, w), dtype=np.float32)
-            dx, dy = cloud.drift_offset(layer, strip, phase)
+            # These soft pale mist domes stay fixed; only the dark chain moves.
+            dx, dy = 0.0, 0.0
             for bx_, by_, rr, off_x, off_y in mist:
                 mx = bx_ * K
                 my = by_ * K
@@ -563,14 +594,17 @@ def _cloud_layer(frame, strip, layer, phase, ctx):
                 mr = (amist_rim * 0.35)[..., None]
                 frame *= (1.0 - mr)
                 frame += rim_col * mr
-        far_col = ((C(11, 24, 36) * (1 - warmth) + C(26, 19, 28) * warmth)
-                   * dark * 0.90)
-        body = far_col * ((0.80 + 0.22 * mottle) * (0.76 + 0.26 * grain))[..., None]
-        shade = np.clip(sculpt_shade * 0.90 + 0.03 * mottle, 0, 1)
-        cloud_col = body * (1 - shade[..., None]) + (ridge_col * 0.70) * shade[..., None]
-        sglow = (sculpt_rim * 0.34)[..., None]
-        scol = rim_col * 0.70 + lit_col * 0.18
-        cloud_col = cloud_col * (1 - sglow) + scol * sglow
+        # Dense dark cores inside the V15 cloud family: slightly deeper than
+        # the fixed banks so the drifting chain keeps clear edge contrast.
+        far_col = ((C(12, 25, 38) * (1 - warmth) + C(27, 20, 30) * warmth)
+                   * dark * 0.95)
+        body = far_col * (0.92 + 0.10 * mottle + 0.08 * grain)[..., None]
+        shade_lit = np.clip(lit_all * (0.30 + 0.70 * np.maximum(facing, tops)), 0, 1)[..., None]
+        shade_sc = np.clip(sculpt_shade * 0.85 + 0.04 * mottle, 0, 1)[..., None]
+        shade = np.clip(0.36 * shade_lit + 0.44 * shade_sc, 0, 1)
+        cloud_col = body * (1 - shade) + lit_col * shade
+        sglow = (sculpt_rim * 0.30)[..., None]
+        cloud_col = cloud_col * (1 - sglow) + (rim_col * 0.72 + lit_col * 0.18) * sglow
         speck = np.clip((grain - 0.72) * 2.0, 0, 1)[..., None]
         cloud_col += speck * (lit_col * 0.20 + far_col * 0.32)
         a = (alpha * coverage)[..., None]
@@ -578,13 +612,13 @@ def _cloud_layer(frame, strip, layer, phase, ctx):
         frame += cloud_col * a
         ra = (rim * BANK_RIM_GAIN["far"])[..., None]
         frame *= (1.0 - ra)
-        frame += rim_col * ra + (rim ** 3)[..., None] * WHITE * (0.18 * BANK_RIM_GAIN["far"])
+        frame += rim_col * ra + (rim ** 3)[..., None] * WHITE * (0.35 * BANK_RIM_GAIN["far"])
         return
 
     # V15 bank palette: dark navy/slate body that takes filament colour on
     # its sculpted relief. Fine grain adds V15's mottled surface in the dark.
     if layer == "mid":
-        body_base = (C(5, 13, 23) * (1 - warmth) + C(14, 10, 15) * warmth) * dark
+        body_base = (C(8, 16, 26) * (1 - warmth) + C(16, 12, 18) * warmth) * dark
     else:
         body_base = (C(3, 10, 18) * (1 - warmth) + C(10, 8, 12) * warmth) * dark
     body = body_base * ((0.80 + 0.20 * mottle) * (0.82 + 0.20 * grain))[..., None]
@@ -639,6 +673,53 @@ def _cloud_layer(frame, strip, layer, phase, ctx):
                 (0.06 * (1.35 if pulse_boost else 1.0) * cl * (opacity / 0.34))[..., None]
                 * (tint * 0.85 + FIELD_HI * 0.15)
             )
+
+
+def _composite_static_clouds(frame, strip, ctx):
+    """Composite the fixed V15-style nebula masses with V15's own palette.
+
+    These dome clusters stay still (some clouds stay stationary). They use
+    V15's slate body, filament-driven lit shade and wide rim band so they read
+    as celestial cloud banks, not flat dark discs.
+    """
+    from scipy.ndimage import gaussian_filter
+
+    K = V16_K
+    hgt = ctx["static_mid"]
+    if not np.any(hgt > 0):
+        return
+    ero = ctx["ero"]["mid"]
+    hgt = np.clip(hgt + BANK_ERODE * ero * (hgt > 0.0), 0.0, None)
+    alpha = np.clip((hgt - 0.03) / BANK_SOFT["mid"], 0, 1).astype(np.float32)
+    sm = gaussian_filter(hgt, 1.0 * V16_LEG)
+    gy_, gx_ = np.gradient(sm)
+    lit_all = ctx["lit"]
+    warm_all = ctx["warmth"]
+    light_x = ctx["light_x"]
+    light_y = ctx["light_y"]
+    facing = np.clip(-(gx_ * light_x + gy_ * light_y) * 30 * K, 0, 1)
+    tops = np.clip(-gy_ * 25 * K, 0, 1)
+    shell = np.clip(1.0 - hgt / 0.30, 0, 1) * alpha
+    rim = np.clip(shell * np.maximum(facing, tops) * (0.35 + 2.0 * lit_all), 0, 1).astype(np.float32)
+    warmth = warm_all[..., None]
+    body_col = C(22, 41, 55) * (1 - warmth) + C(46, 36, 46) * warmth
+    lit_col = CYAN_R[1] * (1 - warmth) + EMBER_R[1] * warmth
+    rim_col = CYAN_R[2] * (1 - warmth) + EMBER_R[2] * warmth
+    shade = np.clip(lit_all * (0.30 + 0.70 * np.maximum(facing, tops)), 0, 1)[..., None]
+    cloud = body_col * (1 - shade) + lit_col * shade
+    # Static mottling keeps the surface rich at zero delta cost.
+    mottle = ctx["mottle"]["mid"]
+    cloud = cloud * (0.97 + 0.05 * mottle[..., None])
+    # Let filaments shine through the clouds as V15's fine strands do.
+    fibers = ctx["fibers"]
+    core_boost = np.clip(lit_all * 1.6, 0, 1)
+    pass_through = np.clip(0.80 * fibers + core_boost * (0.22 + 0.52 * warm_all), 0, 0.93)
+    a = (alpha * (1.0 - pass_through))[..., None]
+    frame *= (1.0 - a)
+    frame += cloud * a
+    ra = (rim * 0.85)[..., None]
+    frame *= (1.0 - ra)
+    frame += rim_col * ra + (rim ** 3)[..., None] * WHITE * 0.35
 
 
 def _composite_filaments(frame, ctx):
@@ -889,13 +970,46 @@ def _build_context(strip, BW, BH, curves, junction_t, seed):
         sfacing = np.clip(-(sgx * light_x + sgy * light_y) * 8.0 * V16_K, 0, 1)
         stops = np.clip(-sgy * 6.0 * V16_K, 0, 1)
         normals = np.maximum(sfacing, stops)
-        ambient = 0.03 if layer == "far" else 0.04 if layer == "mid" else 0.02
+        ambient = 0.12 if layer == "far" else 0.14 if layer == "mid" else 0.06
         sculpt_shade[layer] = np.clip(
             normals * (0.05 + 0.88 * lit) + ambient * normals * (1 - lit),
             0, 1).astype(np.float32)
         sculpt_rim[layer] = np.clip(
             np.clip((sculpt - 0.42) / 0.58, 0, 1) * normals
             * (0.14 + 1.9 * lit), 0, 1).astype(np.float32)
+
+    # V15-style static nebula dome clusters hug both filaments. V15 grew
+    # recursive dome trees from 2 seeds beside each curve sample; the union
+    # of those trees gives the ragged, layered cloud banks its look.
+    static_mid = np.zeros((h, w), dtype=np.float32)
+    frng = np.random.default_rng(seed * 617 + 131)
+    frange = {"descent": 7, "resume": 7, "pulse": 6}[strip]
+    froots = {"descent": 1, "resume": 1, "pulse": 1}[strip]
+    fscale = {"descent": 0.92, "resume": 0.86, "pulse": 0.90}[strip]
+    Kf = V16_K
+
+    def field_dome(ox, oy, rad, depth):
+        rt = rad * Kf
+        _stamp_blob(static_mid, ox, oy + rt * 0.45, rt, rt * 0.92,
+                    min(1.15, (rad / 34.0) ** 0.6),
+                    frng.uniform(0.0, 2.0 * math.pi), 0.10)
+        if depth < 2:
+            for _ in range(int(frng.integers(3, 6))):
+                th = frng.uniform(-math.pi, math.pi)
+                r = rad / PHI ** frng.uniform(1.0, 1.6)
+                field_dome(ox + math.cos(th) * rt * 0.8,
+                           oy + math.sin(th) * rt * 0.8, r, depth + 1)
+
+    # The curve helpers return target-pixel coordinates.
+    for ci, c in enumerate(curves):
+        for t0 in np.linspace(0.04, 0.96, frange):
+            px_, py_ = c(np.array([t0]))
+            px_, py_ = float(px_[0]), float(py_[0])
+            for _ in range(froots):
+                side = float(frng.choice([-1.0, 1.0]))
+                R = float(frng.choice([13.0, 21.0, 21.0, 34.0])) * fscale * frng.uniform(0.85, 1.15)
+                field_dome(px_ + side * (R * 0.6 + frng.uniform(10.0, 30.0)) * Kf,
+                           py_ + R * 0.5 * Kf, R, 0)
 
     edge = (np.minimum(np.linspace(0, 1, w) * 9, 1)[None, :]
             * np.minimum(np.linspace(1, 0, w) * 9, 1)[None, :])
@@ -922,6 +1036,7 @@ def _build_context(strip, BW, BH, curves, junction_t, seed):
         "curves": curves, "junctions": jpts, "filament_ops": filament_ops,
         "lit": lit, "warmth": warmth, "light_x": light_x, "light_y": light_y,
         "textures": textures, "fibers": fibers, "banks": _build_bank_layouts(strip, seed),
+        "static_mid": static_mid,
         "ero": ero, "grain": grain, "mottle": mottle,
         "sculpt_shade": sculpt_shade, "sculpt_rim": sculpt_rim,
     }
@@ -936,6 +1051,9 @@ def _render_strip(name, BW, BH, curves, junctions, out_dir, text=None, seed=7):
     for i in range(n):
         phase = i / n
         frame = ctx["background"].copy()
+        # Fixed V15-style cloud masses sit behind the drifting far chain, so
+        # the dark moving cores stay visible against the slate cloud banks.
+        _composite_static_clouds(frame, name, ctx)
         _cloud_layer(frame, name, "far", phase, ctx)
         _composite_filaments(frame, ctx)
         _add_junction_and_glints(frame, name, phase, ctx)
