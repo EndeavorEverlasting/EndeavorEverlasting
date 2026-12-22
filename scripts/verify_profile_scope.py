@@ -104,6 +104,22 @@ V16_RENDERER = {
     "scripts/render_v16_strips.py",
 }
 PROFILE_ART.update(V16_RENDERER)
+# Accepted V16 floor-to-finish contract and its reusable floor-to-finish
+# specification. Governance only; separate from visual artwork changes.
+V16_FLOOR_TO_FINISH = {
+    "docs/profile-v16-floor-to-finish.md",
+    "docs/profile-v16-floor-to-finish-spec.md",
+}
+RELEASE_TOOLS.update(V16_FLOOR_TO_FINISH)
+# Reusable accepted-artwork generator and the never-regress V16 floor tests.
+# Tooling and evaluators, never artwork or release bytes.
+ARTWORK_GENERATOR = {
+    "scripts/profile_art_generator.py",
+    "scripts/test_profile_art_generator.py",
+    "scripts/test_profile_v16_floor.py",
+}
+RELEASE_TOOLS.update(ARTWORK_GENERATOR)
+QUALITY_EVALUATORS.update(ARTWORK_GENERATOR)
 PROFILE_FILES = PROFILE_ART | RELEASE_TOOLS | {"README.md", "AGENTS.md"}
 MEDIA_FILENAME = r"(?:hero\.(?:svg|png)|first-stitch\.gif|stitch-(?:opening|continuation|descent|resume|pulse)\.(?:gif|png))"
 RELEASE_ID = r"v[0-9]{2,}"
@@ -234,6 +250,8 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
         raise ProfileScopeError("Land the floor-to-finish contract separately from visual artwork.")
     if (artwork or prototype_files) and paths & V16_CLOUD_SPEC:
         raise ProfileScopeError("Land the V16 cloud-traversal specification separately from visual artwork.")
+    if (artwork or prototype_files) and paths & V16_FLOOR_TO_FINISH:
+        raise ProfileScopeError("Land the V16 floor-to-finish contract and specification separately from visual artwork.")
     if "README.md" in paths and prior_readme is None:
         raise ProfileScopeError("The base README is required for scope comparison.")
     if "README.md" in paths and not candidate_readme:

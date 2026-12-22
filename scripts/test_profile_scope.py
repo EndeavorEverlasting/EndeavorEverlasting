@@ -191,6 +191,34 @@ class ProfileScopeTests(unittest.TestCase):
                     ProfileScopeError, "floor-to-finish contract"):
                 verify_changes(FLOOR_TO_FINISH_CONTRACT | {path})
 
+    def test_v16_floor_to_finish_docs_and_generator_are_admitted_and_separate(self):
+        from verify_profile_scope import ARTWORK_GENERATOR, V16_FLOOR_TO_FINISH
+        self.assertEqual(V16_FLOOR_TO_FINISH, {
+            "docs/profile-v16-floor-to-finish.md",
+            "docs/profile-v16-floor-to-finish-spec.md",
+        })
+        verify_changes(V16_FLOOR_TO_FINISH | {
+            "AGENTS.md", "scripts/verify_profile_scope.py", "scripts/test_profile_scope.py",
+            "scripts/profile_art_generator.py"})
+        for path in ("assets/hero.png", "assets/profile-releases/v16/assets/hero.png",
+                     "assets/profile-prototypes/approved-gif-orchestration-20261203/README.md"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                    ProfileScopeError, "V16 floor-to-finish"):
+                verify_changes(V16_FLOOR_TO_FINISH | {path})
+        self.assertEqual(ARTWORK_GENERATOR, {
+            "scripts/profile_art_generator.py",
+            "scripts/test_profile_art_generator.py",
+            "scripts/test_profile_v16_floor.py",
+        })
+        verify_changes(ARTWORK_GENERATOR | {"scripts/verify_profile_visuals.py"})
+        verify_changes(ARTWORK_GENERATOR | {"docs/profile-v16-floor-to-finish.md"})
+        for path in ("assets/hero.png", "assets/profile-releases/v16/assets/hero.png",
+                     "README.md", "assets/profile-releases.json",
+                     "scripts/render_profile_motion.py"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                    ProfileScopeError, "separately from artwork and README"):
+                verify_changes(ARTWORK_GENERATOR | {path}, "# Original", "# Changed")
+
     def test_v16_cloud_traversal_spec_is_admitted_but_separate_from_artwork(self):
         from verify_profile_scope import V16_CLOUD_SPEC
         self.assertEqual(V16_CLOUD_SPEC, {"docs/profile-v16-cloud-traversal-spec.md"})
