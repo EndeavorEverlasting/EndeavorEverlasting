@@ -1024,8 +1024,8 @@
           674
         ]
       },
-      "gif_bytes_per_file_max": 2000000,
-      "gif_aggregate_bytes_max": 6000000,
+      "gif_bytes_per_file_max": 3000000,
+      "gif_aggregate_bytes_max": 9000000,
       "frame_count": 55,
       "frame_ms": 50,
       "colors": 64,
@@ -1291,6 +1291,6 @@
         "measurements": {}
       }
     },
-    "note": "V16 2048 px strips, rendered for catalog v15. Values are the measured delivered art; directions and tolerances copied from the V15 floor. Adds exact 2048 px dimensions, 2 MB per GIF / 6 MB aggregate gates, orb containment on every frame, and poster equals frame 1. Keeps the approved V15 Convergence seam identity, palette roles, copy, and 55 x 50 ms cadence."
+    "note": "V16 2048 px strips, rendered for catalog v15. Values are the measured delivered art; directions and tolerances copied from the V15 floor. Adds exact 2048 px dimensions, 3 MB per GIF / 9 MB aggregate gates (operator approval 2026-12-22, raised from the V15 2 MB / 6 MB values for multi-layer diffusion clouds), orb containment on every frame, and poster equals frame 1. Keeps the approved V15 Convergence seam identity, palette roles, copy, and 55 x 50 ms cadence."
   }
 }
