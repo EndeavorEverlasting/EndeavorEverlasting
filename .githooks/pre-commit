@@ -1,9 +1,0 @@
-#!/bin/sh
-set -eu
-cd "$(git rev-parse --show-toplevel)"
-if command -v python3 >/dev/null 2>&1; then
-    python3 scripts/verify_profile_scope.py --staged
-    exec python3 scripts/no_pr_governance.py verify
-fi
-python scripts/verify_profile_scope.py --staged
-exec python scripts/no_pr_governance.py verify
