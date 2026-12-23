@@ -109,7 +109,7 @@ existing two-file rollback path. It does not reset the V11 floor for new work.
 
 ## Keep changes scoped
 
-GitHub Actions checks every pull request for out-of-scope file paths and
+GitHub Actions checks every push for out-of-scope file paths and
 for README copy changes bundled with artwork. Put unrelated changes in their
 own repository or the appropriate separate change. To run the same scope
 check before local commits, configure a checkout with no existing hook path:
@@ -121,9 +121,9 @@ git config --local core.hooksPath .githooks
 If a checkout already defines a hook path, add
 `python scripts/verify_profile_scope.py --staged` to its existing pre-commit
 hook. The CI check reports failures for direct pushes after they arrive.
-Requiring that check before merge is a separate branch-protection setting.
+Requiring that check before a direct mainline push is a separate branch-protection setting.
 
-After an authorized merge, run `python scripts/verify_profile_visuals.py --live`
+After an authorized direct mainline push, run `python scripts/verify_profile_visuals.py --live`
 and inspect the four images on the public GitHub profile.
 
 ## Browse and restore profile versions
@@ -162,17 +162,17 @@ python scripts/verify_profile_visuals.py
 git diff
 ```
 
-Commit the two-file patch and merge through the normal PR workflow after the
-checks are green. To return to the latest expression, repeat the steps with `v11`.
+Commit the two-file patch and push directly to main after the checks are green;
+do not create a pull request. To return to the latest expression, repeat the steps with `v11`.
 If a rollback needs a text break whose anchor was edited out, restore the
 supported section anchor in a separate editorial change. Saved working edits to
 the README or catalog must be committed or stashed before applying rollback.
 
 For a new design, produce and review the working artwork and README, then
-capture them before the PR is merged. The command provides the next available
+capture them before the push to main. The command provides the next available
 ID if you choose an existing or out-of-sequence one. Capture from working
 media paths under `assets/`, then select the newly archived paths in the same
-PR so each artwork release has fresh URLs.
+change so each artwork release has fresh URLs.
 
 ```sh
 python scripts/profile_release.py capture v12 --title "Your new expression"
@@ -183,7 +183,7 @@ python scripts/profile_release.py check
 ```
 
 CI verifies the selected expression, the bytes of every archived file and
-immutability against the PR base. Keep archived releases intact and capture
+immutability against the prior mainline base. Keep archived releases intact and capture
 a new release for subsequent changes.
 
 ## Editorial single-source and production dispatch boundary
