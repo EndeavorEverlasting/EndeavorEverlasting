@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import json
 from pathlib import Path
+import subprocess
 import tempfile
 import unittest
 
@@ -17,6 +18,42 @@ class NoPrGovernanceTests(unittest.TestCase):
         self.assertGreaterEqual(result["entry_points"], 9)
         self.assertEqual(set(gov.load_contract()["hooks"]),
                          {"claude", "cursor", "codex", "gemini", "opencode"})
+
+    def test_json_hooks_run_from_a_subdirectory(self):
+        contract = gov.load_contract()
+        subdirectory = ROOT / "scripts"
+
+        def commands(value):
+            if isinstance(value, dict):
+                for item in value.values():
+                    yield from commands(item)
+            elif isinstance(value, list):
+                for item in value:
+                    yield from commands(item)
+            elif isinstance(value, str) and "scripts/no_pr_governance.py" in value:
+                yield value
+
+        for harness in ("claude", "cursor", "codex", "gemini"):
+            with self.subTest(harness=harness):
+                config = json.loads((ROOT / contract["hooks"][harness]["config"]).read_text(encoding="utf-8"))
+                configured = list(commands(config))
+                self.assertEqual(len(configured), 1)
+                for tool_command, blocked in (("gh pr create --title x", True),
+                                              ("gh issue view 61", False)):
+                    payload = {"tool_name": "Bash", "tool_input": {"command": tool_command}}
+                    result = subprocess.run(
+                        configured[0], shell=True, cwd=subdirectory, text=True,
+                        input=json.dumps(payload), capture_output=True, timeout=30)
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertNotIn("No such file or directory", result.stderr)
+                    if harness in ("claude", "codex"):
+                        output = json.loads(result.stdout) if result.stdout.strip() else {}
+                        decision = output.get("hookSpecificOutput", {}).get("permissionDecision")
+                    elif harness == "cursor":
+                        decision = json.loads(result.stdout).get("permission")
+                    else:
+                        decision = json.loads(result.stdout).get("decision")
+                    self.assertEqual(decision, "deny" if blocked else ("allow" if harness == "cursor" else None))
 
     def test_blocked_pr_creation_commands(self):
         blocked = (

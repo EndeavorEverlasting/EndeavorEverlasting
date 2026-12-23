@@ -120,8 +120,11 @@ def _contains_hook_command(value: object, harness: str) -> bool:
     if isinstance(value, list):
         return any(_contains_hook_command(item, harness) for item in value)
     if isinstance(value, str):
-        return ("scripts/no_pr_governance.py" in value
-                and f"--harness {harness}" in value)
+        if "scripts/no_pr_governance.py" not in value:
+            return False
+        return bool(re.search(
+            r"--harness(?:[\"']?\s*,\s*[\"']?|\s+|=)" + re.escape(harness)
+            + r"(?:\b|[\"'])", value))
     return False
 
 

@@ -3,7 +3,7 @@
   "hooks": {
     "preToolUse": [
       {
-        "command": "python scripts/no_pr_governance.py hook --harness cursor",
+        "command": "python -c \"import os,subprocess,sys; root=subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip(); sys.exit(subprocess.run([sys.executable, os.path.join(root, 'scripts/no_pr_governance.py'), 'hook', '--harness', 'cursor']).returncode)\"",
         "matcher": "Shell",
         "timeout": 10,
         "failClosed": true
