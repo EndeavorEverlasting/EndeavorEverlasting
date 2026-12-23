@@ -1,0 +1,13 @@
+{
+  "version": 1,
+  "hooks": {
+    "preToolUse": [
+      {
+        "command": "python scripts/no_pr_governance.py hook --harness cursor",
+        "matcher": "Shell",
+        "timeout": 10,
+        "failClosed": true
+      }
+    ]
+  }
+}

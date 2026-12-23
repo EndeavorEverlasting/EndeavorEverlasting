@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python scripts/no_pr_governance.py hook --harness codex",
+            "timeout": 10,
+            "statusMessage": "Checking no-AI-pr governance"
+          }
+        ]
+      }
+    ]
+  }
+}

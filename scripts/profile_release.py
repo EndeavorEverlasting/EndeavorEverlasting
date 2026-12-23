@@ -245,7 +245,7 @@ def restore(root, name, apply):
         git(root, "apply", "--check", "-", input=patch.encode("utf-8"))
         git(root, "apply", "-", input=patch.encode("utf-8"))
         current_version(root)
-        return f"Selected {name} in the checkout. Review the diff, then commit and use your normal PR."
+        return f"Selected {name} in the checkout. Review the diff, commit, and push directly to main after checks; do not create a pull request."
     return patch
 
 
@@ -736,7 +736,8 @@ def verify_checkout(root, base):
         env["PROFILE_RELEASE_BASE"] = base
     else:
         env.pop("PROFILE_RELEASE_BASE", None)
-    for command in (["scripts/brand_copy.py", "audit"], ["scripts/verify_profile_banner.py"],
+    for command in (["scripts/no_pr_governance.py", "verify"],
+                    ["scripts/brand_copy.py", "audit"], ["scripts/verify_profile_banner.py"],
                     ["scripts/verify_profile_visuals.py"],
                     ["-m", "unittest", "discover", "-s", "scripts", "-v"]):
         subprocess.run([sys.executable, "-B", *command], cwd=root, env=env, check=True)

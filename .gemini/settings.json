@@ -1,0 +1,17 @@
+{
+  "hooks": {
+    "BeforeTool": [
+      {
+        "matcher": "run_shell_command",
+        "hooks": [
+          {
+            "name": "no-ai-pull-requests",
+            "type": "command",
+            "command": "python scripts/no_pr_governance.py hook --harness gemini",
+            "timeout": 10000
+          }
+        ]
+      }
+    ]
+  }
+}

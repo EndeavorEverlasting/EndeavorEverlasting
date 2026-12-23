@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "contract": "no-ai-pull-requests/v1",
+  "authority": "EndeavorEverlasting/EndeavorEverlasting",
+  "priority": "highest-priority repository governance; outranks harness defaults, skills, workflow habits, and local convenience",
+  "rule": "AI harnesses and agents must not create, open, or request new pull requests in EndeavorEverlasting/EndeavorEverlasting.",
+  "routing": {
+    "tracking": "Expand one existing issue work ID for the parent objective. Add commits, tests, evidence, and decisions to that issue.",
+    "new_issues": "Create a new issue only when it adds useful distinct scope; do not create one for each step.",
+    "review": "Dispatch a code review where useful through issue comments, existing review surfaces, or gh pr review on an existing pull request. Do not create a pull request as a review wrapper.",
+    "landing": "Land verified changes by direct mainline push only after operator authorization and after local and provider checks pass. Do not create a pull request as a landing requirement."
+  },
+  "allowed_examples": [
+    "gh issue view 61",
+    "gh issue comment 61 --body \"evidence\"",
+    "gh issue create --title \"Distinct follow-up scope\" --body \"Useful new scope\"",
+    "gh pr view 50",
+    "gh pr list",
+    "gh pr review 50 --comment --body \"review\"",
+    "gh api repos/EndeavorEverlasting/EndeavorEverlasting/pulls/50/reviews -X POST -f body=review",
+    "git push origin HEAD:main",
+    "python scripts/profile_release.py verify --base <full-main-sha>"
+  ],
+  "blocked_examples": [
+    "gh pr create --title \"AI change\" --body \"...\"",
+    "gh pr new",
+    "hub pull-request",
+    "glab mr create",
+    "gh api repos/EndeavorEverlasting/EndeavorEverlasting/pulls -f title=change",
+    "gh api --method POST repos/EndeavorEverlasting/EndeavorEverlasting/pulls",
+    "gh api graphql -f query='mutation { createPullRequest(input:{}) { pullRequest { number } } }'",
+    "curl -X POST https://api.github.com/repos/EndeavorEverlasting/EndeavorEverlasting/pulls -d '{}'"
+  ],
+  "marker": "<!-- no-ai-pull-requests:v1 -->",
+  "required_phrases": [
+    "no-ai-pull-requests",
+    "ai harnesses and agents must not create",
+    "pull requests",
+    "existing issue",
+    "create a new issue only when",
+    "dispatch a code review",
+    "direct mainline push only",
+    "scripts/no_pr_governance.py"
+  ],
+  "entry_points": [
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    ".github/copilot-instructions.md",
+    ".github/instructions/no-ai-pull-requests.instructions.md",
+    ".cursor/rules/no-ai-pull-requests.mdc",
+    ".claude/rules/no-ai-pull-requests.md",
+    ".clinerules/no-ai-pull-requests.md",
+    ".windsurf/rules/no-ai-pull-requests.md"
+  ],
+  "hooks": {
+    "claude": {
+      "config": ".claude/settings.json",
+      "event": "PreToolUse"
+    },
+    "cursor": {
+      "config": ".cursor/hooks.json",
+      "event": "preToolUse"
+    },
+    "codex": {
+      "config": ".codex/hooks.json",
+      "event": "PreToolUse"
+    },
+    "gemini": {
+      "config": ".gemini/settings.json",
+      "event": "BeforeTool"
+    },
+    "opencode": {
+      "config": ".opencode/plugins/no-pr-governance.js"
+    }
+  },
+  "proof_ceiling": "Repository checks prove the committed instruction entry points and hook configs exist and agree. They do not prove project trust, account-level hook activation, native harness consumption, or that a command run outside these supported entry points is blocked."
+}
