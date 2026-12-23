@@ -231,6 +231,17 @@ class ProfileScopeTests(unittest.TestCase):
                     ProfileScopeError, "V16 cloud-traversal specification"):
                 verify_changes(V16_CLOUD_SPEC | {path})
 
+    def test_v17_natural_geometry_spec_is_admitted_but_separate_from_artwork(self):
+        from verify_profile_scope import V17_NATURAL_GEOMETRY_SPEC
+        self.assertEqual(V17_NATURAL_GEOMETRY_SPEC, {"docs/profile-v17-natural-geometry-spec.md"})
+        verify_changes(V17_NATURAL_GEOMETRY_SPEC | {
+            "scripts/verify_profile_scope.py", "scripts/test_profile_scope.py"})
+        for path in ("assets/hero.png", "assets/profile-releases/v16/assets/hero.png",
+                     "assets/profile-prototypes/approved-gif-orchestration-20261203/README.md"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                    ProfileScopeError, "V17 natural-geometry specification"):
+                verify_changes(V17_NATURAL_GEOMETRY_SPEC | {path})
+
     def test_v16_cloud_owner_is_admitted_and_evaluator_only(self):
         from verify_profile_scope import V16_CLOUD_OWNER
         self.assertEqual(V16_CLOUD_OWNER, {

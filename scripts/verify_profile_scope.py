@@ -89,6 +89,12 @@ V16_CLOUD_SPEC = {
     "docs/profile-v16-cloud-traversal-spec.md",
 }
 RELEASE_TOOLS.update(V16_CLOUD_SPEC)
+# Specification for the V17 natural-geometry release. Documentation only; it
+# grants no rendering or release authority and stays separate from artwork.
+V17_NATURAL_GEOMETRY_SPEC = {
+    "docs/profile-v17-natural-geometry-spec.md",
+}
+RELEASE_TOOLS.update(V17_NATURAL_GEOMETRY_SPEC)
 # Deterministic V16 cloud-layer and orb-path owner plus its verifier tests.
 # These are evaluator/source paths, never artwork or release bytes.
 V16_CLOUD_OWNER = {
@@ -250,6 +256,8 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
         raise ProfileScopeError("Land the floor-to-finish contract separately from visual artwork.")
     if (artwork or prototype_files) and paths & V16_CLOUD_SPEC:
         raise ProfileScopeError("Land the V16 cloud-traversal specification separately from visual artwork.")
+    if (artwork or prototype_files) and paths & V17_NATURAL_GEOMETRY_SPEC:
+        raise ProfileScopeError("Land the V17 natural-geometry specification separately from visual artwork.")
     if (artwork or prototype_files) and paths & V16_FLOOR_TO_FINISH:
         raise ProfileScopeError("Land the V16 floor-to-finish contract and specification separately from visual artwork.")
     if "README.md" in paths and prior_readme is None:
