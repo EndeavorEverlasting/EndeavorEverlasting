@@ -96,7 +96,7 @@ Never regress is a gate, not a slogan:
 ### Stage 7 — Mainline proof and contract
 
 - From a clean checkout, run `python scripts/profile_release.py verify --base <full default-branch SHA>`.
-- Land on the default branch with a normal fast-forward or compare-and-swap push once checks pass (or a merged PR when a review need calls for it).
+- Land on the default branch with a normal fast-forward or compare-and-swap push once checks pass. Do not open or create pull requests; use issues for tracking and reviews.
 - Run `python scripts/verify_profile_visuals.py --live` from the landed commit, open the public profile to observe the result, and check the hosted `main` workflow run.
 - Back the mainline claim with `python scripts/provider_grounded_mainline.py` for the landed commit and key file blobs.
 - Write the new floor-to-finish contract using this release as the pattern, update `AGENTS.md` if the workflow changed, and add the new-floor tests. The new contract becomes the floor for the next release.

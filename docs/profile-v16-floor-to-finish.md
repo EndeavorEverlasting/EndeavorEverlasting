@@ -108,10 +108,10 @@ A change reaches the finish line only when all of these are true:
 
 1. A clean checkout passes `python scripts/profile_release.py verify --base <full default-branch SHA>`.
 2. The scope check passes for every landing range, and artwork, copy, evaluator, and governance changes stay in separate changes as the scope guard requires.
-3. The change lands on the default branch through the normal verified flow: a direct mainline fast-forward or compare-and-swap push once checks pass, or a merged PR when a review need calls for it.
+3. The change lands on the default branch through the normal verified flow: a direct mainline fast-forward or compare-and-swap push once checks pass. Do not open or create pull requests; use issues for tracking and reviews.
 4. `python scripts/verify_profile_visuals.py --live` passes from the landed commit.
 5. The public profile page is opened and the media blocks, links, and copy are observed at the landed commit, including light theme, dark theme, reduced motion, and mobile width when the change is visual.
-6. A merged commit, a green PR, or a local preview is not reported as live proof.
+6. A merged commit, a green check, or a local preview is not reported as live proof.
 7. A mainline provenance claim is backed by `python scripts/provider_grounded_mainline.py` reading the exact default-branch head and file blob through the authenticated `gh` CLI. The gate proves file provenance only; tests, review, and host effects stay separate.
 8. For artwork rebuilds, `python scripts/profile_art_generator.py verify --release v16 --input <private-dir>` reproduces the pinned digests, or the verifier reports the exact mismatch.
 

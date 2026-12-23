@@ -58,8 +58,8 @@ Adopted from MoonWake on operator instruction (issue #75). These rules apply to 
 
 - Start from one issue work ID for the parent objective. Continue previously authorized work without asking again for routine commits.
 - Verify locally first: `python scripts/profile_release.py verify --base <full main SHA>`.
-- When the operator has authorized landing and checks pass, land the verified change directly on `main` with a normal fast-forward or compare-and-swap push. No PR is needed. The `main` push workflow runs the scope check, the full verification, and the live profile check.
-- Use a PR only for an explicit independent-review or multi-party need. A PR is never a work tracker. Merge or close it in the same run instead of leaving it open.
+- When the operator has authorized landing and checks pass, land the verified change directly on `main` with a normal fast-forward or compare-and-swap push. Do not open or create pull requests. The `main` push workflow runs the scope check, the full verification, and the live profile check.
+- Use issues for work tracking and review. Do not open pull requests; converge work on `main` with reviewed commits, tests, and evidence. A PR is never a work tracker.
 - Keep artwork, copy, and evaluator or tool changes in separate commits, as the scope guard requires, but track them under the same issue work ID.
 - After landing, run `python scripts/verify_profile_visuals.py --live` from the landed commit, or read the hosted `main` run, and record the landed commit and observed result.
 - Keep private data, credentials, sessions, and unapproved account changes out of public Git. No completion claim without proof.
@@ -78,8 +78,8 @@ The accepted v15 floor, its GitHub style match profile, and the sign-off copy pr
 - Run `python scripts/profile_release.py status --compare v09` to see which scenes and repository invitation would change, then use the printed `restore` preview. Artwork restores keep current README prose. The linked Nexus invitation travels with its artwork. Older original artwork commits and newer Git registration commits are recorded separately.
 
 - From the clean candidate commit, install `Pillow>=11,<14` if needed and run `python scripts/profile_release.py verify --base <full-origin-main-sha>` before landing. Fetch the default branch first and use its commit as the base. This runs the same scope, banner, artwork, and regression checks as Actions on `main`.
-- Direct `main` commits run the base commit's scope guard, the full hosted suite, and the live profile check on push. Pull requests, when used for an explicit review need, run the same checks against the exact candidate head. Entire CLI records agent sessions and checkpoints. Keep any session capture separate from this public repository.
-- When the operator has approved the visual and authorized landing, land the verified change on the default branch in the same run by direct mainline push or, when a review need calls for it, a merged PR. Carry that approval forward. A draft, branch preview, or green PR check is an intermediate result.
+- Direct `main` commits run the base commit's scope guard, the full hosted suite, and the live profile check on push. Do not open pull requests for review; run the same local checks on the exact candidate head and record them on the work issue. Entire CLI records agent sessions and checkpoints. Keep any session capture separate from this public repository.
+- When the operator has approved the visual and authorized landing, land the verified change on the default branch in the same run by direct mainline push only. Do not open or create pull requests. Carry that approval forward. A draft, branch preview, or green local check is an intermediate result.
 - After landing, run `python scripts/verify_profile_visuals.py --live` from the landed checkout. For visual changes, also open the public profile and verify the image's placement and visibility in the rendered page. Record the merged commit, public URL, and observed result. Investigate stale or missing artwork before claiming completion.
 - Ask the operator only for a remaining visual decision or an actual authority boundary. Keep release verification and recoverable fixes with the executing agent.
 
