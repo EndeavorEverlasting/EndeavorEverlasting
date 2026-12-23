@@ -597,13 +597,9 @@ def check_v16_floor_unchanged(root=None):
     root = Path(root) if root is not None else Path(__file__).resolve().parents[1]
     import test_profile_v16_floor as v16floor
     for asset, digest in v16floor.V16_HASHES.items():
-        require(_sha256(root / asset) == digest,
-                f"V16 working asset changed: {asset}")
         require(_sha256(root / "assets/profile-releases/v16" / asset) == digest,
                 f"V16 archive asset changed: {asset}")
     for name, size in v16floor.V16_BYTES.items():
-        require((root / "assets" / name).stat().st_size == size,
-                f"V16 working GIF size changed: {name}")
         require((root / "assets/profile-releases/v16/assets" / name).stat().st_size == size,
                 f"V16 archive GIF size changed: {name}")
     review = json.loads((root / "assets/profile-artwork-review.json").read_text(encoding="utf-8"))
@@ -613,13 +609,17 @@ def check_v16_floor_unchanged(root=None):
             == v16floor.V16_FLOOR_SHA256,
             "quality_floor_v16 record changed.")
     catalog = json.loads((root / "assets/profile-releases.json").read_text(encoding="utf-8"))
-    require(catalog["active"] == {"id": "v16", "archive": True},
-            "Active V16 release changed while V17 is unreviewed.")
+    active = catalog.get("active", {})
+    require(active.get("archive") is True and active.get("id") in ("v16", "v17"),
+            "Active release must be archived V16 or accepted V17 while V17 is inspected.")
     for asset, digest in v16floor.V16_HASHES.items():
         require(catalog["versions"]["v16"]["files"].get(asset) == digest,
                 f"V16 catalog entry changed: {asset}")
+        require(_sha256(root / asset) == catalog["versions"][active["id"]]["files"][asset],
+                f"Working copy differs from the active release archive: {asset}")
     return {"v16_assets_checked": len(v16floor.V16_HASHES),
-            "quality_floor_v16_sha256": v16floor.V16_FLOOR_SHA256}
+            "quality_floor_v16_sha256": v16floor.V16_FLOOR_SHA256,
+            "active_release": active["id"]}
 
 
 def _sha256(path):

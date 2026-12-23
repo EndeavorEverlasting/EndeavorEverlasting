@@ -60,6 +60,7 @@ NEXUS_CADENCE = (34, 80)
 V13_RELEASE = "v13"
 V15_FLOOR_RELEASE = "v14"  # catalog id that carries the V15 "Convergence seam" artwork
 V16_FLOOR_RELEASE = "v15"  # catalog id reserved for the 2048 px animated-cloud release
+V17_FLOOR_RELEASE = "v17"
 V13_AGGREGATE_BYTES = 500_000
 V13_FRAME_COUNT = 21
 V13_FRAME_MS = 130
@@ -898,6 +899,12 @@ def check_artwork(asset_bytes, *, nexus=False, report=True, release=None):
                 print(f"PASS {name} orb containment: max excursion 0, min cloud margin {margin:.4f}", flush=True)
     if version >= 16:
         check_v16_cloud_motion(report=report)
+    if version >= 17:
+        from verify_v17_visuals import check_candidate_strips, run_v17_owner_checks
+        run_v17_owner_checks(report=False)
+        check_candidate_strips({
+            path.rsplit("/", 1)[-1]: content for path, content in asset_bytes.items()
+            if path.endswith((".gif", ".png")) and "hero" not in path})
 
 
 def check_cosmic_density(image, path):
@@ -1190,6 +1197,8 @@ def quality_floor_for(release):
     its own contract and tests. V11, V13 and V15 floors stay unchanged.
     """
     version = release_version(release)
+    if version >= 17:
+        return "quality_floor_v17", V17_FLOOR_RELEASE
     if version >= 15:
         return "quality_floor_v16", V16_FLOOR_RELEASE
     if version >= 14:
@@ -1209,6 +1218,18 @@ def check_quality_floor(root, asset_bytes, actual, release=None, *, capturing=Fa
             and floor.get("phone_width_px") == PHONE_WIDTH
             and floor.get("review_scale") == {"0": "regression", "1": "matches_v11", "2": "improves_v11"},
             f"Use the pinned {expected_release} quality floor.")
+    if key == "quality_floor_v17":
+        import verify_v17_visuals as v17
+        require(floor.get("shape_gates") == {
+            "ambient": v17.AMBIENT_GATE, "bank": v17.BANK_GATE,
+            "orb": v17.ORB_GATE, "mask": v17.MASK_GATE},
+            "Use the pinned V17 shape gates.")
+        require(floor.get("non_rigid_gates") == {
+            "min_derotated_residual": v17.MIN_DEROTATED_RESIDUAL,
+            "max_net_spin_rad": v17.MAX_NET_SPIN_RAD,
+            "max_phase_range_rad": v17.MAX_PHASE_RANGE_RAD,
+            "min_independent_phase_rates": v17.MIN_INDEPENDENT_PHASE_RATES},
+            "Use the pinned V17 non-rigid rotation gates.")
     check_quality_measurements(floor.get("criteria"), actual)
     digests = {path: sha256(content).hexdigest() for path, content in asset_bytes.items()}
     reference_files = catalog(root)["versions"][REFERENCE_RELEASE]["files"]

@@ -32,6 +32,19 @@ class ArtGeneratorTests(unittest.TestCase):
             archive_bytes = (ROOT / "assets/profile-releases/v16" / asset).read_bytes()
             self.assertEqual(generator.sha256_bytes(archive_bytes), digest)
 
+    def test_v17_renderer_registered_and_cataloged_media_matches_archive(self):
+        self.assertEqual(generator.RENDERERS["v17"], ("render_v17_strips", "render_v17_strips"))
+        self.assertEqual(generator.RENDERERS["v16"], ("render_v16_strips", "render_v16_strips"))
+        catalog = json.loads((ROOT / "assets/profile-releases.json").read_text(encoding="utf-8"))
+        if "v17" not in catalog["versions"]:
+            return
+        expected = generator.expected_media("v17")
+        self.assertEqual(set(expected), set(generator.MEDIA))
+        for asset, digest in expected.items():
+            self.assertEqual(digest, catalog["versions"]["v17"]["files"][asset])
+            archive_bytes = (ROOT / "assets/profile-releases/v17" / asset).read_bytes()
+            self.assertEqual(generator.sha256_bytes(archive_bytes), digest)
+
     def test_verify_accepts_matching_files_and_reports_mismatch_and_missing(self):
         with tempfile.TemporaryDirectory() as temporary:
             directory = Path(temporary)

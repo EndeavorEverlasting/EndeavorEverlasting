@@ -14,7 +14,8 @@ def _v16_assets():
     names = ("stitch-descent.gif", "stitch-descent.png",
              "stitch-resume.gif", "stitch-resume.png",
              "stitch-pulse.gif", "stitch-pulse.png")
-    return {name: (ROOT / "assets" / name).read_bytes() for name in names}
+    return {name: (ROOT / "assets/profile-releases/v16/assets" / name).read_bytes()
+            for name in names}
 
 
 class V17CandidateStructureTests(unittest.TestCase):

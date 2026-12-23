@@ -14,7 +14,7 @@ from profile_release import git, read_archive, archive_layout, next_release_id, 
 from verify_profile_scope import FOOTER_INVITATION, NEXUS_MEDIA, REPOSITORIES_URL, readme_copy
 from verify_profile_visuals import ARTWORK_CRITERIA, ARTWORK_REVIEW, ASSETS, BANNER, PROFILE
 from verify_profile_visuals import ProfileCheckError, verify_archived_public, headline_in
-from verify_profile_visuals import working_assets, working_banner, check_motion_pixels_v13
+from verify_profile_visuals import working_assets, working_banner, check_motion_pixels_v13, quality_floor_for
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -212,10 +212,7 @@ class ProfileReleaseTests(unittest.TestCase):
             key: {"v11": value, "unit": "fixture", "direction": "within", "tolerance": 10**6}
             for key, value in measured.items()
         }
-        version_number = int(next_version[1:])
-        floor_key, floor_release = (("quality_floor_v16", "v15") if version_number >= 15 else
-                                    ("quality_floor_v15", "v14") if version_number >= 14 else
-                                    ("quality_floor_v13", "v13"))
+        floor_key, floor_release = quality_floor_for(next_version)
         review[floor_key] = {
             "release": floor_release, "phone_width_px": 255,
             "review_scale": {"0": "regression", "1": "matches_v11", "2": "improves_v11"},
@@ -223,6 +220,18 @@ class ProfileReleaseTests(unittest.TestCase):
                                 "measurements": measurements if name == ARTWORK_CRITERIA[0] else {}}
                          for name in ARTWORK_CRITERIA},
         }
+        if floor_key == "quality_floor_v17":
+            import verify_v17_visuals as v17
+            review[floor_key]["shape_gates"] = {
+                "ambient": v17.AMBIENT_GATE, "bank": v17.BANK_GATE,
+                "orb": v17.ORB_GATE, "mask": v17.MASK_GATE,
+            }
+            review[floor_key]["non_rigid_gates"] = {
+                "min_derotated_residual": v17.MIN_DEROTATED_RESIDUAL,
+                "max_net_spin_rad": v17.MAX_NET_SPIN_RAD,
+                "max_phase_range_rad": v17.MAX_PHASE_RANGE_RAD,
+                "min_independent_phase_rates": v17.MIN_INDEPENDENT_PHASE_RATES,
+            }
         review_path.write_bytes(encode(review))
         base = self.commit("Select the reviewed working art for capture")
         result = self.command("capture", next_version, "--title", "Future profile expression")

@@ -29,6 +29,7 @@ MEDIA = tuple(f"assets/stitch-{strip}.{suffix}" for strip in STRIPS
 # into the output directory.
 RENDERERS = {
     "v16": ("render_v16_strips", "render_v16_strips"),
+    "v17": ("render_v17_strips", "render_v17_strips"),
 }
 
 

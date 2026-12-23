@@ -62,13 +62,15 @@ class V16FloorTests(unittest.TestCase):
             contract, re.MULTILINE))
         self.assertEqual(rows, {Path(path).name: digest for path, digest in V16_HASHES.items()})
         catalog = json.loads((ROOT / "assets/profile-releases.json").read_text(encoding="utf-8"))
-        self.assertEqual(catalog["active"], {"id": "v16", "archive": True})
+        self.assertTrue(catalog["active"]["archive"])
+        self.assertGreaterEqual(int(catalog["active"]["id"][1:]), 16)
         self.assertEqual(catalog["versions"]["v16"]["title"], V16_TITLE)
         self.assertIn(V16_TITLE, contract)
         for asset, digest in V16_HASHES.items():
             self.assertEqual(sha256_file(ROOT / "assets/profile-releases/v16" / asset), digest)
-            self.assertEqual(sha256_file(ROOT / asset), digest)
             self.assertEqual(catalog["versions"]["v16"]["files"][asset], digest)
+            if catalog["active"]["id"] == "v16":
+                self.assertEqual(sha256_file(ROOT / asset), digest)
         self.assertEqual(
             sha256_file(ROOT / "assets/profile-releases/v16/README.md"),
             catalog["versions"]["v16"]["files"]["README.md"])
@@ -104,7 +106,7 @@ class V16FloorTests(unittest.TestCase):
         total = 0
         dimensions = {"descent": (2048, 674), "resume": (2048, 905), "pulse": (2048, 674)}
         for name, expected_size in dimensions.items():
-            gif_path = ROOT / f"assets/stitch-{name}.gif"
+            gif_path = ROOT / "assets/profile-releases/v16/assets" / f"stitch-{name}.gif"
             self.assertEqual(gif_path.stat().st_size, V16_BYTES[gif_path.name])
             total += gif_path.stat().st_size
             with Image.open(gif_path) as gif:
@@ -119,8 +121,8 @@ class V16FloorTests(unittest.TestCase):
                 self.assertLessEqual(len(colors), 64)
         self.assertLessEqual(total, 9_000_000)
         self.assertEqual(total, 8_166_904)
-        asset_bytes = {path: (ROOT / path).read_bytes() for path in V16_HASHES
-                       if path.endswith((".gif", ".png"))}
+        asset_bytes = {path: (ROOT / "assets/profile-releases/v16" / path).read_bytes()
+                       for path in V16_HASHES if path.endswith((".gif", ".png"))}
         visuals.check_v16_posters(asset_bytes)
         margins = visuals.check_v16_containment()
         self.assertEqual(set(margins), {"descent", "resume", "pulse"})
@@ -137,10 +139,13 @@ class V16FloorTests(unittest.TestCase):
         for margin in motion["containment"].values():
             self.assertGreaterEqual(margin, 0.20)
 
-    def test_quality_floor_ratchet_keeps_v16_minimum_for_future_releases(self):
-        for release in ("v15", "v16", "v17", "v25", "v100"):
+    def test_quality_floor_ratchet_keeps_v16_floor_and_registers_v17(self):
+        for release in ("v15", "v16"):
             with self.subTest(release=release):
                 self.assertEqual(visuals.quality_floor_for(release), ("quality_floor_v16", "v15"))
+        for release in ("v17", "v25", "v100"):
+            with self.subTest(release=release):
+                self.assertEqual(visuals.quality_floor_for(release), ("quality_floor_v17", "v17"))
         self.assertEqual(visuals.quality_floor_for("v14"), ("quality_floor_v15", "v14"))
         self.assertEqual(visuals.quality_floor_for("v13"), ("quality_floor_v13", "v13"))
         self.assertEqual(visuals.quality_floor_for("v12"), ("quality_floor", "v11"))
