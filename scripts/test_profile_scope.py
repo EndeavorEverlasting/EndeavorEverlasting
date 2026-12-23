@@ -242,6 +242,28 @@ class ProfileScopeTests(unittest.TestCase):
                     ProfileScopeError, "V17 natural-geometry specification"):
                 verify_changes(V17_NATURAL_GEOMETRY_SPEC | {path})
 
+    def test_v17_owner_verifier_and_renderer_are_admitted_but_separate(self):
+        from verify_profile_scope import V17_CLOUD_OWNER, V17_RENDERER
+        self.assertEqual(V17_CLOUD_OWNER, {
+            "scripts/profile_cloud_motion_v17.py",
+            "scripts/test_profile_cloud_motion_v17.py",
+            "scripts/verify_v17_visuals.py",
+            "scripts/test_verify_v17_visuals.py",
+        })
+        self.assertEqual(V17_RENDERER, {"scripts/render_v17_strips.py"})
+        verify_changes(V17_CLOUD_OWNER | {"docs/profile-v17-natural-geometry-spec.md"})
+        verify_changes(V17_CLOUD_OWNER | {"scripts/verify_profile_visuals.py"})
+        verify_changes(V17_RENDERER | {"scripts/verify_profile_scope.py",
+                                       "scripts/test_profile_scope.py"})
+        with self.assertRaisesRegex(ProfileScopeError, "separately from the V17 renderer"):
+            verify_changes(V17_CLOUD_OWNER | V17_RENDERER)
+        with self.assertRaisesRegex(ProfileScopeError, "separate changes"):
+            verify_changes(V17_RENDERER | {"AGENTS.md"})
+        for path in ("assets/hero.png", "README.md", "assets/profile-releases.json"):
+            with self.subTest(path=path), self.assertRaisesRegex(
+                    ProfileScopeError, "separately from artwork and README"):
+                verify_changes(V17_CLOUD_OWNER | {path}, "# Original", "# Changed")
+
     def test_v16_cloud_owner_is_admitted_and_evaluator_only(self):
         from verify_profile_scope import V16_CLOUD_OWNER
         self.assertEqual(V16_CLOUD_OWNER, {

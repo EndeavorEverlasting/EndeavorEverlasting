@@ -95,6 +95,22 @@ V17_NATURAL_GEOMETRY_SPEC = {
     "docs/profile-v17-natural-geometry-spec.md",
 }
 RELEASE_TOOLS.update(V17_NATURAL_GEOMETRY_SPEC)
+# V17 natural-geometry owner and verifier. Tooling and evaluators, never
+# artwork or release bytes, and separate from the V17 renderer.
+V17_CLOUD_OWNER = {
+    "scripts/profile_cloud_motion_v17.py",
+    "scripts/test_profile_cloud_motion_v17.py",
+    "scripts/verify_v17_visuals.py",
+    "scripts/test_verify_v17_visuals.py",
+}
+RELEASE_TOOLS.update(V17_CLOUD_OWNER)
+QUALITY_EVALUATORS.update(V17_CLOUD_OWNER)
+# Separate V17 renderer entry point. Release tooling, never a quality
+# evaluator and never mixed with owner/verifier or README edits.
+V17_RENDERER = {
+    "scripts/render_v17_strips.py",
+}
+PROFILE_ART.update(V17_RENDERER)
 # Deterministic V16 cloud-layer and orb-path owner plus its verifier tests.
 # These are evaluator/source paths, never artwork or release bytes.
 V16_CLOUD_OWNER = {
@@ -258,6 +274,8 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
         raise ProfileScopeError("Land the V16 cloud-traversal specification separately from visual artwork.")
     if (artwork or prototype_files) and paths & V17_NATURAL_GEOMETRY_SPEC:
         raise ProfileScopeError("Land the V17 natural-geometry specification separately from visual artwork.")
+    if paths & V17_CLOUD_OWNER and paths & V17_RENDERER:
+        raise ProfileScopeError("Land the V17 owner and verifier separately from the V17 renderer.")
     if (artwork or prototype_files) and paths & V16_FLOOR_TO_FINISH:
         raise ProfileScopeError("Land the V16 floor-to-finish contract and specification separately from visual artwork.")
     if "README.md" in paths and prior_readme is None:
