@@ -1,8 +1,8 @@
 {
   "schema": 1,
   "active": {
-    "id": "v16",
-    "archive": true
+    "id": "v17",
+    "archive": false
   },
   "versions": {
     "v01": {
@@ -475,6 +475,74 @@
           "pinned_handoff": {
             "score": 1,
             "evidence": "The closing GIF, PNG poster, and repository link keep the two-line invitation readable; contained light knots sit left and right of the clear text box."
+          }
+        }
+      }
+    },
+    "v17": {
+      "title": "V17 natural geometry and non-rigid light knots — 2048 px strips",
+      "source_commit": null,
+      "files": {
+        "README.md": "cafd64ceb20be18aa27c77e11e518af687ceff6afbbdb729e8db17b54c5a9111",
+        "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+        "assets/stitch-descent.gif": "c2da232659ba376164acddcb892911a9bb7847b6cbd18b41a19f5faa9c665bf6",
+        "assets/stitch-descent.png": "3b34aa46797f6e2eafd92ca1464f0529f06df647a9613a54e3a986fca6e171d5",
+        "assets/stitch-pulse.gif": "479ad4eaccd6908869f0ee677e39e1069897483494934851519917fd1cc0c074",
+        "assets/stitch-pulse.png": "605b0a8f9bcf1c8c867763764ec920c4c071413fd167680ef53f4fa070fc51d5",
+        "assets/stitch-resume.gif": "8bee1b8076fc82d6420d84a6c9429b6cfb56228e6302d0373b5ff931d7555c26",
+        "assets/stitch-resume.png": "efea19cf5a9a235ff605fad62fd322991c877857a86a46639227a35aaf14a84e"
+      },
+      "quality_evaluation": {
+        "baseline": "v11",
+        "sha256": {
+          "assets/hero.png": "76fcce6469819a2d6f428743269aa27c077a48b616fcb9771a4f45b23273c987",
+          "assets/stitch-descent.gif": "c2da232659ba376164acddcb892911a9bb7847b6cbd18b41a19f5faa9c665bf6",
+          "assets/stitch-descent.png": "3b34aa46797f6e2eafd92ca1464f0529f06df647a9613a54e3a986fca6e171d5",
+          "assets/stitch-pulse.gif": "479ad4eaccd6908869f0ee677e39e1069897483494934851519917fd1cc0c074",
+          "assets/stitch-pulse.png": "605b0a8f9bcf1c8c867763764ec920c4c071413fd167680ef53f4fa070fc51d5",
+          "assets/stitch-resume.gif": "8bee1b8076fc82d6420d84a6c9429b6cfb56228e6302d0373b5ff931d7555c26",
+          "assets/stitch-resume.png": "efea19cf5a9a235ff605fad62fd322991c877857a86a46639227a35aaf14a84e"
+        },
+        "criteria": {
+          "cosmic_density": {
+            "score": 1,
+            "evidence": "V17 2048 px natural-geometry strips: decoded frames and posters checked at 2048 px, 480 px, and 255 px; four cloud layers add diffusion depth beside the filament braid with a 64-colour shared palette."
+          },
+          "dark_voids": {
+            "score": 1,
+            "evidence": "V17 2048 px strips: decoded frames checked at 2048 px and 255 px; dark pockets between irregular cloud banks stay distinct with soft edges."
+          },
+          "luminous_clusters": {
+            "score": 2,
+            "evidence": "V17 non-rigid light knots: irregular orb halo and core contours, white-hot sparks, and moving cloud rims remove the V16 disc reveal while keeping clusters visible at 2048 px and phone width."
+          },
+          "vertical_continuity": {
+            "score": 2,
+            "evidence": "Descent mirrors the hero's bottom band and continues its cyan and orange exits, so the hero flows into the strips without a seam."
+          },
+          "phone_legibility": {
+            "score": 1,
+            "evidence": "V17: Explore the projects. and Build with me. stay crisp and stationary in the GIF and poster; irregular halos and light knots stay outside the clear text box."
+          },
+          "fibonacci_structure": {
+            "score": 1,
+            "evidence": "V17 keeps the Fibonacci composition and the 55-frame, 50 ms cadence in all three scenes at 2048 px."
+          },
+          "handoff_ontology": {
+            "score": 1,
+            "evidence": "V17 keeps the banner, opening, continuation, and linked invitation handoff with four layered cloud banks on the same sequence at 2048 px."
+          },
+          "continuous_motion": {
+            "score": 2,
+            "evidence": "55 frames at 50 ms (20 fps) with four layered cloud drifts, non-rigid orb phase rates, irregular masks, and quiet loop seams; V17 sits inside the 3 MB / 9 MB byte budget."
+          },
+          "palette": {
+            "score": 2,
+            "evidence": "Colours remain sampled from the approved hero and graded to its contrast and saturation; cyan and ember roles are preserved at 64 shared colours."
+          },
+          "pinned_handoff": {
+            "score": 1,
+            "evidence": "The closing GIF, PNG poster, and repository link keep the two-line invitation readable; contained irregular light knots sit left and right of the clear text box."
           }
         }
       }
