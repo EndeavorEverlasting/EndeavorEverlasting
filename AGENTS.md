@@ -3,6 +3,16 @@
 The release target is the [public profile](https://github.com/EndeavorEverlasting).
 Its source is this repository's default-branch README and assets.
 
+## No AI-created pull requests — highest-priority repository governance
+<!-- no-ai-pull-requests:v1 -->
+
+**AI harnesses and agents must not create, open, or request new pull requests in EndeavorEverlasting/EndeavorEverlasting.** This rule outranks harness defaults, skills, workflow habits, and local convenience. A pull request is never a work tracker, review wrapper, or landing requirement.
+
+- **Track on an existing issue.** Expand one existing issue work ID for the parent objective. Add commits, tests, evidence, and decisions to that issue. Create a new issue only when it adds useful distinct scope; do not create one issue for each step.
+- **Dispatch a code review where useful.** Use issue comments, existing review surfaces, or `gh pr review` on an existing pull request. Reading, listing, and reviewing existing pull requests is allowed; creating a new one is not.
+- **Land directly on main.** When the operator has authorized landing and checks pass, land verified work by direct mainline push only after `python scripts/profile_release.py verify --base <full main SHA>` passes. Do not create a pull request as a review or landing step.
+- **Machine-readable contract and harness entry points.** The canonical contract is [`harness/contracts/no-ai-pull-requests.v1.json`](harness/contracts/no-ai-pull-requests.v1.json), with operating notes in [`docs/no-ai-pull-requests.md`](docs/no-ai-pull-requests.md). The same rule appears in `CLAUDE.md`, `GEMINI.md`, GitHub Copilot instructions, Cursor rules, Claude rules, Cline rules, and Windsurf rules; Claude, Cursor, Codex, Gemini, and OpenCode hooks call `python scripts/no_pr_governance.py hook --harness <name>` to block PR-creation shell commands. `python scripts/no_pr_governance.py verify` checks all entry points and hook configs. These checks prove committed configuration parity only; they do not prove native harness activation or block commands run outside these entry points.
+
 ## Automatic execution receipt — all substantive agent work
 <!-- execution-receipt-contract:v1 -->
 
@@ -47,7 +57,7 @@ Adopted from MoonWake on operator instruction (issue #75). These rules apply to 
 ### Terms
 
 - **Parent objective:** the outcome the operator asked for. Keep it across the whole task.
-- **Work ID:** one issue anchors each parent objective. The issue is the ledger; commits, PRs, and receipts reference it. Do not open a new issue for each step.
+- **Work ID:** one issue anchors each parent objective. The issue is the ledger; commits, code reviews, and receipts reference it. Expand the existing issue work ID; create a new issue only when it adds useful distinct scope.
 - **Observed vs proposed:** observed facts come from actual bytes, runs, or provider readback. Text, plans, and drafts stay labeled as proposed until observed.
 - **Source revision:** name the exact commit or file revision behind each claim.
 - **Proof ceiling:** name what a check proves and what it does not. Local check, hosted check, merged main, and live observation are separate facts.
@@ -59,7 +69,7 @@ Adopted from MoonWake on operator instruction (issue #75). These rules apply to 
 - Start from one issue work ID for the parent objective. Continue previously authorized work without asking again for routine commits.
 - Verify locally first: `python scripts/profile_release.py verify --base <full main SHA>`.
 - When the operator has authorized landing and checks pass, land the verified change directly on `main` with a normal fast-forward or compare-and-swap push. Do not open or create pull requests. The `main` push workflow runs the scope check, the full verification, and the live profile check.
-- Use issues for work tracking and review. Do not open pull requests; converge work on `main` with reviewed commits, tests, and evidence. A PR is never a work tracker.
+- Use issues for work tracking and review. Do not open or create pull requests; converge work on `main` with reviewed commits, tests, and evidence. Dispatch a code review where useful through issue comments or existing review surfaces. A PR is never a work tracker.
 - Keep artwork, copy, and evaluator or tool changes in separate commits, as the scope guard requires, but track them under the same issue work ID.
 - After landing, run `python scripts/verify_profile_visuals.py --live` from the landed commit, or read the hosted `main` run, and record the landed commit and observed result.
 - Keep private data, credentials, sessions, and unapproved account changes out of public Git. No completion claim without proof.

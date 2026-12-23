@@ -9,7 +9,8 @@ from verify_profile_scope import (LEGACY_BRAND_HEADLINE, PREFERRED_BRAND_HEADLIN
                                   BRAND_SEMANTICS, PROTOTYPE_PATH, ProfileScopeError,
                                   verify_changes, verify_quality_floor,
                                   verify_agent_receipt_contract,
-                                  verify_github_browser_contract)
+                                  verify_github_browser_contract,
+                                  verify_no_pr_contract)
 
 
 class ProfileScopeTests(unittest.TestCase):
@@ -62,6 +63,33 @@ class ProfileScopeTests(unittest.TestCase):
             verify_changes(allowed | {"README.md"}, "# original", "# proposed")
         with self.assertRaisesRegex(ProfileScopeError, "Unrelated paths"):
             verify_changes(allowed | {"assets/private-browser-screenshot.png"})
+
+    def test_no_ai_pull_request_contract_is_default_and_immutable(self):
+        agents = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")
+        verify_no_pr_contract(agents)
+        for phrase in ("AI harnesses and agents must not create", "existing issue",
+                       "Create a new issue only when", "Dispatch a code review",
+                       "direct mainline push only", "scripts/no_pr_governance.py"):
+            with self.subTest(phrase=phrase), self.assertRaisesRegex(ProfileScopeError, "No-AI-pull-request"):
+                verify_no_pr_contract(agents.replace(phrase, "REMOVED"))
+        with self.assertRaisesRegex(ProfileScopeError, "marker"):
+            verify_no_pr_contract(agents + "\n<!-- no-ai-pull-requests:v1 -->")
+
+    def test_no_pr_governance_entry_points_admitted_but_separate_from_artwork(self):
+        from verify_profile_scope import NO_PR_GOVERNANCE
+        for path in ("scripts/no_pr_governance.py", "harness/contracts/no-ai-pull-requests.v1.json",
+                     ".claude/settings.json", ".cursor/hooks.json", ".codex/hooks.json",
+                     ".gemini/settings.json", ".opencode/plugins/no-pr-governance.js",
+                     "CLAUDE.md", "GEMINI.md", ".github/copilot-instructions.md"):
+            self.assertIn(path, NO_PR_GOVERNANCE)
+        verify_changes(NO_PR_GOVERNANCE | {"AGENTS.md", "scripts/verify_profile_scope.py",
+                                            "scripts/test_profile_scope.py"})
+        for path in ("assets/hero.png", "assets/profile-releases/v16/assets/stitch-pulse.gif",
+                     "assets/profile-prototypes/art-evolution-comparison-20261213/README.md"):
+            with self.subTest(path=path), self.assertRaisesRegex(ProfileScopeError, "separately"):
+                verify_changes(NO_PR_GOVERNANCE | {path})
+        with self.assertRaisesRegex(ProfileScopeError, "Land quality evaluator changes separately"):
+            verify_changes(NO_PR_GOVERNANCE | {"README.md"}, "# Original", "# Changed")
 
     def test_authenticated_browser_contract_is_default_and_immutable(self):
         agents = (Path(__file__).resolve().parents[1] / "AGENTS.md").read_text(encoding="utf-8")

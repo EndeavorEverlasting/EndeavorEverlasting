@@ -133,6 +133,26 @@ V16_FLOOR_TO_FINISH = {
     "docs/profile-v16-floor-to-finish-spec.md",
 }
 RELEASE_TOOLS.update(V16_FLOOR_TO_FINISH)
+# Cross-harness no-AI-pull-request governance. Instruction entry points, native
+# hook configs, and guard tooling belong to governance only; never mix them
+# with visual artwork, prototypes, README, or release records.
+NO_PR_GOVERNANCE = {
+    "harness/contracts/no-ai-pull-requests.v1.json",
+    "docs/no-ai-pull-requests.md",
+    "scripts/no_pr_governance.py",
+    "scripts/test_no_pr_governance.py",
+    "CLAUDE.md", "GEMINI.md",
+    ".github/copilot-instructions.md",
+    ".github/instructions/no-ai-pull-requests.instructions.md",
+    ".cursor/rules/no-ai-pull-requests.mdc", ".cursor/hooks.json",
+    ".claude/rules/no-ai-pull-requests.md", ".claude/settings.json",
+    ".codex/hooks.json", ".gemini/settings.json",
+    ".opencode/plugins/no-pr-governance.js",
+    ".windsurf/rules/no-ai-pull-requests.md",
+    ".clinerules/no-ai-pull-requests.md",
+}
+RELEASE_TOOLS.update(NO_PR_GOVERNANCE)
+QUALITY_EVALUATORS.add("scripts/no_pr_governance.py")
 # Reusable accepted-artwork generator and the never-regress V16 floor tests.
 # Tooling and evaluators, never artwork or release bytes.
 ARTWORK_GENERATOR = {
@@ -268,6 +288,8 @@ def verify_changes(paths, prior_readme=None, candidate_readme=None):
         raise ProfileScopeError("Land the provider-grounded mainline gate separately from visual artwork.")
     if artwork and paths & GITHUB_BROWSER_ACCESS:
         raise ProfileScopeError("Land authenticated browser governance separately from visual artwork.")
+    if (artwork or prototype_files) and paths & NO_PR_GOVERNANCE:
+        raise ProfileScopeError("Land no-AI-pull-request governance separately from visual artwork and prototypes.")
     if (artwork or prototype_files) and paths & FLOOR_TO_FINISH_CONTRACT:
         raise ProfileScopeError("Land the floor-to-finish contract separately from visual artwork.")
     if (artwork or prototype_files) and paths & V16_CLOUD_SPEC:
@@ -360,6 +382,27 @@ def verify_github_browser_contract(markdown):
         raise ProfileScopeError("Authenticated GitHub browser access contract was weakened.")
 
 
+NO_PR_POLICY_MARKER = "<!-- no-ai-pull-requests:v1 -->"
+
+
+def verify_no_pr_contract(markdown):
+    """Reject silent loss of the highest-priority no-AI-pull-request rule."""
+    if markdown.count(NO_PR_POLICY_MARKER) != 1:
+        raise ProfileScopeError("No-AI-pull-request governance marker missing or duplicated in AGENTS.md.")
+    section = re.search(r"(?ms)^## No AI-created pull requests[^\n]*\n(.*?)(?=^## |\Z)", markdown)
+    if not section:
+        raise ProfileScopeError("Missing no-AI-pull-request governance section in AGENTS.md.")
+    body = section.group(1)
+    required = (
+        "AI harnesses and agents must not create", "pull requests",
+        "existing issue", "Create a new issue only when", "Dispatch a code review",
+        "direct mainline push only", "scripts/no_pr_governance.py",
+        "harness/contracts/no-ai-pull-requests.v1.json",
+    )
+    if not all(phrase in body for phrase in required):
+        raise ProfileScopeError("No-AI-pull-request governance contract was weakened.")
+
+
 def verify_quality_floor(prior, candidate):
     floor = json.loads(prior).get("quality_floor")
     if floor is not None and (not candidate or json.loads(candidate).get("quality_floor") != floor):
@@ -391,6 +434,7 @@ def main():
         verify_changes(paths, prior, candidate)
         receipt_source = f"{target}:AGENTS.md" if target else ":AGENTS.md"
         verify_agent_receipt_contract(git("show", receipt_source))
+        verify_no_pr_contract(git("show", receipt_source))
         verify_floor_to_finish_contract(git("show", receipt_source))
         verify_github_browser_contract(git("show", receipt_source))
         if ARTWORK_REVIEW in paths:
